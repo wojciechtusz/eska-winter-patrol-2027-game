@@ -1,0 +1,2519 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RETRO SNOWBOARD ARCADE - TV EDITION</title>
+    <!-- Czcionka Pixel Art obsługująca polskie znaki -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a192f;
+            --bg-blue-mid: #102a43;
+            --accent-orange: #ff6b00;
+            --accent-orange-bright: #ff8c00;
+            --accent-blue: #0077b6;
+            --accent-sky: #38bdf8;
+            --snow-white: #ffffff;
+            --panel-bg: rgba(10, 25, 47, 0.92);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background-color: #06101e;
+            color: var(--snow-white);
+            font-family: 'Press Start 2P', monospace;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #f0f7ff;
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+        }
+
+        /* Efekt ekranu CRT (linie skanowania) */
+        .crt-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%, 
+                rgba(0, 0, 0, 0.22) 50%
+            ), linear-gradient(
+                90deg,
+                rgba(255, 0, 0, 0.04),
+                rgba(0, 255, 0, 0.01),
+                rgba(0, 0, 255, 0.04)
+            );
+            background-size: 100% 4px, 6px 100%;
+            z-index: 50;
+            transition: opacity 0.3s;
+        }
+
+        .crt-hidden {
+            opacity: 0;
+        }
+
+        /* Pasek narzędzi TV w prawym górnym rogu */
+        .top-controls {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            z-index: 60;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .tv-btn {
+            background: rgba(10, 25, 47, 0.9);
+            border: 2px solid var(--snow-white);
+            color: var(--snow-white);
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
+        }
+
+        .tv-btn:hover, .tv-btn:focus {
+            background: var(--accent-orange);
+            border-color: var(--snow-white);
+            color: var(--snow-white);
+            outline: none;
+        }
+
+        /* Status Pada */
+        .gamepad-badge {
+            position: absolute;
+            top: 14px;
+            left: 16px;
+            z-index: 60;
+            background: rgba(10, 25, 47, 0.9);
+            border: 2px solid var(--accent-sky);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--snow-white);
+        }
+
+        .gamepad-badge.connected {
+            border-color: var(--accent-orange);
+            color: var(--snow-white);
+            box-shadow: 0 0 12px rgba(255, 107, 0, 0.55);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #64748b;
+            display: inline-block;
+        }
+
+        .gamepad-badge.connected .status-dot {
+            background: var(--accent-orange);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.7; }
+        }
+
+        /* Nakładki ekranowe (Menu Główne i Koniec Gry) */
+        .screen-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 40;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, rgba(16, 42, 67, 0.86) 0%, rgba(10, 25, 47, 0.96) 100%);
+            padding: 20px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Tytuł Gry */
+        .arcade-title {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .arcade-title h1 {
+            font-size: clamp(22px, 4vw, 44px);
+            color: var(--snow-white);
+            text-shadow: 4px 4px 0px var(--accent-orange), -2px -2px 0px var(--accent-blue);
+            letter-spacing: 2px;
+            line-height: 1.25;
+        }
+
+        .arcade-title p {
+            font-size: clamp(10px, 1.4vw, 14px);
+            color: var(--accent-orange-bright);
+            margin-top: 8px;
+            letter-spacing: 3px;
+        }
+
+        /* Główny kontener układu Menu TV (2 kolumny na szerokim ekranie) */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1.25fr 0.95fr;
+            gap: 22px;
+            width: 100%;
+            max-width: 1120px;
+            align-items: stretch;
+        }
+
+        @media (max-width: 900px) {
+            .menu-grid {
+                grid-template-columns: 1fr;
+                max-height: 82vh;
+                overflow-y: auto;
+            }
+        }
+
+        .retro-panel {
+            background: var(--panel-bg);
+            border: 4px solid var(--accent-orange);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 0 25px rgba(255, 107, 0, 0.25), inset 0 0 15px rgba(0, 119, 182, 0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .retro-panel.pink-border {
+            border-color: var(--accent-sky);
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.25), inset 0 0 15px rgba(255, 255, 255, 0.08);
+        }
+
+        .panel-header {
+            font-size: clamp(12px, 1.6vw, 16px);
+            color: var(--snow-white);
+            margin-bottom: 14px;
+            text-align: center;
+            border-bottom: 2px dashed rgba(255, 255, 255, 0.35);
+            padding-bottom: 10px;
+        }
+
+        /* Pola danych gracza */
+        .name-input-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .input-row {
+            width: 100%;
+            max-width: 440px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .input-label {
+            font-size: 9px;
+            color: #bae6fd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .input-label span.active-tag {
+            color: var(--accent-orange-bright);
+            font-weight: bold;
+        }
+
+        .retro-text-input {
+            width: 100%;
+            background: #06101e;
+            border: 3px solid #0284c7;
+            border-radius: 8px;
+            color: var(--snow-white);
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(13px, 1.8vw, 18px);
+            padding: 10px 14px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            outline: none;
+            cursor: pointer;
+            transition: all 0.12s;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .retro-text-input.active-field,
+        .retro-text-input:focus {
+            border-color: var(--accent-orange);
+            color: var(--accent-orange-bright);
+            box-shadow: 0 0 16px rgba(255, 107, 0, 0.7);
+            background: #0b1e38;
+        }
+
+        /* Wirtualna klawiatura do obsługi padem na TV */
+        .virtual-kb-label {
+            font-size: 9px;
+            color: #bae6fd;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .virtual-keyboard {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 5px;
+            width: 100%;
+            margin-bottom: 14px;
+        }
+
+        .vkey {
+            background: #102a43;
+            border: 2px solid #0284c7;
+            border-radius: 5px;
+            color: var(--snow-white);
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(10px, 1.2vw, 12px);
+            padding: 8px 2px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.08s, background 0.08s;
+        }
+
+        .vkey:hover {
+            background: #0369a1;
+            border-color: var(--snow-white);
+        }
+
+        .vkey.focused {
+            background: var(--accent-orange);
+            color: var(--snow-white);
+            border-color: var(--snow-white);
+            transform: scale(1.12);
+            box-shadow: 0 0 14px var(--accent-orange);
+            z-index: 2;
+        }
+
+        .vkey.action-key {
+            grid-column: span 2;
+            font-size: 8px;
+            background: #075985;
+            border-color: var(--accent-sky);
+        }
+
+        .vkey.switch-key {
+            grid-column: span 3;
+            font-size: 8px;
+            background: #0077b6;
+            border-color: var(--snow-white);
+        }
+
+        .vkey.action-key.focused,
+        .vkey.switch-key.focused {
+            background: var(--accent-orange);
+            color: var(--snow-white);
+            border-color: var(--snow-white);
+        }
+
+        /* Przycisk START ZJAZDU */
+        .start-btn {
+            width: 100%;
+            background: linear-gradient(180deg, #ff8c00 0%, #ff6b00 100%);
+            border: 4px solid var(--snow-white);
+            border-radius: 10px;
+            color: var(--snow-white);
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(14px, 1.8vw, 18px);
+            padding: 16px 20px;
+            cursor: pointer;
+            pointer-events: auto;
+            text-shadow: 2px 2px 0px #06101e;
+            box-shadow: 0 6px 0 #9a3412, 0 0 20px rgba(255, 107, 0, 0.55);
+            transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+        }
+
+        .start-btn:hover,
+        .start-btn.focused {
+            background: linear-gradient(180deg, #ffa726 0%, #ff6b00 100%);
+            border-color: var(--accent-sky);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #9a3412, 0 0 28px rgba(56, 189, 248, 0.85);
+        }
+
+        .start-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 #9a3412;
+        }
+
+        /* Lista TOP 5 Wyników */
+        .leaderboard-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(6, 16, 30, 0.88);
+            border: 2px solid #0284c7;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: clamp(10px, 1.3vw, 13px);
+            color: var(--snow-white);
+        }
+
+        .leaderboard-item.rank-1 {
+            border-color: var(--accent-orange);
+            background: rgba(255, 107, 0, 0.18);
+        }
+
+        .leaderboard-item.rank-2 {
+            border-color: var(--snow-white);
+        }
+
+        .leaderboard-item.rank-3 {
+            border-color: var(--accent-sky);
+            color: #e0f2fe;
+        }
+
+        .leaderboard-item.highlight-new {
+            animation: blinkHighlight 0.8s infinite alternate;
+            border-color: var(--accent-orange-bright);
+        }
+
+        @keyframes blinkHighlight {
+            from { box-shadow: 0 0 6px var(--accent-sky); }
+            to { box-shadow: 0 0 20px var(--accent-orange); transform: scale(1.02); }
+        }
+
+        .rank-badge {
+            display: inline-block;
+            width: 34px;
+            color: var(--accent-orange-bright);
+        }
+
+        .player-col {
+            flex: 1;
+            text-align: left;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            padding-right: 10px;
+        }
+
+        .score-col {
+            color: var(--accent-sky);
+            font-weight: bold;
+        }
+
+        /* Pasek statusu zapisu Google Sheets / CSV */
+        .sync-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px dashed rgba(255, 255, 255, 0.2);
+            font-size: 8px;
+            color: #93c5fd;
+        }
+
+        .csv-btn {
+            background: transparent;
+            border: 1px solid var(--accent-sky);
+            color: var(--accent-sky);
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            padding: 6px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .csv-btn:hover {
+            background: var(--accent-orange);
+            border-color: var(--snow-white);
+            color: var(--snow-white);
+        }
+
+        .sheets-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 8px;
+        }
+
+        .sheets-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #64748b;
+            display: inline-block;
+        }
+
+        .sheets-dot.connected {
+            background: #22c55e;
+            box-shadow: 0 0 8px #22c55e;
+        }
+
+        /* Modal konfiguracji Google Sheets */
+        .modal-backdrop {
+            position: absolute;
+            inset: 0;
+            z-index: 90;
+            background: rgba(6, 16, 30, 0.92);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-box {
+            background: var(--panel-bg);
+            border: 4px solid var(--accent-orange);
+            border-radius: 14px;
+            padding: 24px;
+            max-width: 720px;
+            width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 0 40px rgba(255, 107, 0, 0.5);
+            color: var(--snow-white);
+        }
+
+        .modal-box h3 {
+            font-size: clamp(13px, 1.8vw, 17px);
+            color: var(--accent-orange-bright);
+            margin-bottom: 14px;
+            border-bottom: 2px dashed rgba(255, 255, 255, 0.25);
+            padding-bottom: 10px;
+        }
+
+        .modal-steps {
+            font-family: 'VT323', monospace;
+            font-size: 19px;
+            line-height: 1.4;
+            color: #e0f2fe;
+            margin-bottom: 14px;
+            background: rgba(6, 16, 30, 0.75);
+            padding: 12px 14px;
+            border-radius: 8px;
+            border: 1px solid #0284c7;
+        }
+
+        .modal-steps ol {
+            padding-left: 20px;
+        }
+
+        .code-snippet-box {
+            width: 100%;
+            height: 140px;
+            background: #040b14;
+            color: #38bdf8;
+            border: 2px solid #0284c7;
+            border-radius: 8px;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 11px;
+            resize: none;
+            margin-bottom: 10px;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .url-input-field {
+            width: 100%;
+            background: #06101e;
+            border: 3px solid var(--accent-sky);
+            border-radius: 8px;
+            color: var(--snow-white);
+            font-family: monospace;
+            font-size: 13px;
+            padding: 10px 12px;
+            margin: 8px 0 14px 0;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .url-input-field:focus {
+            outline: none;
+            border-color: var(--accent-orange);
+        }
+
+        .modal-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 8px;
+        }
+
+        /* Legenda sterowania */
+        .controls-legend {
+            background: rgba(6, 16, 30, 0.82);
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 10px;
+            line-height: 1.7;
+            color: #e0f2fe;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .controls-legend span.key-tag {
+            color: var(--accent-orange-bright);
+        }
+
+        /* Ekran Koniec Gry */
+        .gameover-box {
+            background: var(--panel-bg);
+            border: 4px solid var(--accent-orange);
+            border-radius: 14px;
+            padding: 32px 40px;
+            text-align: center;
+            max-width: 620px;
+            width: 92%;
+            box-shadow: 0 0 40px rgba(255, 107, 0, 0.45);
+        }
+
+        .gameover-box h2 {
+            font-size: clamp(24px, 4vw, 38px);
+            color: var(--accent-orange-bright);
+            text-shadow: 3px 3px 0px #06101e;
+            margin-bottom: 18px;
+        }
+
+        .final-stats {
+            margin: 20px 0;
+            font-size: clamp(13px, 1.8vw, 18px);
+            line-height: 2;
+        }
+
+        .new-record-banner {
+            background: linear-gradient(90deg, #0077b6, #ff6b00, #0077b6);
+            color: var(--snow-white);
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: 2px solid var(--snow-white);
+            font-size: 13px;
+            margin: 14px 0;
+            text-shadow: 2px 2px 0 #06101e;
+            animation: pulse 1s infinite;
+        }
+
+        /* Przyciski dotykowe na telefon/tablet */
+        .touch-controls {
+            position: absolute;
+            bottom: 18px;
+            left: 18px;
+            right: 18px;
+            z-index: 35;
+            display: none;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        @media (pointer: coarse) {
+            .touch-controls.active-in-game {
+                display: flex;
+            }
+        }
+
+        .touch-group {
+            display: flex;
+            gap: 14px;
+            pointer-events: auto;
+        }
+
+        .touch-btn {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: rgba(10, 25, 47, 0.75);
+            border: 3px solid var(--snow-white);
+            color: var(--snow-white);
+            font-family: 'Press Start 2P', monospace;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: manipulation;
+        }
+
+        .touch-btn:active {
+            background: var(--accent-orange);
+            color: var(--snow-white);
+        }
+
+        /* Wiadomość toast zamiast alert() */
+        #toast-msg {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent-orange);
+            color: var(--snow-white);
+            padding: 12px 22px;
+            border-radius: 8px;
+            border: 2px solid var(--snow-white);
+            font-size: 11px;
+            z-index: 100;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+            transition: opacity 0.25s;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <!-- Płótno gry 16-bit -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Nakładka efektu CRT TV -->
+    <div id="crtOverlay" class="crt-overlay"></div>
+
+    <!-- Status połączenia kontrolera (Pada) -->
+    <div id="gamepadBadge" class="gamepad-badge">
+        <span class="status-dot"></span>
+        <span id="gamepadText">PODŁĄCZ PAD LUB UŻYJ KLAWIATURY</span>
+    </div>
+
+    <!-- Przyciski TV: Dźwięk, CRT, Pełny Ekran -->
+    <div class="top-controls">
+        <button id="btnAudio" class="tv-btn" title="Włącz/Wyłącz dźwięk">DŹWIĘK: WŁ</button>
+        <button id="btnCrt" class="tv-btn" title="Efekt telewizora CRT">CRT: WŁ</button>
+        <button id="btnFullscreen" class="tv-btn" title="Tryb pełnoekranowy TV">PEŁNY EKRAN</button>
+    </div>
+
+    <!-- EKRAN 1: MENU GŁÓWNE -->
+    <div id="mainMenu" class="screen-overlay">
+        <div class="arcade-title">
+            <h1>RETRO SNOWBOARD ARCADE</h1>
+            <p>★ EDYCJA TELEWIZYJNA 16-BIT ★</p>
+        </div>
+
+        <div class="menu-grid">
+            <!-- Lewy panel: Imię gracza, nr telefonu, klawiatura ekranowa na pada, Start -->
+            <div class="retro-panel">
+                <div>
+                    <div class="panel-header">1. DANE ZAWODNIKA</div>
+                    <div class="name-input-box">
+                        <div class="input-row">
+                            <div class="input-label">
+                                <span>IMIĘ GRACZA:</span>
+                                <span id="tagFieldName" class="active-tag">◀ AKTYWNE POLE</span>
+                            </div>
+                            <input type="text" id="player-name-input" class="retro-text-input active-field" maxlength="12" placeholder="WPISZ IMIĘ" autocomplete="off" spellcheck="false">
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-label">
+                                <span>NR TELEFONU:</span>
+                                <span id="tagFieldPhone" class="active-tag" style="visibility: hidden;">◀ AKTYWNE POLE</span>
+                            </div>
+                            <input type="tel" id="player-phone-input" class="retro-text-input" maxlength="15" placeholder="WPISZ NR TEL." autocomplete="off" spellcheck="false">
+                        </div>
+                    </div>
+
+                    <div class="virtual-kb-label">PAD: KRZYŻAK + [A] WPISZ | [Y] ZMIEŃ POLE | [B] USUŃ</div>
+                    <div id="virtualKeyboard" class="virtual-keyboard">
+                        <!-- Generowane dynamicznie przez JS -->
+                    </div>
+                </div>
+
+                <button type="button" id="btnStartGame" class="start-btn">▶ START ZJAZDU</button>
+
+                <div class="sync-bar">
+                    <span class="sheets-status-pill">
+                        <span id="sheetsStatusDot" class="sheets-dot"></span>
+                        <span id="syncStatusText">SHEETS: TRYB LOKALNY (KLIKNIJ ⚙)</span>
+                    </span>
+                    <div style="display: flex; gap: 6px;">
+                        <button type="button" id="btnOpenSheetsModal" class="csv-btn" title="Konfiguruj połączenie z Google Sheets">⚙ GOOGLE SHEETS</button>
+                        <button type="button" id="btnExportCsv" class="csv-btn" title="Pobierz zapisaną listę graczy (Imię + Tel)">CSV (<span id="savedPlayersCount">0</span>)</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prawy panel: TOP 5 Wyników i Instrukcja -->
+            <div class="retro-panel pink-border">
+                <div>
+                    <div class="panel-header">🏆 TOP 5 WYNIKÓW (IMIĘ)</div>
+                    <ul id="leaderboardList" class="leaderboard-list">
+                        <!-- Wypełniane z Google Sheets lub localStorage (tylko imię i wynik) -->
+                    </ul>
+                </div>
+
+                <div class="controls-legend">
+                    <div><span class="key-tag">LEWO / PRAWO:</span> Lewy drążek / Krzyżak / Strzałki</div>
+                    <div><span class="key-tag">SKOK &amp; TRIKI:</span> Przycisk A (X) / Spacja / Góra</div>
+                    <div><span class="key-tag">PRZYSPIESZENIE:</span> Dół / Trigger RT</div>
+                    <div><span class="key-tag">PRYWATNOŚĆ:</span> Nr tel. zapisywany jest tylko w Google Sheets!</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KONFIGURACJI GOOGLE SHEETS -->
+    <div id="sheetsConfigModal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <h3>⚙ POŁĄCZENIE Z GOOGLE SHEETS (APPS SCRIPT)</h3>
+            <div class="modal-steps">
+                <ol>
+                    <li>Otwórz swój arkusz Google Sheets i wejdź w <strong>Rozszerzenia → Apps Script</strong>.</li>
+                    <li>Wklej poniższy kod (nadpisując domyślny) i kliknij <strong>Wdróż → Nowe wdrożenie</strong>.</li>
+                    <li>Wybierz typ: <strong>Aplikacja internetowa</strong>, dostęp: <strong>Każdy (Anyone)</strong>, skopiuj adres <code>.../exec</code> i wklej poniżej:</li>
+                </ol>
+            </div>
+
+            <textarea id="appsScriptCodeArea" class="code-snippet-box" readonly></textarea>
+            <div style="display: flex; justify-content: flex-end; margin-bottom: 12px;">
+                <button type="button" id="btnCopyScript" class="csv-btn">📋 KOPIUJ KOD APPS SCRIPT</button>
+            </div>
+
+            <label for="sheetsWebhookInput" style="font-size: 9px; color: #bae6fd;">ADRES URL APLIKACJI INTERNETOWEJ GOOGLE APPS SCRIPT:</label>
+            <input type="url" id="sheetsWebhookInput" class="url-input-field" placeholder="https://script.google.com/macros/s/TWOJ_ID/exec">
+
+            <div class="modal-actions">
+                <button type="button" id="btnTestSheets" class="csv-btn">⚡ TESTUJ POŁĄCZENIE</button>
+                <button type="button" id="btnSaveSheetsUrl" class="csv-btn" style="background: var(--accent-orange); color: #fff; border-color: #fff;">✔ ZAPISZ URL</button>
+                <button type="button" id="btnCloseSheetsModal" class="csv-btn">ZAMKNIJ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- EKRAN 2: PODSUMOWANIE PO ZAKOŃCZENIU ZJAZDU -->
+    <div id="gameOverScreen" class="screen-overlay hidden">
+        <div class="gameover-box">
+            <h2>KONIEC GRY!</h2>
+            <div id="newRecordBanner" class="new-record-banner hidden">
+                ★ NOWY REKORD W TOP 5! ★
+            </div>
+            <div class="final-stats">
+                <div>ZAWODNIK: <span id="goPlayerName" style="color: var(--accent-orange-bright);">GRACZ</span></div>
+                <div>ZDOBYTE PUNKTY: <span id="goFinalScore" style="color: var(--accent-sky);">0</span></div>
+                <div>MAKS. KOMBO: <span id="goMaxCombo" style="color: var(--snow-white);">x1</span></div>
+            </div>
+            <p style="font-size: 10px; color: #bae6fd; margin-bottom: 18px;">
+                POWRÓT DO MENU ZA <span id="goCountdown">2</span>s LUB NACIŚNIJ [A / START / ENTER]
+            </p>
+            <button type="button" id="btnReturnMenu" class="start-btn">WRÓĆ DO MENU GŁÓWNEGO</button>
+        </div>
+    </div>
+
+    <!-- Sterowanie dotykowe dla urządzeń mobilnych -->
+    <div id="touchControls" class="touch-controls">
+        <div class="touch-group">
+            <button id="touchLeft" class="touch-btn">◀</button>
+            <button id="touchRight" class="touch-btn">▶</button>
+        </div>
+        <div class="touch-group">
+            <button id="touchTuck" class="touch-btn">▼</button>
+            <button id="touchJump" class="touch-btn" style="border-color: var(--accent-orange); color: var(--accent-orange-bright);">SKOK</button>
+        </div>
+    </div>
+
+    <div id="toast-msg" class="hidden"></div>
+</div>
+
+<script>
+/**
+ * RETRO SNOWBOARD ARCADE - TV & GAMEPAD EDITION
+ * Kompletna gra arkadowa 16-bit w jednym pliku HTML.
+ */
+
+// ==========================================
+// 1. SYNTEZATOR DŹWIĘKÓW RETRO 16-BIT (WEB AUDIO API)
+// ==========================================
+class RetroAudio {
+    constructor() {
+        this.ctx = null;
+        this.muted = false;
+    }
+
+    init() {
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+                this.ctx = new AudioCtx();
+            }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+        }
+    }
+
+    toggleMute() {
+        this.muted = !this.muted;
+        return !this.muted;
+    }
+
+    playTone(freq, type = 'square', duration = 0.12, gainVal = 0.08, slideTo = null) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        try {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+            if (slideTo) {
+                osc.frequency.exponentialRampToValueAtTime(slideTo, this.ctx.currentTime + duration);
+            }
+            gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start();
+            osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {}
+    }
+
+    playUiMove() {
+        this.playTone(520, 'square', 0.05, 0.05);
+    }
+
+    playUiSelect() {
+        this.playTone(660, 'square', 0.07, 0.07);
+        setTimeout(() => this.playTone(880, 'square', 0.09, 0.07), 55);
+    }
+
+    playJump() {
+        this.playTone(260, 'square', 0.18, 0.09, 620);
+    }
+
+    playTrick() {
+        this.playTone(587.33, 'triangle', 0.08, 0.09);
+        setTimeout(() => this.playTone(783.99, 'triangle', 0.08, 0.09), 65);
+        setTimeout(() => this.playTone(1046.5, 'triangle', 0.14, 0.09), 130);
+    }
+
+    playGate() {
+        this.playTone(659.25, 'square', 0.08, 0.08);
+        setTimeout(() => this.playTone(987.77, 'square', 0.14, 0.08), 70);
+    }
+
+    playStar() {
+        this.playTone(880, 'sine', 0.07, 0.09);
+        setTimeout(() => this.playTone(1318.5, 'sine', 0.14, 0.09), 60);
+    }
+
+    playCrash() {
+        this.playTone(160, 'sawtooth', 0.28, 0.12, 48);
+    }
+
+    playGameOver() {
+        const notes = [440, 392, 349.23, 293.66];
+        notes.forEach((n, idx) => {
+            setTimeout(() => this.playTone(n, 'sawtooth', 0.22, 0.09), idx * 180);
+        });
+    }
+}
+
+const audio = new RetroAudio();
+
+function showToast(msg) {
+    const toast = document.getElementById('toast-msg');
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.remove('hidden');
+    clearTimeout(toast._hideTimer);
+    toast._hideTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+    }, 2600);
+}
+
+// ==========================================
+// 2. ZARZĄDZANIE WYNIKAMI TOP 5 ORAZ ZAPIS DO GOOGLE SHEETS
+// ==========================================
+const GOOGLE_SHEETS_WEBHOOK_URL = "";
+const SHEETS_URL_STORAGE_KEY = 'retro_snowboard_sheets_webhook_url';
+const STORAGE_KEY = 'retro_snowboard_top5_pl';
+const PLAYERS_REGISTRY_KEY = 'retro_snowboard_players_registry_pl';
+
+const APPS_SCRIPT_TEMPLATE = `function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["Data i czas", "Imię gracza", "Nr telefonu", "Wynik", "Zdarzenie"]);
+  }
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    new Date().toLocaleString("pl-PL"),
+    data.name || "GRACZ",
+    "'" + (data.phone || "BRAK"),
+    Number(data.score) || 0,
+    data.event || "KONIEC_GRY"
+  ]);
+  return ContentService.createTextOutput(JSON.stringify({ status: "ok" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var rows = sheet.getDataRange().getValues();
+  var scores = [];
+  for (var i = 1; i < rows.length; i++) {
+    var name = String(rows[i][1] || "").trim();
+    var score = Number(rows[i][3]) || 0;
+    if (name && score > 0) {
+      scores.push({ name: name.toUpperCase(), score: score });
+    }
+  }
+  scores.sort(function(a, b) { return b.score - a.score; });
+  return ContentService.createTextOutput(JSON.stringify(scores.slice(0, 5)))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+function getActiveSheetsUrl() {
+    try {
+        const saved = localStorage.getItem(SHEETS_URL_STORAGE_KEY);
+        if (saved && saved.trim().startsWith('http')) {
+            return saved.trim();
+        }
+    } catch (e) {}
+    return (GOOGLE_SHEETS_WEBHOOK_URL || '').trim();
+}
+
+function updateSheetsStatusUI(customMsg = null) {
+    const url = getActiveSheetsUrl();
+    const statusEl = document.getElementById('syncStatusText');
+    const dotEl = document.getElementById('sheetsStatusDot');
+    if (!statusEl || !dotEl) return;
+
+    if (url) {
+        dotEl.classList.add('connected');
+        statusEl.textContent = customMsg || 'SHEETS: POŁĄCZONO ✓';
+        statusEl.style.color = '#86efac';
+    } else {
+        dotEl.classList.remove('connected');
+        statusEl.textContent = customMsg || 'SHEETS: TRYB LOKALNY (KLIKNIJ ⚙)';
+        statusEl.style.color = '#93c5fd';
+    }
+}
+
+const DEFAULT_SCORES = [
+    { name: 'KACPER', score: 12500 },
+    { name: 'ANIA', score: 9800 },
+    { name: 'MISTRZ', score: 7400 },
+    { name: 'ORZEŁ', score: 5100 },
+    { name: 'ŚNIEŻEK', score: 2500 }
+];
+
+function getTopScores() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_SCORES));
+            return [...DEFAULT_SCORES];
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_SCORES];
+    } catch (e) {
+        return [...DEFAULT_SCORES];
+    }
+}
+
+function renderLeaderboard(scoresList = null) {
+    const scores = scoresList || getTopScores();
+    const listEl = document.getElementById('leaderboardList');
+    if (!listEl) return;
+    listEl.innerHTML = '';
+
+    scores.slice(0, 5).forEach((entry, idx) => {
+        const li = document.createElement('li');
+        li.className = leaderboard-item rank-${idx + 1} + (entry.isNew ? ' highlight-new' : '');
+
+        const rankSpan = document.createElement('span');
+        rankSpan.className = 'rank-badge';
+        rankSpan.textContent = #${idx + 1};
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'player-col';
+        nameSpan.textContent = entry.name || 'GRACZ';
+
+        const scoreSpan = document.createElement('span');
+        scoreSpan.className = 'score-col';
+        scoreSpan.textContent = Math.floor(entry.score).toLocaleString('pl-PL');
+
+        li.appendChild(rankSpan);
+        li.appendChild(nameSpan);
+        li.appendChild(scoreSpan);
+        listEl.appendChild(li);
+    });
+}
+
+// Zapisuje TYLKO imię gracza i wynik w publicznej tabeli TOP 5 (bez numeru telefonu)
+function saveNewScore(playerName, score) {
+    const cleanName = (playerName || 'GRACZ').trim().toUpperCase().slice(0, 12) || 'GRACZ';
+    const finalScore = Math.floor(score);
+    let scores = getTopScores();
+
+    const minTopScore = scores.length < 5 ? 0 : scores[scores.length - 1].score;
+    const isTop5 = finalScore > minTopScore || scores.length < 5;
+
+    const newEntry = { name: cleanName, score: finalScore, isNew: true };
+    scores.push(newEntry);
+    scores.sort((a, b) => b.score - a.score);
+    scores = scores.slice(0, 5);
+
+    const toStore = scores.map(({ name, score }) => ({ name, score }));
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toStore));
+    } catch (e) {}
+
+    renderLeaderboard(scores);
+    return isTop5 && finalScore > 0;
+}
+
+function updateSavedPlayersCounter() {
+    const countEl = document.getElementById('savedPlayersCount');
+    if (!countEl) return;
+    try {
+        const rawList = localStorage.getItem(PLAYERS_REGISTRY_KEY);
+        const registry = rawList ? JSON.parse(rawList) : [];
+        countEl.textContent = Array.isArray(registry) ? registry.length : 0;
+    } catch (e) {
+        countEl.textContent = '0';
+    }
+}
+
+function exportPlayersToCsv() {
+    try {
+        const rawList = localStorage.getItem(PLAYERS_REGISTRY_KEY);
+        const registry = rawList ? JSON.parse(rawList) : [];
+        if (!Array.isArray(registry) || registry.length === 0) {
+            showToast('BRAK ZAPISANYCH GRACZY DO EKSPORTU');
+            return;
+        }
+        const rows = [['Data i czas', 'Imię gracza', 'Nr telefonu', 'Wynik', 'Zdarzenie']];
+        registry.forEach(r => {
+            rows.push([
+                r.timestamp || '',
+                "${String(r.name || '').replace(/"/g, '""')}",
+                "${String(r.phone || '').replace(/"/g, '""')}",
+                r.score ?? 0,
+                r.event || ''
+            ]);
+        });
+        const csvContent = '\uFEFF' + rows.map(e => e.join(';')).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = snowboard_gracze_${new Date().toISOString().slice(0, 10)}.csv;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('POBRANO PLIK CSV Z DANYMI GRACZY');
+    } catch (e) {
+        showToast('BŁĄD EKSPORTU CSV');
+    }
+}
+
+// Zapisuje imię gracza, nr telefonu i wynik do lokalnej bazy oraz wysyła do Google Sheets
+async function syncPlayerRegistration(playerName, playerPhone, finalScore = 0, eventType = 'KONIEC_GRY') {
+    const record = {
+        name: playerName,
+        phone: playerPhone,
+        score: Math.floor(finalScore),
+        event: eventType,
+        timestamp: new Date().toISOString()
+    };
+
+    try {
+        const rawList = localStorage.getItem(PLAYERS_REGISTRY_KEY);
+        const registry = rawList ? JSON.parse(rawList) : [];
+        registry.push(record);
+        localStorage.setItem(PLAYERS_REGISTRY_KEY, JSON.stringify(registry));
+        updateSavedPlayersCounter();
+    } catch (e) {}
+
+    const webhookUrl = getActiveSheetsUrl();
+    if (!webhookUrl) {
+        updateSheetsStatusUI('SHEETS: TRYB LOKALNY (KLIKNIJ ⚙)');
+        return;
+    }
+
+    try {
+        updateSheetsStatusUI('SHEETS: WYSYŁANIE WYNIKU...');
+        await fetch(webhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(record)
+        });
+        updateSheetsStatusUI('SHEETS: ZAPISANO WYNIK ✓');
+
+        setTimeout(() => {
+            fetchTop5FromGoogleSheets();
+        }, 1400);
+    } catch (err) {
+        updateSheetsStatusUI('SHEETS: BŁĄD SIECI (ZAPIS LOKALNY)');
+    }
+}
+
+async function fetchTop5FromGoogleSheets() {
+    const webhookUrl = getActiveSheetsUrl();
+    if (!webhookUrl) return;
+
+    try {
+        const response = await fetch(webhookUrl, { method: 'GET' });
+        if (!response.ok) return;
+        const remoteScores = await response.json();
+        if (Array.isArray(remoteScores) && remoteScores.length > 0) {
+            const cleaned = remoteScores
+                .filter(item => item && item.name && typeof item.score === 'number')
+                .slice(0, 5)
+                .map(item => ({
+                    name: String(item.name).trim().toUpperCase().slice(0, 12),
+                    score: Math.floor(item.score)
+                }));
+            if (cleaned.length > 0) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
+                renderLeaderboard(cleaned);
+            }
+        }
+    } catch (e) {}
+}
+
+function initSheetsModal() {
+    const modal = document.getElementById('sheetsConfigModal');
+    const codeArea = document.getElementById('appsScriptCodeArea');
+    const urlInput = document.getElementById('sheetsWebhookInput');
+
+    codeArea.value = APPS_SCRIPT_TEMPLATE;
+    urlInput.value = getActiveSheetsUrl();
+    updateSheetsStatusUI();
+    updateSavedPlayersCounter();
+
+    document.getElementById('btnOpenSheetsModal').addEventListener('click', () => {
+        urlInput.value = getActiveSheetsUrl();
+        modal.classList.remove('hidden');
+    });
+
+    document.getElementById('btnCloseSheetsModal').addEventListener('click', () => {
+        modal.classList.add('hidden');
+    });
+
+    document.getElementById('btnCopyScript').addEventListener('click', () => {
+        codeArea.select();
+        document.execCommand('copy');
+        showToast('SKOPIOWANO KOD GOOGLE APPS SCRIPT!');
+    });
+
+    document.getElementById('btnSaveSheetsUrl').addEventListener('click', () => {
+        const val = urlInput.value.trim();
+        try {
+            if (val) {
+                localStorage.setItem(SHEETS_URL_STORAGE_KEY, val);
+                showToast('ZAPISANO ADRES GOOGLE SHEETS!');
+                fetchTop5FromGoogleSheets();
+            } else {
+                localStorage.removeItem(SHEETS_URL_STORAGE_KEY);
+                showToast('WYCZYSZCZONO URL (TRYB LOKALNY)');
+            }
+        } catch (e) {}
+        updateSheetsStatusUI();
+        modal.classList.add('hidden');
+    });
+
+    document.getElementById('btnTestSheets').addEventListener('click', async () => {
+        const val = urlInput.value.trim();
+        if (!val || !val.startsWith('http')) {
+            showToast('WKLEJ NAJPIERW POPRAWNY URL (.../exec)');
+            return;
+        }
+        try {
+            localStorage.setItem(SHEETS_URL_STORAGE_KEY, val);
+            updateSheetsStatusUI();
+            showToast('WYSYŁANIE WIERSZA TESTOWEGO...');
+            await syncPlayerRegistration('TEST_TV', '000-000-000', 100, 'TEST_POLACZENIA');
+            showToast('WYSŁANO TEST! SPRAWDŹ SWÓJ ARKUSZ SHEETS');
+        } catch (e) {
+            showToast('BŁĄD WYSYŁANIA TESTU');
+        }
+    });
+}
+
+// ==========================================
+// 3. WIRTUALNA KLAWIATURA EKRANOWA DLA PADA TV
+// ==========================================
+const KB_KEYS = [
+    '1', '2', '3', '4', '5', '6', '7', '8', '9', '0',
+    'A', 'Ą', 'B', 'C', 'Ć', 'D', 'E', 'Ę', 'F', 'G',
+    'H', 'I', 'J', 'K', 'L', 'Ł', 'M', 'N', 'Ń', 'O',
+    'Ó', 'P', 'R', 'S', 'Ś', 'T', 'U', 'W', 'Y', 'Z',
+    'Ź', 'Ż', '-', '+', 'SPACJA', 'USUŃ', 'ZMIEŃ POLE'
+];
+
+const nameInput = document.getElementById('player-name-input');
+const phoneInput = document.getElementById('player-phone-input');
+const btnStartGame = document.getElementById('btnStartGame');
+const virtualKeyboardEl = document.getElementById('virtualKeyboard');
+
+let activeInputField = 'name'; // 'name' | 'phone'
+let menuFocusIndex = 0; // 0..KB_KEYS.length - 1 to klawiatura, KB_KEYS.length to przycisk START
+
+function setActiveInputField(field) {
+    activeInputField = field;
+    const tagName = document.getElementById('tagFieldName');
+    const tagPhone = document.getElementById('tagFieldPhone');
+
+    if (field === 'name') {
+        nameInput.classList.add('active-field');
+        phoneInput.classList.remove('active-field');
+        if (tagName) tagName.style.visibility = 'visible';
+        if (tagPhone) tagPhone.style.visibility = 'hidden';
+    } else {
+        phoneInput.classList.add('active-field');
+        nameInput.classList.remove('active-field');
+        if (tagPhone) tagPhone.style.visibility = 'visible';
+        if (tagName) tagName.style.visibility = 'hidden';
+    }
+}
+
+nameInput.addEventListener('focus', () => setActiveInputField('name'));
+nameInput.addEventListener('click', () => setActiveInputField('name'));
+phoneInput.addEventListener('focus', () => setActiveInputField('phone'));
+phoneInput.addEventListener('click', () => setActiveInputField('phone'));
+
+function initVirtualKeyboard() {
+    virtualKeyboardEl.innerHTML = '';
+    KB_KEYS.forEach((keyVal, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'vkey';
+        if (keyVal === 'SPACJA' || keyVal === 'USUŃ') btn.classList.add('action-key');
+        if (keyVal === 'ZMIEŃ POLE') btn.classList.add('switch-key');
+        btn.textContent = keyVal;
+        btn.dataset.index = idx;
+
+        btn.addEventListener('click', () => {
+            menuFocusIndex = idx;
+            updateMenuFocusVisuals();
+            handleVirtualKeyPress(keyVal);
+        });
+
+        virtualKeyboardEl.appendChild(btn);
+    });
+    updateMenuFocusVisuals();
+}
+
+function updateMenuFocusVisuals() {
+    const keyButtons = virtualKeyboardEl.querySelectorAll('.vkey');
+    keyButtons.forEach((btn, idx) => {
+        btn.classList.toggle('focused', idx === menuFocusIndex);
+    });
+    btnStartGame.classList.toggle('focused', menuFocusIndex === KB_KEYS.length);
+}
+
+function handleVirtualKeyPress(keyVal) {
+    audio.playUiSelect();
+    if (keyVal === 'ZMIEŃ POLE') {
+        setActiveInputField(activeInputField === 'name' ? 'phone' : 'name');
+        return;
+    }
+
+    const targetInput = activeInputField === 'name' ? nameInput : phoneInput;
+    const maxLen = activeInputField === 'name' ? 12 : 15;
+
+    if (keyVal === 'USUŃ') {
+        targetInput.value = targetInput.value.slice(0, -1);
+    } else if (keyVal === 'SPACJA') {
+        if (targetInput.value.length < maxLen && targetInput.value.length > 0) {
+            targetInput.value += ' ';
+        }
+    } else {
+        if (targetInput.value.length < maxLen) {
+            targetInput.value += keyVal;
+        }
+    }
+}
+
+function navigateMenuGrid(dx, dy) {
+    const totalKeys = KB_KEYS.length;
+    const cols = 10;
+
+    if (menuFocusIndex === totalKeys) {
+        if (dy < 0) {
+            menuFocusIndex = totalKeys - 1;
+            audio.playUiMove();
+            updateMenuFocusVisuals();
+        }
+        return;
+    }
+
+    if (dx !== 0) {
+        menuFocusIndex = Math.max(0, Math.min(totalKeys, menuFocusIndex + dx));
+        audio.playUiMove();
+    } else if (dy > 0) {
+        if (menuFocusIndex + cols < totalKeys) {
+            menuFocusIndex += cols;
+        } else {
+            menuFocusIndex = totalKeys;
+        }
+        audio.playUiMove();
+    } else if (dy < 0) {
+        if (menuFocusIndex - cols >= 0) {
+            menuFocusIndex -= cols;
+            audio.playUiMove();
+        }
+    }
+    updateMenuFocusVisuals();
+}
+
+// ==========================================
+// 4. OBSŁUGA KONTROLERA GAMEPAD API ORAZ KLAWIATURY
+// ==========================================
+const inputState = {
+    padLeft: false,
+    padRight: false,
+    padDown: false,
+    touchLeft: false,
+    touchRight: false,
+    touchDown: false
+};
+
+let prevPadButtons = [];
+let padNavCooldown = 0;
+
+window.addEventListener('gamepadconnected', (e) => {
+    const badge = document.getElementById('gamepadBadge');
+    const text = document.getElementById('gamepadText');
+    badge.classList.add('connected');
+    const padName = (e.gamepad.id || 'KONTROLER TV').split('(')[0].trim().slice(0, 22);
+    text.textContent = PAD POŁĄCZONY: ${padName.toUpperCase()};
+    showToast('WYKRYTO PAD DO GIER!');
+});
+
+window.addEventListener('gamepaddisconnected', () => {
+    const badge = document.getElementById('gamepadBadge');
+    const text = document.getElementById('gamepadText');
+    badge.classList.remove('connected');
+    text.textContent = 'PODŁĄCZ PAD LUB UŻYJ KLAWIATURY';
+});
+
+function pollGamepad(dt) {
+    if (padNavCooldown > 0) padNavCooldown -= dt;
+
+    inputState.padLeft = false;
+    inputState.padRight = false;
+    inputState.padDown = false;
+
+    if (!navigator.getGamepads) return;
+    const gamepads = navigator.getGamepads();
+    let activePad = null;
+    for (let i = 0; i < gamepads.length; i++) {
+        if (gamepads[i] && gamepads[i].connected) {
+            activePad = gamepads[i];
+            break;
+        }
+    }
+
+    if (!activePad) {
+        prevPadButtons = [];
+        return;
+    }
+
+    const badge = document.getElementById('gamepadBadge');
+    if (!badge.classList.contains('connected')) {
+        badge.classList.add('connected');
+        document.getElementById('gamepadText').textContent = 'PAD AKTYWNY (GOTOWY)';
+    }
+
+    const justPressed = (idx) => {
+        const curr = activePad.buttons[idx] && activePad.buttons[idx].pressed;
+        const prev = prevPadButtons[idx];
+        return curr && !prev;
+    };
+
+    const deadzone = 0.25;
+    const axisX = activePad.axes[0] || 0;
+    const axisY = activePad.axes[1] || 0;
+
+    const dpadUp = activePad.buttons[12] && activePad.buttons[12].pressed;
+    const dpadDown = activePad.buttons[13] && activePad.buttons[13].pressed;
+    const dpadLeft = activePad.buttons[14] && activePad.buttons[14].pressed;
+    const dpadRight = activePad.buttons[15] && activePad.buttons[15].pressed;
+    const btnRT = activePad.buttons[7] && activePad.buttons[7].pressed;
+
+    const sheetsModal = document.getElementById('sheetsConfigModal');
+    if (sheetsModal && !sheetsModal.classList.contains('hidden')) {
+        prevPadButtons = activePad.buttons.map(b => b.pressed);
+        return;
+    }
+
+    if (gameState === 'MENU') {
+        if (padNavCooldown <= 0) {
+            if (dpadLeft || axisX < -0.5) {
+                navigateMenuGrid(-1, 0);
+                padNavCooldown = 0.16;
+            } else if (dpadRight || axisX > 0.5) {
+                navigateMenuGrid(1, 0);
+                padNavCooldown = 0.16;
+            } else if (dpadUp || axisY < -0.5) {
+                navigateMenuGrid(0, -1);
+                padNavCooldown = 0.16;
+            } else if (dpadDown || axisY > 0.5) {
+                navigateMenuGrid(0, 1);
+                padNavCooldown = 0.16;
+            }
+        }
+
+        if (justPressed(0)) {
+            if (menuFocusIndex === KB_KEYS.length) {
+                attemptStartGame();
+            } else {
+                handleVirtualKeyPress(KB_KEYS[menuFocusIndex]);
+            }
+        }
+        if (justPressed(1) || justPressed(2)) {
+            handleVirtualKeyPress('USUŃ');
+        }
+        if (justPressed(3)) {
+            handleVirtualKeyPress('ZMIEŃ POLE');
+        }
+        if (justPressed(9)) {
+            attemptStartGame();
+        }
+    } else if (gameState === 'PLAYING') {
+        inputState.padLeft = dpadLeft || axisX < -deadzone;
+        inputState.padRight = dpadRight || axisX > deadzone;
+        inputState.padDown = dpadDown || axisY > deadzone || btnRT;
+
+        if (justPressed(0) || justPressed(2) || justPressed(3) || justPressed(12)) {
+            triggerJumpOrTrick();
+        }
+    } else if (gameState === 'GAMEOVER') {
+        if (justPressed(0) || justPressed(9)) {
+            returnToMainMenu();
+        }
+    }
+
+    prevPadButtons = activePad.buttons.map(b => b.pressed);
+}
+
+// Obsługa klawiatury
+const keysDown = {};
+window.addEventListener('keydown', (e) => {
+    keysDown[e.code] = true;
+
+    const sheetsModal = document.getElementById('sheetsConfigModal');
+    if (sheetsModal && !sheetsModal.classList.contains('hidden')) {
+        if (e.code === 'Escape') {
+            sheetsModal.classList.add('hidden');
+        }
+        return;
+    }
+
+    if (gameState === 'MENU') {
+        if (document.activeElement === nameInput || document.activeElement === phoneInput) {
+            if (e.code === 'Enter') {
+                e.preventDefault();
+                attemptStartGame();
+            }
+            return;
+        }
+
+        if (e.code === 'Enter') {
+            e.preventDefault();
+            attemptStartGame();
+        }
+    } else if (gameState === 'PLAYING') {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+            e.preventDefault();
+        }
+        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+            if (!e.repeat) triggerJumpOrTrick();
+        }
+    } else if (gameState === 'GAMEOVER') {
+        if (e.code === 'Enter' || e.code === 'Space') {
+            e.preventDefault();
+            returnToMainMenu();
+        }
+    }
+});
+
+window.addEventListener('keyup', (e) => {
+    keysDown[e.code] = false;
+});
+
+// Przyciski dotykowe
+function bindTouchBtn(id, prop, isJump = false) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        if (isJump) triggerJumpOrTrick();
+        else inputState[prop] = true;
+    });
+    el.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        if (!isJump) inputState[prop] = false;
+    });
+}
+bindTouchBtn('touchLeft', 'touchLeft');
+bindTouchBtn('touchRight', 'touchRight');
+bindTouchBtn('touchTuck', 'touchDown');
+bindTouchBtn('touchJump', null, true);
+
+// ==========================================
+// 5. SILNIK GRY SNOWBOARDOWEJ (CANVAS 2D)
+// ==========================================
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let gameState = 'MENU'; // 'MENU' | 'PLAYING' | 'GAMEOVER'
+let width = window.innerWidth;
+let height = window.innerHeight;
+
+function resizeCanvas() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = width;
+    canvas.height = height;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+// Dane rozgrywki
+let currentPlayerName = '';
+let currentPlayerPhone = '';
+let score = 0;
+let combo = 1;
+let maxCombo = 1;
+let lives = 3;
+let baseSpeed = 250;
+let currentSpeed = 250;
+let distanceTraveled = 0;
+let screenShake = 0;
+let invulnTimer = 0;
+let goTimerInterval = null;
+let emptyNameAttempts = 0;
+
+// Obiekt snowboardzisty
+const player = {
+    x: width / 2,
+    y: height * 0.28,
+    vx: 0,
+    z: 0,
+    vz: 0,
+    angle: 0,
+    spinAngle: 0,
+    isAirborne: false,
+    trickCount: 0,
+    grabActive: false
+};
+
+// Tablice obiektów na stoku
+let obstacles = [];
+let ramps = [];
+let gates = [];
+let pickups = [];
+let snowTracks = [];
+let particles = [];
+let floatingTexts = [];
+let bgSnowflakes = [];
+
+for (let i = 0; i < 65; i++) {
+    bgSnowflakes.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        size: Math.random() * 3 + 2,
+        speedY: Math.random() * 90 + 60,
+        drift: Math.random() * 40 - 20
+    });
+}
+
+function addFloatingText(x, y, text, color = '#ff6b00') {
+    floatingTexts.push({
+        x,
+        y,
+        text,
+        color,
+        vy: -55,
+        life: 1.25
+    });
+}
+
+function spawnSnowBurst(x, y, count = 12, color = '#ffffff') {
+    for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = Math.random() * 140 + 40;
+        particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 30,
+            size: Math.random() * 4 + 2,
+            color,
+            life: Math.random() * 0.35 + 0.2
+        });
+    }
+}
+
+function spawnRowObjects(spawnY) {
+    const safeMinX = 75;
+    const safeMaxX = Math.max(220, width - 75);
+    const randX = () => safeMinX + Math.random() * (safeMaxX - safeMinX);
+
+    const roll = Math.random();
+    if (roll < 0.22) {
+        // Bramka slalomowa
+        const gateWidth = Math.min(180, width * 0.24);
+        const gx = safeMinX + Math.random() * Math.max(40, safeMaxX - safeMinX - gateWidth);
+        gates.push({
+            x: gx,
+            y: spawnY,
+            width: gateWidth,
+            color: Math.random() < 0.5 ? '#ff6b00' : '#0284c7',
+            passed: false
+        });
+    } else if (roll < 0.38) {
+        // Skocznia + opcjonalna gwiazdka nad nią
+        const rx = randX();
+        ramps.push({
+            x: rx,
+            y: spawnY,
+            w: 76,
+            h: 34,
+            used: false
+        });
+        if (Math.random() < 0.7) {
+            pickups.push({
+                x: rx,
+                y: spawnY - 95,
+                bob: Math.random() * Math.PI * 2,
+                collected: false
+            });
+        }
+    } else {
+        // Przeszkody (drzewa, skały, bałwany)
+        const count = width > 900 ? (Math.random() < 0.45 ? 2 : 1) : 1;
+        for (let i = 0; i < count; i++) {
+            const ox = randX();
+            const types = ['tree', 'tree', 'rock', 'snowman'];
+            const type = types[Math.floor(Math.random() * types.length)];
+            obstacles.push({
+                x: ox,
+                y: spawnY + i * 25,
+                type,
+                hit: false
+            });
+        }
+        if (Math.random() < 0.32) {
+            pickups.push({
+                x: randX(),
+                y: spawnY - 40,
+                bob: Math.random() * Math.PI * 2,
+                collected: false
+            });
+        }
+    }
+}
+
+function triggerJumpOrTrick() {
+    if (gameState !== 'PLAYING') return;
+
+    if (!player.isAirborne) {
+        player.isAirborne = true;
+        player.vz = 430;
+        audio.playJump();
+        spawnSnowBurst(player.x, player.y + 8, 10, '#ffffff');
+    } else if (player.z > 18 && player.trickCount < 3) {
+        player.trickCount++;
+        player.spinAngle = Math.PI * 2;
+        player.grabActive = true;
+        const trickPts = 250 * combo * player.trickCount;
+        score += trickPts;
+        audio.playTrick();
+        addFloatingText(player.x, player.y - player.z - 22, TRIK 360°! +${trickPts}, '#ff6b00');
+        spawnSnowBurst(player.x, player.y - player.z, 10, '#38bdf8');
+    }
+}
+
+function handlePlayerCrash() {
+    if (invulnTimer > 0) return;
+
+    lives--;
+    combo = 1;
+    invulnTimer = 1.6;
+    screenShake = 0.35;
+    currentSpeed = Math.max(180, currentSpeed * 0.65);
+    audio.playCrash();
+    spawnSnowBurst(player.x, player.y, 22, '#ffffff');
+    addFloatingText(player.x, player.y - 25, 'ZDERZENIE! -1 ♥', '#ff6b00');
+
+    if (lives <= 0) {
+        endGame();
+    }
+}
+
+function attemptStartGame() {
+    let rawName = nameInput.value.trim().toUpperCase();
+    const rawPhone = phoneInput.value.trim();
+
+    if (!rawName) {
+        emptyNameAttempts++;
+        setActiveInputField('name');
+        nameInput.focus();
+        nameInput.style.borderColor = '#ff6b00';
+        nameInput.style.boxShadow = '0 0 22px #ff6b00';
+        audio.playCrash();
+
+        if (emptyNameAttempts >= 2) {
+            rawName = 'GRACZ 1';
+            nameInput.value = rawName;
+            showToast('NADANO DOMYŚLNE IMIĘ: GRACZ 1');
+        } else {
+            showToast('WPISZ IMIĘ GRACZA! (LUB KLIKNIJ START PONOWNIE)');
+            return;
+        }
+    }
+
+    emptyNameAttempts = 0;
+    nameInput.style.borderColor = '';
+    nameInput.style.boxShadow = '';
+
+    currentPlayerName = rawName.slice(0, 12);
+    currentPlayerPhone = rawPhone ? rawPhone.slice(0, 15) : 'BRAK';
+
+    audio.init();
+    audio.playUiSelect();
+    startGame();
+}
+
+function startGame() {
+    gameState = 'PLAYING';
+    score = 0;
+    combo = 1;
+    maxCombo = 1;
+    lives = 3;
+    baseSpeed = 250;
+    currentSpeed = 250;
+    distanceTraveled = 0;
+    screenShake = 0;
+    invulnTimer = 1.0;
+    spawnAccumulator = 0;
+
+    player.x = width / 2;
+    player.y = height * 0.28;
+    player.vx = 0;
+    player.z = 0;
+    player.vz = 0;
+    player.angle = 0;
+    player.spinAngle = 0;
+    player.isAirborne = false;
+    player.trickCount = 0;
+    player.grabActive = false;
+
+    obstacles = [];
+    ramps = [];
+    gates = [];
+    pickups = [];
+    snowTracks = [];
+    particles = [];
+    floatingTexts = [];
+
+    // Wstępne obiekty niżej na stoku
+    for (let y = height * 0.65; y < height + 300; y += 220) {
+        spawnRowObjects(y);
+    }
+
+    document.getElementById('mainMenu').classList.add('hidden');
+    document.getElementById('gameOverScreen').classList.add('hidden');
+    document.getElementById('touchControls').classList.add('active-in-game');
+}
+
+function endGame() {
+    gameState = 'GAMEOVER';
+    document.getElementById('touchControls').classList.remove('active-in-game');
+    audio.playGameOver();
+
+    // W TOP 5 zapisujemy i wyświetlamy tylko imię gracza oraz wynik
+    const isNewRecord = saveNewScore(currentPlayerName, score);
+
+    // Zapisujemy imię gracza, numer telefonu oraz końcowy wynik do Google Sheets
+    syncPlayerRegistration(currentPlayerName, currentPlayerPhone, score, 'KONIEC_GRY');
+
+    document.getElementById('goPlayerName').textContent = currentPlayerName;
+    document.getElementById('goFinalScore').textContent = Math.floor(score).toLocaleString('pl-PL');
+    document.getElementById('goMaxCombo').textContent = x${maxCombo};
+
+    const banner = document.getElementById('newRecordBanner');
+    if (isNewRecord) {
+        banner.classList.remove('hidden');
+    } else {
+        banner.classList.add('hidden');
+    }
+
+    document.getElementById('gameOverScreen').classList.remove('hidden');
+
+    // Automatyczne odliczanie powrotu do menu głównego (2 sekundy)
+    let secondsLeft = 2;
+    const cdEl = document.getElementById('goCountdown');
+    cdEl.textContent = secondsLeft;
+
+    clearInterval(goTimerInterval);
+    goTimerInterval = setInterval(() => {
+        secondsLeft--;
+        cdEl.textContent = Math.max(0, secondsLeft);
+        if (secondsLeft <= 0) {
+            returnToMainMenu();
+        }
+    }, 1000);
+}
+
+function returnToMainMenu() {
+    clearInterval(goTimerInterval);
+    gameState = 'MENU';
+
+    // Resetujemy pola imienia i nr telefonu dla kolejnego gracza
+    nameInput.value = '';
+    phoneInput.value = '';
+    currentPlayerName = '';
+    currentPlayerPhone = '';
+    emptyNameAttempts = 0;
+    setActiveInputField('name');
+
+    document.getElementById('gameOverScreen').classList.add('hidden');
+    document.getElementById('mainMenu').classList.remove('hidden');
+    menuFocusIndex = 0;
+    updateMenuFocusVisuals();
+}
+
+// ==========================================
+// 6. GŁÓWNA PĘTLA AKTUALIZACJI I RYSOWANIA
+// ==========================================
+let spawnAccumulator = 0;
+
+function updateGame(dt) {
+    for (let flake of bgSnowflakes) {
+        flake.y += flake.speedY * dt;
+        flake.x += flake.drift * dt;
+        if (flake.y > height) {
+            flake.y = -5;
+            flake.x = Math.random() * width;
+        }
+        if (flake.x < 0) flake.x = width;
+        if (flake.x > width) flake.x = 0;
+    }
+
+    if (gameState !== 'PLAYING') return;
+
+    if (screenShake > 0) screenShake -= dt;
+    if (invulnTimer > 0) invulnTimer -= dt;
+
+    const moveLeft = keysDown['ArrowLeft'] || keysDown['KeyA'] || inputState.padLeft || inputState.touchLeft;
+    const moveRight = keysDown['ArrowRight'] || keysDown['KeyD'] || inputState.padRight || inputState.touchRight;
+    const tuckDown = keysDown['ArrowDown'] || keysDown['KeyS'] || inputState.padDown || inputState.touchDown;
+
+    baseSpeed = Math.min(520, 250 + distanceTraveled * 0.008);
+    const targetSpeed = tuckDown ? baseSpeed * 1.28 : baseSpeed;
+    currentSpeed += (targetSpeed - currentSpeed) * 4.5 * dt;
+
+    const steerAccel = player.isAirborne ? 920 : 1550;
+    const maxVx = 390;
+
+    if (moveLeft && !moveRight) {
+        player.vx -= steerAccel * dt;
+        player.angle = Math.max(-1, player.angle - 5.5 * dt);
+    } else if (moveRight && !moveLeft) {
+        player.vx += steerAccel * dt;
+        player.angle = Math.min(1, player.angle + 5.5 * dt);
+    } else {
+        player.vx *= Math.pow(0.05, dt);
+        player.angle *= Math.pow(0.04, dt);
+    }
+
+    player.vx = Math.max(-maxVx, Math.min(maxVx, player.vx));
+    player.x += player.vx * dt;
+
+    const edgeMargin = 34;
+    if (player.x < edgeMargin) {
+        player.x = edgeMargin;
+        player.vx = 0;
+    } else if (player.x > width - edgeMargin) {
+        player.x = width - edgeMargin;
+        player.vx = 0;
+    }
+
+    if (player.isAirborne) {
+        player.z += player.vz * dt;
+        player.vz -= 1150 * dt;
+        if (player.spinAngle > 0) {
+            player.spinAngle = Math.max(0, player.spinAngle - 11 * dt);
+        }
+
+        if (player.z <= 0) {
+            player.z = 0;
+            player.vz = 0;
+            player.isAirborne = false;
+            player.spinAngle = 0;
+            player.grabActive = false;
+
+            if (player.trickCount > 0) {
+                combo = Math.min(10, combo + player.trickCount);
+                maxCombo = Math.max(maxCombo, combo);
+                addFloatingText(player.x, player.y - 20, CZYSTE LĄDOWANIE! KOMBO x${combo}, '#0077b6');
+            }
+            player.trickCount = 0;
+            spawnSnowBurst(player.x, player.y, 10, '#ffffff');
+        }
+    } else {
+        snowTracks.push({
+            x: player.x,
+            y: player.y + 10,
+            angle: player.angle,
+            alpha: 0.55
+        });
+        if (Math.abs(player.angle) > 0.65 && Math.random() < 0.45) {
+            particles.push({
+                x: player.x + (player.angle > 0 ? -12 : 12),
+                y: player.y + 8,
+                vx: -player.angle * 90 + (Math.random() * 40 - 20),
+                vy: -40,
+                size: 3,
+                color: '#ffffff',
+                life: 0.25
+            });
+        }
+    }
+
+    const dy = currentSpeed * dt;
+    distanceTraveled += dy;
+    score += (dy * 0.11) * (tuckDown ? 1.5 : 1) * (1 + (combo - 1) * 0.2);
+
+    spawnAccumulator += dy;
+    if (spawnAccumulator >= 165) {
+        spawnAccumulator = 0;
+        spawnRowObjects(height + 60);
+    }
+
+    for (let i = snowTracks.length - 1; i >= 0; i--) {
+        snowTracks[i].y -= dy;
+        snowTracks[i].alpha -= 0.28 * dt;
+        if (snowTracks[i].y < -20 || snowTracks[i].alpha <= 0) {
+            snowTracks.splice(i, 1);
+        }
+    }
+
+    for (let i = ramps.length - 1; i >= 0; i--) {
+        const r = ramps[i];
+        r.y -= dy;
+
+        if (!r.used && !player.isAirborne &&
+            Math.abs(player.x - r.x) < r.w * 0.55 &&
+            Math.abs(player.y - r.y) < r.h * 0.65) {
+            r.used = true;
+            player.isAirborne = true;
+            player.vz = 580;
+            score += 150 * combo;
+            audio.playJump();
+            addFloatingText(player.x, player.y - 25, WYBICIE! +${150 * combo}, '#ff6b00');
+            spawnSnowBurst(player.x, player.y, 16, '#0077b6');
+        }
+
+        if (r.y < -80) ramps.splice(i, 1);
+    }
+
+    for (let i = gates.length - 1; i >= 0; i--) {
+        const g = gates[i];
+        g.y -= dy;
+
+        if (!g.passed && g.y <= player.y) {
+            g.passed = true;
+            if (player.x >= g.x && player.x <= g.x + g.width) {
+                combo = Math.min(10, combo + 1);
+                maxCombo = Math.max(maxCombo, combo);
+                const bonus = 300 * combo;
+                score += bonus;
+                audio.playGate();
+                addFloatingText(player.x, player.y - 30, BRAMKA! +${bonus} (x${combo}), '#0077b6');
+            } else {
+                if (combo > 1) {
+                    combo = 1;
+                    addFloatingText(player.x, player.y - 20, 'OMINIĘTA BRAMKA!', '#0284c7');
+                }
+            }
+        }
+
+        if (g.y < -80) gates.splice(i, 1);
+    }
+
+    for (let i = pickups.length - 1; i >= 0; i--) {
+        const p = pickups[i];
+        p.y -= dy;
+        p.bob += 6 * dt;
+
+        if (!p.collected &&
+            Math.abs(player.x - p.x) < 34 &&
+            Math.abs(player.y - p.y) < 34 &&
+            player.z < 65) {
+            p.collected = true;
+            const pts = 200 * combo;
+            score += pts;
+            audio.playStar();
+            addFloatingText(p.x, p.y - 20, GWIAZDKA +${pts}, '#ff6b00');
+            spawnSnowBurst(p.x, p.y, 12, '#ff8c00');
+        }
+
+        if (p.collected || p.y < -60) pickups.splice(i, 1);
+    }
+
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+        const ob = obstacles[i];
+        ob.y -= dy;
+
+        const hitRadius = ob.type === 'rock' ? 22 : 24;
+        if (!ob.hit && player.z < 34 &&
+            Math.abs(player.x - ob.x) < hitRadius &&
+            Math.abs(player.y - ob.y) < 18) {
+            ob.hit = true;
+            handlePlayerCrash();
+        }
+
+        if (ob.y < -100) obstacles.splice(i, 1);
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) particles.splice(i, 1);
+    }
+
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y += ft.vy * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
+    }
+}
+
+// ==========================================
+// 7. RENDEROWANIE GRAFIKI RETRO 16-BIT
+// ==========================================
+function drawRetroBackground() {
+    ctx.fillStyle = '#f8fbff';
+    ctx.fillRect(0, 0, width, height);
+
+    const stripeHeight = 120;
+    const offset = (distanceTraveled * 0.5) % (stripeHeight * 2);
+    ctx.fillStyle = 'rgba(186, 230, 253, 0.35)';
+    for (let y = -stripeHeight * 2 + offset; y < height; y += stripeHeight * 2) {
+        ctx.fillRect(0, y, width, stripeHeight);
+    }
+
+    ctx.fillStyle = '#0284c7';
+    ctx.fillRect(0, 0, 20, height);
+    ctx.fillRect(width - 20, 0, 20, height);
+    ctx.fillStyle = '#ff6b00';
+    ctx.fillRect(20, 0, 5, height);
+    ctx.fillRect(width - 25, 0, 5, height);
+}
+
+function drawTree(x, y) {
+    ctx.fillStyle = 'rgba(10, 25, 47, 0.18)';
+    ctx.beginPath();
+    ctx.ellipse(x + 6, y + 6, 22, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#1e3a8a';
+    ctx.fillRect(x - 5, y - 8, 10, 14);
+
+    const tiers = [
+        { w: 44, h: 24, dy: -8, color: '#0a2540' },
+        { w: 34, h: 22, dy: -22, color: '#0369a1' },
+        { w: 22, h: 20, dy: -36, color: '#0284c7' }
+    ];
+
+    tiers.forEach(t => {
+        ctx.fillStyle = t.color;
+        ctx.beginPath();
+        ctx.moveTo(x - t.w / 2, y + t.dy);
+        ctx.lineTo(x + t.w / 2, y + t.dy);
+        ctx.lineTo(x, y + t.dy - t.h);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(x - t.w * 0.22, y + t.dy - t.h * 0.55);
+        ctx.lineTo(x + t.w * 0.22, y + t.dy - t.h * 0.55);
+        ctx.lineTo(x, y + t.dy - t.h);
+        ctx.closePath();
+        ctx.fill();
+    });
+}
+
+function drawRock(x, y) {
+    ctx.fillStyle = 'rgba(10, 25, 47, 0.2)';
+    ctx.beginPath();
+    ctx.ellipse(x + 4, y + 5, 20, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#102a43';
+    ctx.beginPath();
+    ctx.moveTo(x - 20, y + 4);
+    ctx.lineTo(x - 14, y - 14);
+    ctx.lineTo(x + 4, y - 18);
+    ctx.lineTo(x + 20, y - 6);
+    ctx.lineTo(x + 18, y + 4);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.moveTo(x - 14, y - 14);
+    ctx.lineTo(x + 4, y - 18);
+    ctx.lineTo(x, y - 6);
+    ctx.lineTo(x - 12, y - 4);
+    ctx.closePath();
+    ctx.fill();
+}
+
+function drawSnowman(x, y) {
+    ctx.fillStyle = 'rgba(10, 25, 47, 0.18)';
+    ctx.beginPath();
+    ctx.ellipse(x + 4, y + 5, 16, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#0284c7';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x, y - 6, 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(x, y - 24, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#0077b6';
+    ctx.fillRect(x - 8, y - 17, 16, 4);
+    ctx.fillStyle = '#ff6b00';
+    ctx.fillRect(x, y - 25, 9, 3);
+}
+
+function drawRamp(r) {
+    ctx.fillStyle = '#0077b6';
+    ctx.fillRect(r.x - r.w / 2, r.y - r.h / 2, r.w, r.h);
+
+    ctx.fillStyle = '#ff6b00';
+    ctx.fillRect(r.x - r.w / 2, r.y + r.h / 2 - 9, r.w, 9);
+
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(r.x - r.w / 2, r.y - r.h / 2, r.w, r.h);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 14px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('▲▲', r.x, r.y + 3);
+}
+
+function drawGate(g) {
+    const drawFlag = (fx) => {
+        ctx.fillStyle = '#0a192f';
+        ctx.fillRect(fx - 2, g.y - 34, 4, 38);
+        ctx.fillStyle = g.color;
+        ctx.fillRect(fx + 2, g.y - 34, 18, 12);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(fx + 2, g.y - 34, 18, 12);
+    };
+    drawFlag(g.x);
+    drawFlag(g.x + g.width);
+
+    ctx.strokeStyle = g.passed ? 'rgba(2, 132, 199, 0.55)' : 'rgba(255, 107, 0, 0.55)';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([8, 8]);
+    ctx.beginPath();
+    ctx.moveTo(g.x, g.y);
+    ctx.lineTo(g.x + g.width, g.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+}
+
+function drawStar(p) {
+    const py = p.y + Math.sin(p.bob) * 5;
+    ctx.save();
+    ctx.translate(p.x, py);
+    ctx.fillStyle = '#ff6b00';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    for (let i = 0; i < 5; i++) {
+        const outerAng = (i * 4 * Math.PI) / 5 - Math.PI / 2;
+        const innerAng = outerAng + (2 * Math.PI) / 10;
+        if (i === 0) ctx.moveTo(Math.cos(outerAng) * 14, Math.sin(outerAng) * 14);
+        else ctx.lineTo(Math.cos(outerAng) * 14, Math.sin(outerAng) * 14);
+        ctx.lineTo(Math.cos(innerAng) * 6, Math.sin(innerAng) * 6);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+}
+
+function drawPlayer() {
+    if (invulnTimer > 0 && Math.floor(invulnTimer * 14) % 2 === 0) {
+        return;
+    }
+
+    const shadowScale = Math.max(0.45, 1 - player.z / 260);
+    ctx.fillStyle = 'rgba(10, 25, 47, 0.25)';
+    ctx.beginPath();
+    ctx.ellipse(player.x, player.y + 12, 20 * shadowScale, 8 * shadowScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(player.x, player.y - player.z);
+    ctx.rotate(player.angle * 0.45 + player.spinAngle);
+
+    ctx.fillStyle = '#ff6b00';
+    ctx.strokeStyle = '#0a192f';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(-10, -20, 20, 42, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(-7, -6, 14, 14);
+
+    ctx.fillStyle = '#0077b6';
+    ctx.fillRect(-9, -8, 18, 12);
+
+    ctx.fillStyle = '#ff8c00';
+    ctx.strokeStyle = '#0a192f';
+    ctx.lineWidth = 2;
+    ctx.fillRect(-11, -22, 22, 16);
+    ctx.strokeRect(-11, -22, 22, 16);
+
+    ctx.fillStyle = '#ff8c00';
+    if (player.grabActive) {
+        ctx.fillRect(-13, -12, 6, 12);
+        ctx.fillRect(7, -12, 6, 12);
+    } else {
+        ctx.fillRect(-18, -20, 7, 6);
+        ctx.fillRect(11, -20, 7, 6);
+    }
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(0, -28, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#0284c7';
+    ctx.fillRect(-7, -30, 14, 5);
+
+    ctx.restore();
+}
+
+function drawHUD() {
+    if (gameState !== 'PLAYING') return;
+
+    ctx.fillStyle = 'rgba(10, 25, 47, 0.9)';
+    ctx.fillRect(16, 56, width - 32, 54);
+    ctx.strokeStyle = '#ff6b00';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(16, 56, width - 32, 54);
+
+    ctx.font = '14px "Press Start 2P", monospace';
+    ctx.textBaseline = 'middle';
+    const hudY = 83;
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(GRACZ: ${currentPlayerName}, 32, hudY);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillText(WYNIK: ${Math.floor(score).toLocaleString('pl-PL')}, width * 0.5, hudY);
+
+    if (combo > 1) {
+        ctx.fillStyle = '#ff8c00';
+        ctx.fillText(KOMBO x${combo}, width * 0.72, hudY);
+    }
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#ff6b00';
+    let heartsStr = '';
+    for (let i = 0; i < 3; i++) {
+        heartsStr += i < lives ? '♥ ' : '♡ ';
+    }
+    ctx.fillText(heartsStr.trim(), width - 32, hudY);
+}
+
+function renderGame() {
+    ctx.save();
+
+    if (screenShake > 0) {
+        const mag = screenShake * 22;
+        ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+    }
+
+    drawRetroBackground();
+
+    for (let tr of snowTracks) {
+        ctx.save();
+        ctx.translate(tr.x, tr.y);
+        ctx.rotate(tr.angle * 0.45);
+        ctx.fillStyle = rgba(56, 189, 248, ${tr.alpha});
+        ctx.fillRect(-8, -4, 16, 8);
+        ctx.restore();
+    }
+
+    ramps.forEach(drawRamp);
+    gates.forEach(drawGate);
+    pickups.forEach(drawStar);
+
+    const renderQueue = obstacles.map(o => ({ kind: 'ob', y: o.y, obj: o }));
+    if (gameState === 'PLAYING') {
+        renderQueue.push({ kind: 'player', y: player.y });
+    }
+    renderQueue.sort((a, b) => a.y - b.y);
+
+    renderQueue.forEach(item => {
+        if (item.kind === 'player') {
+            drawPlayer();
+        } else {
+            const ob = item.obj;
+            if (ob.type === 'tree') drawTree(ob.x, ob.y);
+            else if (ob.type === 'rock') drawRock(ob.x, ob.y);
+            else if (ob.type === 'snowman') drawSnowman(ob.x, ob.y);
+        }
+    });
+
+    for (let pt of particles) {
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+    }
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    for (let flake of bgSnowflakes) {
+        ctx.fillRect(flake.x, flake.y, flake.size, flake.size);
+    }
+
+    for (let ft of floatingTexts) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.life);
+        ctx.font = '13px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#0a192f';
+        ctx.fillText(ft.text, ft.x + 2, ft.y + 2);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+    }
+
+    drawHUD();
+    ctx.restore();
+}
+
+// ==========================================
+// 8. PĘTLA GŁÓWNA ANIMACJI I OBSŁUGA UI
+// ==========================================
+let lastTimestamp = 0;
+
+function mainLoop(timestamp) {
+    if (!lastTimestamp) lastTimestamp = timestamp;
+    const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+    lastTimestamp = timestamp;
+
+    pollGamepad(dt);
+    updateGame(dt);
+    renderGame();
+
+    requestAnimationFrame(mainLoop);
+}
+
+btnStartGame.addEventListener('click', attemptStartGame);
+document.getElementById('btnReturnMenu').addEventListener('click', returnToMainMenu);
+document.getElementById('btnExportCsv').addEventListener('click', exportPlayersToCsv);
+
+document.getElementById('btnAudio').addEventListener('click', function () {
+    const isOn = audio.toggleMute();
+    this.textContent = isOn ? 'DŹWIĘK: WŁ' : 'DŹWIĘK: WYŁ';
+});
+
+document.getElementById('btnCrt').addEventListener('click', function () {
+    const crt = document.getElementById('crtOverlay');
+    const hidden = crt.classList.toggle('crt-hidden');
+    this.textContent = hidden ? 'CRT: WYŁ' : 'CRT: WŁ';
+});
+
+document.getElementById('btnFullscreen').addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {
+            showToast('PEŁNY EKRAN ZABLOKOWANY PRZEZ PRZEGLĄDARKĘ');
+        });
+    } else {
+        document.exitFullscreen();
+    }
+});
+
+window.onload = function () {
+    initVirtualKeyboard();
+    initSheetsModal();
+    renderLeaderboard();
+    fetchTop5FromGoogleSheets();
+    requestAnimationFrame(mainLoop);
+};
+</script>
+</body>
+</html>
