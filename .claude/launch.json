@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "game", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "8000", "--bind", "127.0.0.1"], "port": 8000 },
+    { "name": "fake-sheet", "runtimeExecutable": "node", "runtimeArgs": ["tests/fake-sheet-server.js", "8787"], "port": 8787 }
+  ]
+}

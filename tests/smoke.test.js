@@ -1,0 +1,40 @@
+// Szybkie testy struktury projektu: czy każdy plik JS da się wczytać
+// i czy index.html ładuje skrypty i style w dobrej kolejności.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const ROOT = path.join(__dirname, '..');
+const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+
+const SCRIPT_ORDER = [
+    'js/audio.js',
+    'js/ui.js',
+    'js/scores.js',
+    'js/keyboard.js',
+    'js/game.js',
+    'js/render.js',
+    'js/input.js',
+    'js/main.js',
+];
+
+test('every js file parses', () => {
+    const files = fs.readdirSync(path.join(ROOT, 'js')).filter((f) => f.endsWith('.js'));
+    assert.ok(files.length > 0, 'no files in js/');
+    for (const f of files) {
+        const rel = `js/${f}`;
+        assert.doesNotThrow(() => new vm.Script(read(rel), { filename: rel }), rel);
+    }
+});
+
+test('index.html loads scripts in order', () => {
+    const html = read('index.html');
+    const srcs = [...html.matchAll(/<script\s+src="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(srcs, SCRIPT_ORDER);
+});
+
+test('index.html links the stylesheet', () => {
+    assert.match(read('index.html'), /<link rel="stylesheet" href="css\/style\.css">/);
+});

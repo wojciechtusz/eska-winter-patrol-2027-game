@@ -1,0 +1,696 @@
+:root {
+    --bg-dark: #0a192f;
+    --bg-blue-mid: #102a43;
+    --accent-orange: #ff6b00;
+    --accent-orange-bright: #ff8c00;
+    --accent-blue: #0077b6;
+    --accent-sky: #38bdf8;
+    --snow-white: #ffffff;
+    --panel-bg: rgba(10, 25, 47, 0.92);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+body {
+    background-color: #06101e;
+    color: var(--snow-white);
+    font-family: 'Press Start 2P', monospace;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#game-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: #f0f7ff;
+    overflow: hidden;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+}
+
+/* Efekt ekranu CRT (linie skanowania) */
+.crt-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%, 
+        rgba(0, 0, 0, 0.22) 50%
+    ), linear-gradient(
+        90deg,
+        rgba(255, 0, 0, 0.04),
+        rgba(0, 255, 0, 0.01),
+        rgba(0, 0, 255, 0.04)
+    );
+    background-size: 100% 4px, 6px 100%;
+    z-index: 50;
+    transition: opacity 0.3s;
+}
+
+.crt-hidden {
+    opacity: 0;
+}
+
+/* Pasek narzędzi TV w prawym górnym rogu */
+.top-controls {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    z-index: 60;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.tv-btn {
+    background: rgba(10, 25, 47, 0.9);
+    border: 2px solid var(--snow-white);
+    color: var(--snow-white);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
+}
+
+.tv-btn:hover, .tv-btn:focus {
+    background: var(--accent-orange);
+    border-color: var(--snow-white);
+    color: var(--snow-white);
+    outline: none;
+}
+
+/* Status Pada */
+.gamepad-badge {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    z-index: 60;
+    background: rgba(10, 25, 47, 0.9);
+    border: 2px solid var(--accent-sky);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--snow-white);
+}
+
+.gamepad-badge.connected {
+    border-color: var(--accent-orange);
+    color: var(--snow-white);
+    box-shadow: 0 0 12px rgba(255, 107, 0, 0.55);
+}
+
+.status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #64748b;
+    display: inline-block;
+}
+
+.gamepad-badge.connected .status-dot {
+    background: var(--accent-orange);
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.3); opacity: 0.7; }
+}
+
+/* Nakładki ekranowe (Menu Główne i Koniec Gry) */
+.screen-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(circle at center, rgba(16, 42, 67, 0.86) 0%, rgba(10, 25, 47, 0.96) 100%);
+    padding: 20px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Tytuł Gry */
+.arcade-title {
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+.arcade-title h1 {
+    font-size: clamp(22px, 4vw, 44px);
+    color: var(--snow-white);
+    text-shadow: 4px 4px 0px var(--accent-orange), -2px -2px 0px var(--accent-blue);
+    letter-spacing: 2px;
+    line-height: 1.25;
+}
+
+.arcade-title p {
+    font-size: clamp(10px, 1.4vw, 14px);
+    color: var(--accent-orange-bright);
+    margin-top: 8px;
+    letter-spacing: 3px;
+}
+
+/* Główny kontener układu Menu TV (2 kolumny na szerokim ekranie) */
+.menu-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 22px;
+    width: 100%;
+    max-width: 1120px;
+    align-items: stretch;
+}
+
+@media (max-width: 900px) {
+    .menu-grid {
+        grid-template-columns: 1fr;
+        max-height: 82vh;
+        overflow-y: auto;
+    }
+}
+
+.retro-panel {
+    background: var(--panel-bg);
+    border: 4px solid var(--accent-orange);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 0 25px rgba(255, 107, 0, 0.25), inset 0 0 15px rgba(0, 119, 182, 0.2);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.retro-panel.pink-border {
+    border-color: var(--accent-sky);
+    box-shadow: 0 0 25px rgba(56, 189, 248, 0.25), inset 0 0 15px rgba(255, 255, 255, 0.08);
+}
+
+.panel-header {
+    font-size: clamp(12px, 1.6vw, 16px);
+    color: var(--snow-white);
+    margin-bottom: 14px;
+    text-align: center;
+    border-bottom: 2px dashed rgba(255, 255, 255, 0.35);
+    padding-bottom: 10px;
+}
+
+/* Pola danych gracza */
+.name-input-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.input-row {
+    width: 100%;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.input-label {
+    font-size: 9px;
+    color: #bae6fd;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.input-label span.active-tag {
+    color: var(--accent-orange-bright);
+    font-weight: bold;
+}
+
+.retro-text-input {
+    width: 100%;
+    background: #06101e;
+    border: 3px solid #0284c7;
+    border-radius: 8px;
+    color: var(--snow-white);
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(13px, 1.8vw, 18px);
+    padding: 10px 14px;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    outline: none;
+    cursor: pointer;
+    transition: all 0.12s;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.retro-text-input.active-field,
+.retro-text-input:focus {
+    border-color: var(--accent-orange);
+    color: var(--accent-orange-bright);
+    box-shadow: 0 0 16px rgba(255, 107, 0, 0.7);
+    background: #0b1e38;
+}
+
+/* Wirtualna klawiatura do obsługi padem na TV */
+.virtual-kb-label {
+    font-size: 9px;
+    color: #bae6fd;
+    margin-bottom: 8px;
+    text-align: center;
+}
+
+.virtual-keyboard {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 5px;
+    width: 100%;
+    margin-bottom: 14px;
+}
+
+.vkey {
+    background: #102a43;
+    border: 2px solid #0284c7;
+    border-radius: 5px;
+    color: var(--snow-white);
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(10px, 1.2vw, 12px);
+    padding: 8px 2px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.08s, background 0.08s;
+}
+
+.vkey:hover {
+    background: #0369a1;
+    border-color: var(--snow-white);
+}
+
+.vkey.focused {
+    background: var(--accent-orange);
+    color: var(--snow-white);
+    border-color: var(--snow-white);
+    transform: scale(1.12);
+    box-shadow: 0 0 14px var(--accent-orange);
+    z-index: 2;
+}
+
+.vkey.action-key {
+    grid-column: span 2;
+    font-size: 8px;
+    background: #075985;
+    border-color: var(--accent-sky);
+}
+
+.vkey.switch-key {
+    grid-column: span 3;
+    font-size: 8px;
+    background: #0077b6;
+    border-color: var(--snow-white);
+}
+
+.vkey.action-key.focused,
+.vkey.switch-key.focused {
+    background: var(--accent-orange);
+    color: var(--snow-white);
+    border-color: var(--snow-white);
+}
+
+/* Przycisk START ZJAZDU */
+.start-btn {
+    width: 100%;
+    background: linear-gradient(180deg, #ff8c00 0%, #ff6b00 100%);
+    border: 4px solid var(--snow-white);
+    border-radius: 10px;
+    color: var(--snow-white);
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(14px, 1.8vw, 18px);
+    padding: 16px 20px;
+    cursor: pointer;
+    pointer-events: auto;
+    text-shadow: 2px 2px 0px #06101e;
+    box-shadow: 0 6px 0 #9a3412, 0 0 20px rgba(255, 107, 0, 0.55);
+    transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+}
+
+.start-btn:hover,
+.start-btn.focused {
+    background: linear-gradient(180deg, #ffa726 0%, #ff6b00 100%);
+    border-color: var(--accent-sky);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 0 #9a3412, 0 0 28px rgba(56, 189, 248, 0.85);
+}
+
+.start-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 3px 0 #9a3412;
+}
+
+/* Lista TOP 5 Wyników */
+.leaderboard-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.leaderboard-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(6, 16, 30, 0.88);
+    border: 2px solid #0284c7;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: clamp(10px, 1.3vw, 13px);
+    color: var(--snow-white);
+}
+
+.leaderboard-item.rank-1 {
+    border-color: var(--accent-orange);
+    background: rgba(255, 107, 0, 0.18);
+}
+
+.leaderboard-item.rank-2 {
+    border-color: var(--snow-white);
+}
+
+.leaderboard-item.rank-3 {
+    border-color: var(--accent-sky);
+    color: #e0f2fe;
+}
+
+.leaderboard-item.highlight-new {
+    animation: blinkHighlight 0.8s infinite alternate;
+    border-color: var(--accent-orange-bright);
+}
+
+@keyframes blinkHighlight {
+    from { box-shadow: 0 0 6px var(--accent-sky); }
+    to { box-shadow: 0 0 20px var(--accent-orange); transform: scale(1.02); }
+}
+
+.rank-badge {
+    display: inline-block;
+    width: 34px;
+    color: var(--accent-orange-bright);
+}
+
+.player-col {
+    flex: 1;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-right: 10px;
+}
+
+.score-col {
+    color: var(--accent-sky);
+    font-weight: bold;
+}
+
+/* Pasek statusu zapisu Google Sheets / CSV */
+.sync-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.2);
+    font-size: 8px;
+    color: #93c5fd;
+}
+
+.csv-btn {
+    background: transparent;
+    border: 1px solid var(--accent-sky);
+    color: var(--accent-sky);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    padding: 6px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.csv-btn:hover {
+    background: var(--accent-orange);
+    border-color: var(--snow-white);
+    color: var(--snow-white);
+}
+
+.sheets-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 8px;
+}
+
+.sheets-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #64748b;
+    display: inline-block;
+}
+
+.sheets-dot.connected {
+    background: #22c55e;
+    box-shadow: 0 0 8px #22c55e;
+}
+
+/* Modal konfiguracji Google Sheets */
+.modal-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 90;
+    background: rgba(6, 16, 30, 0.92);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.modal-box {
+    background: var(--panel-bg);
+    border: 4px solid var(--accent-orange);
+    border-radius: 14px;
+    padding: 24px;
+    max-width: 720px;
+    width: 95%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 0 40px rgba(255, 107, 0, 0.5);
+    color: var(--snow-white);
+}
+
+.modal-box h3 {
+    font-size: clamp(13px, 1.8vw, 17px);
+    color: var(--accent-orange-bright);
+    margin-bottom: 14px;
+    border-bottom: 2px dashed rgba(255, 255, 255, 0.25);
+    padding-bottom: 10px;
+}
+
+.modal-steps {
+    font-family: 'VT323', monospace;
+    font-size: 19px;
+    line-height: 1.4;
+    color: #e0f2fe;
+    margin-bottom: 14px;
+    background: rgba(6, 16, 30, 0.75);
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid #0284c7;
+}
+
+.modal-steps ol {
+    padding-left: 20px;
+}
+
+.code-snippet-box {
+    width: 100%;
+    height: 140px;
+    background: #040b14;
+    color: #38bdf8;
+    border: 2px solid #0284c7;
+    border-radius: 8px;
+    padding: 10px;
+    font-family: monospace;
+    font-size: 11px;
+    resize: none;
+    margin-bottom: 10px;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.url-input-field {
+    width: 100%;
+    background: #06101e;
+    border: 3px solid var(--accent-sky);
+    border-radius: 8px;
+    color: var(--snow-white);
+    font-family: monospace;
+    font-size: 13px;
+    padding: 10px 12px;
+    margin: 8px 0 14px 0;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.url-input-field:focus {
+    outline: none;
+    border-color: var(--accent-orange);
+}
+
+.modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 8px;
+}
+
+/* Legenda sterowania */
+.controls-legend {
+    background: rgba(6, 16, 30, 0.82);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 10px;
+    line-height: 1.7;
+    color: #e0f2fe;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.controls-legend span.key-tag {
+    color: var(--accent-orange-bright);
+}
+
+/* Ekran Koniec Gry */
+.gameover-box {
+    background: var(--panel-bg);
+    border: 4px solid var(--accent-orange);
+    border-radius: 14px;
+    padding: 32px 40px;
+    text-align: center;
+    max-width: 620px;
+    width: 92%;
+    box-shadow: 0 0 40px rgba(255, 107, 0, 0.45);
+}
+
+.gameover-box h2 {
+    font-size: clamp(24px, 4vw, 38px);
+    color: var(--accent-orange-bright);
+    text-shadow: 3px 3px 0px #06101e;
+    margin-bottom: 18px;
+}
+
+.final-stats {
+    margin: 20px 0;
+    font-size: clamp(13px, 1.8vw, 18px);
+    line-height: 2;
+}
+
+.new-record-banner {
+    background: linear-gradient(90deg, #0077b6, #ff6b00, #0077b6);
+    color: var(--snow-white);
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 2px solid var(--snow-white);
+    font-size: 13px;
+    margin: 14px 0;
+    text-shadow: 2px 2px 0 #06101e;
+    animation: pulse 1s infinite;
+}
+
+/* Przyciski dotykowe na telefon/tablet */
+.touch-controls {
+    position: absolute;
+    bottom: 18px;
+    left: 18px;
+    right: 18px;
+    z-index: 35;
+    display: none;
+    justify-content: space-between;
+    pointer-events: none;
+}
+
+@media (pointer: coarse) {
+    .touch-controls.active-in-game {
+        display: flex;
+    }
+}
+
+.touch-group {
+    display: flex;
+    gap: 14px;
+    pointer-events: auto;
+}
+
+.touch-btn {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: rgba(10, 25, 47, 0.75);
+    border: 3px solid var(--snow-white);
+    color: var(--snow-white);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+}
+
+.touch-btn:active {
+    background: var(--accent-orange);
+    color: var(--snow-white);
+}
+
+/* Wiadomość toast zamiast alert() */
+#toast-msg {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--accent-orange);
+    color: var(--snow-white);
+    padding: 12px 22px;
+    border-radius: 8px;
+    border: 2px solid var(--snow-white);
+    font-size: 11px;
+    z-index: 100;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+    transition: opacity 0.25s;
+}
