@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instrukcja — Retro Snowboard Arcade</title>
+<style>
+    :root {
+        --ink: #0f1e33;
+        --muted: #4b5d75;
+        --line: #d6e2f0;
+        --bg: #f4f8fc;
+        --card: #ffffff;
+        --orange: #e05e00;
+        --orange-soft: #fff1e6;
+        --green-soft: #e8f7ee;
+        --green: #157a3c;
+        --blue-soft: #e8f2fc;
+        --red-soft: #fdecec;
+        --red: #b42318;
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 18px/1.6 -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    main { max-width: 860px; margin: 0 auto; padding: 32px 20px 80px; }
+    h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; }
+    h2 {
+        font-size: 24px;
+        margin: 48px 0 16px;
+        padding-top: 16px;
+        border-top: 3px solid var(--orange);
+    }
+    h2 .num {
+        display: inline-block;
+        background: var(--orange);
+        color: #fff;
+        border-radius: 8px;
+        padding: 0 10px;
+        margin-right: 8px;
+    }
+    .lead { color: var(--muted); margin: 0 0 24px; }
+    .toc { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 24px; }
+    .toc a { color: var(--ink); }
+    ol.steps { list-style: none; counter-reset: step; padding: 0; margin: 0; }
+    ol.steps > li {
+        counter-increment: step;
+        position: relative;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 16px 20px 16px 64px;
+        margin-bottom: 12px;
+    }
+    ol.steps > li::before {
+        content: counter(step);
+        position: absolute;
+        left: 16px;
+        top: 14px;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--blue-soft);
+        color: var(--ink);
+        font-weight: 700;
+        text-align: center;
+        line-height: 34px;
+    }
+    .ui {
+        background: #eef1f5;
+        border: 1px solid #cfd6df;
+        border-radius: 6px;
+        padding: 1px 7px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    kbd {
+        background: #fff;
+        border: 1px solid #b9c3cf;
+        border-bottom-width: 3px;
+        border-radius: 6px;
+        padding: 0 6px;
+        font: 600 15px/1.6 ui-monospace, Menlo, Consolas, monospace;
+    }
+    code {
+        font: 15px ui-monospace, Menlo, Consolas, monospace;
+        background: #eef1f5;
+        border-radius: 4px;
+        padding: 1px 5px;
+        overflow-wrap: anywhere;
+    }
+    .see {
+        margin-top: 10px;
+        background: var(--green-soft);
+        border-left: 4px solid var(--green);
+        border-radius: 6px;
+        padding: 8px 12px;
+    }
+    .see::before { content: "✔ Co zobaczysz: "; font-weight: 700; color: var(--green); }
+    .warn {
+        margin-top: 10px;
+        background: var(--red-soft);
+        border-left: 4px solid var(--red);
+        border-radius: 6px;
+        padding: 8px 12px;
+    }
+    .warn::before { content: "⚠ Uwaga: "; font-weight: 700; color: var(--red); }
+    .tip {
+        margin-top: 10px;
+        background: var(--orange-soft);
+        border-left: 4px solid var(--orange);
+        border-radius: 6px;
+        padding: 8px 12px;
+    }
+    .os { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .os > div { background: var(--blue-soft); border-radius: 8px; padding: 8px 12px; }
+    .os b { display: block; }
+    @media (max-width: 640px) { .os { grid-template-columns: 1fr; } }
+    .codebox { margin-top: 10px; }
+    .codebox textarea {
+        width: 100%;
+        height: 220px;
+        font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace;
+        background: #0f1e33;
+        color: #d8e6f5;
+        border-radius: 8px;
+        border: 0;
+        padding: 12px;
+        resize: vertical;
+    }
+    .codeline {
+        display: block;
+        font: 16px ui-monospace, Menlo, Consolas, monospace;
+        background: #0f1e33;
+        color: #d8e6f5;
+        border-radius: 8px;
+        padding: 10px 14px;
+        margin-top: 8px;
+        overflow-x: auto;
+        white-space: pre;
+    }
+    .codeline .hl { background: #e05e00; color: #fff; border-radius: 3px; }
+    button.copy {
+        margin-top: 8px;
+        font: 600 17px -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        background: var(--orange);
+        color: #fff;
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 18px;
+        cursor: pointer;
+    }
+    button.copy:hover { filter: brightness(1.1); }
+    table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; }
+    th, td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+    th { background: var(--blue-soft); }
+    td:first-child { width: 38%; }
+    .status { font: 600 14px ui-monospace, Menlo, Consolas, monospace; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Retro Snowboard Arcade — instrukcja</h1>
+<p class="lead">
+    Wszystko, czego potrzeba, żeby uruchomić grę na laptopie podłączonym do telewizora
+    i zapisywać wyniki graczy w arkuszu Google. Nie trzeba umieć programować — wystarczy
+    przejść kroki po kolei. Pierwsze przygotowanie zajmuje ok. 15 minut.
+</p>
+
+<div class="toc">
+    <b>Spis treści</b>
+    <ol>
+        <li><a href="#potrzebne">Czego potrzebujesz</a></li>
+        <li><a href="#krok1">Skopiuj grę na laptopa</a></li>
+        <li><a href="#krok2">Uruchom grę</a></li>
+        <li><a href="#krok3">Przygotuj arkusz Google (jeden raz)</a></li>
+        <li><a href="#krok4">Wpisz adres arkusza do gry</a></li>
+        <li><a href="#krok5">Sprawdź, czy wyniki się zapisują</a></li>
+        <li><a href="#krok6">W dniu imprezy</a></li>
+        <li><a href="#problemy">Coś nie działa?</a></li>
+    </ol>
+</div>
+
+<h2 id="potrzebne">Czego potrzebujesz</h2>
+<ol class="steps">
+    <li>Laptop (Windows albo Mac) z przeglądarką <b>Google Chrome</b>.</li>
+    <li>Internet (Wi-Fi lub telefon jako hotspot) — potrzebny do zapisu w arkuszu. Bez internetu gra też działa, a wyniki wyśle później.</li>
+    <li>Konto Google (np. Gmail) — na nim powstanie arkusz z wynikami.</li>
+    <li>Folder z grą (ten, w którym leży ten plik).</li>
+    <li>Na imprezę: telewizor, kabel HDMI i (opcjonalnie) pad do gier podłączony do laptopa.</li>
+</ol>
+
+<h2 id="krok1"><span class="num">1</span>Skopiuj grę na laptopa</h2>
+<ol class="steps">
+    <li>
+        Skopiuj na laptopa <b>cały folder</b> z grą — nie tylko plik <code>index.html</code>.
+        W środku muszą być podfoldery <code>css</code>, <code>js</code> i <code>apps-script</code>.
+        <div class="tip">Najlepiej wrzuć folder na Pulpit, żeby łatwo go znaleźć.</div>
+    </li>
+    <li>
+        Jeśli gra jest spakowana w pliku <code>.zip</code>, najpierw go rozpakuj.
+        <div class="os">
+            <div><b>Windows</b>Kliknij plik .zip prawym przyciskiem → <span class="ui">Wyodrębnij wszystkie…</span> → <span class="ui">Wyodrębnij</span>.</div>
+            <div><b>Mac</b>Kliknij plik .zip dwa razy — obok pojawi się rozpakowany folder.</div>
+        </div>
+        <div class="warn">Gra uruchomiona prosto z wnętrza pliku .zip nie będzie działać poprawnie.</div>
+    </li>
+</ol>
+
+<h2 id="krok2"><span class="num">2</span>Uruchom grę</h2>
+<ol class="steps">
+    <li>
+        Otwórz folder z grą i otwórz plik <code>index.html</code> w Chrome:
+        kliknij go prawym przyciskiem → <span class="ui">Otwórz za pomocą</span> → <span class="ui">Google Chrome</span>.
+        <div class="see">Menu gry: „RETRO SNOWBOARD ARCADE”, pola na imię i numer telefonu, klawiatura ekranowa i tabela TOP 5.</div>
+    </li>
+    <li>
+        Pod pomarańczowym przyciskiem <span class="ui">▶ START ZJAZDU</span> jest linia statusu.
+        Na tym etapie to normalne, że widać na niej:
+        <span class="status">SHEETS: BRAK ADRESU W config.js (ZAPIS LOKALNY)</span> — arkusz podłączysz w krokach 3–4.
+    </li>
+    <li>
+        Podłącz telewizor kablem HDMI i ustaw ten sam obraz na laptopie i TV.
+        <div class="os">
+            <div><b>Windows</b>Naciśnij <kbd>⊞ Win</kbd> + <kbd>P</kbd> i wybierz <span class="ui">Duplikuj</span>.</div>
+            <div><b>Mac</b><span class="ui">Ustawienia systemowe</span> → <span class="ui">Monitory</span> → przy telewizorze wybierz <span class="ui">Odbij lustrzanie</span>.</div>
+        </div>
+    </li>
+    <li>
+        Kliknij w grze przycisk <span class="ui">PEŁNY EKRAN</span> (prawy górny róg).
+        <div class="see">Gra zajmuje cały ekran telewizora.</div>
+    </li>
+    <li>
+        Pad: podłącz go do laptopa (USB lub Bluetooth) i <b>naciśnij na nim dowolny przycisk</b> — dopiero wtedy przeglądarka go „zauważy”.
+        <div class="see">W lewym górnym rogu napis „PAD POŁĄCZONY…” na pomarańczowym tle.</div>
+    </li>
+    <li>
+        Dźwięk: przeglądarka włącza go dopiero po pierwszym kliknięciu lub naciśnięciu klawisza — kliknij raz w dowolnym miejscu gry.
+    </li>
+    <li>
+        Szybka próba: wpisz imię, naciśnij <span class="ui">▶ START ZJAZDU</span> (albo <kbd>Enter</kbd>) i zjedź kawałek.
+        Sterowanie: strzałki <kbd>←</kbd> <kbd>→</kbd>, skok <kbd>Spacja</kbd>, przyspieszenie <kbd>↓</kbd>.
+    </li>
+</ol>
+
+<h2 id="krok3"><span class="num">3</span>Przygotuj arkusz Google (jeden raz)</h2>
+<p>Ten krok robisz tylko raz. Na końcu dostaniesz adres, który wkleisz do gry w kroku 4.</p>
+<ol class="steps">
+    <li>
+        Otwórz w Chrome stronę <code>https://sheets.new</code> (zaloguj się na konto Google, jeśli trzeba).
+        <div class="see">Nowy, pusty arkusz Google.</div>
+    </li>
+    <li>Kliknij u góry „Arkusz bez nazwy” i wpisz nazwę, np. <b>Wyniki snowboard</b>.</li>
+    <li>
+        Z menu wybierz <span class="ui">Rozszerzenia</span> → <span class="ui">Apps Script</span>.
+        <div class="see">Nowa karta z edytorem kodu. Po lewej plik <code>Kod.gs</code>, a w nim kilka linijek zaczynających się od <code>function myFunction()</code>.</div>
+    </li>
+    <li>
+        Kliknij w okno z kodem, zaznacz wszystko
+        (<kbd>Ctrl</kbd> + <kbd>A</kbd> na Windows, <kbd>⌘ Cmd</kbd> + <kbd>A</kbd> na Macu) i usuń (<kbd>Delete</kbd>).
+    </li>
+    <li>
+        Kliknij poniższy przycisk, żeby skopiować kod skryptu, i wklej go w puste okno edytora
+        (<kbd>Ctrl</kbd> + <kbd>V</kbd> / <kbd>⌘ Cmd</kbd> + <kbd>V</kbd>).
+        <div class="codebox">
+            <textarea id="code-gs" readonly spellcheck="false">/**
+ * RETRO SNOWBOARD ARCADE — zapis wyników do arkusza Google.
+ *
+ * Ten kod wklejasz w arkuszu: Rozszerzenia → Apps Script.
+ * Potem: Wdróż → Nowe wdrożenie → Aplikacja internetowa,
+ * Wykonaj jako: Ja, Kto ma dostęp: Każdy.
+ * Pełna instrukcja: plik INSTRUKCJA.html w folderze gry.
+ *
+ * Co robi:
+ *  - doPost: gra wysyła tu wynik po każdym zjeździe; dopisujemy wiersz
+ *    do zakładki "Wyniki" (tworzy się sama). Ten sam wynik wysłany
+ *    drugi raz (po zerwanym połączeniu) NIE zostanie dopisany ponownie.
+ *  - doGet: gra pobiera stąd TOP 5 — tylko imiona i wyniki,
+ *    numery telefonów nigdy nie opuszczają arkusza.
+ *
+ * Nowa tabela TOP 5 (np. na kolejną imprezę): zmień nazwę zakładki
+ * "Wyniki" na inną, np. "Wyniki – impreza 1". Skrypt założy nową, pustą.
+ */
+
+var SHEET_NAME = 'Wyniki';
+var HEADERS = ['Data i czas', 'Imię', 'Telefon', 'Wynik', 'Maks. kombo', 'ID'];
+var ID_COLUMN = 6;
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    var data = JSON.parse(e.postData.contents);
+    var id = String(data.id || '').replace(/[^\w-]/g, '').slice(0, 64);
+    var sheet = getOrCreateSheet_();
+
+    if (id &amp;&amp; idExists_(sheet, id)) {
+      return json_({ status: 'ok' });
+    }
+
+    var when = new Date(data.timestamp);
+    if (isNaN(when.getTime())) when = new Date();
+    var phone = String(data.phone || '').replace(/[^0-9+ ]/g, '').slice(0, 15).trim();
+
+    sheet.appendRow([
+      when,
+      asText_(cleanName_(data.name) || 'GRACZ'),
+      phone ? "'" + phone : '',
+      Math.max(0, Math.floor(Number(data.score) || 0)),
+      Math.max(1, Math.floor(Number(data.maxCombo) || 1)),
+      id
+    ]);
+    return json_({ status: 'ok' });
+  } catch (err) {
+    return json_({ status: 'error', message: String((err &amp;&amp; err.message) || err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function doGet(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+  if (!sheet) return json_([]);
+  return json_(topFive_(sheet.getDataRange().getValues().slice(1)));
+}
+
+// Najlepszy wynik każdego gracza (imię + cyfry telefonu), malejąco, max 5.
+function topFive_(rows) {
+  var best = {};
+  rows.forEach(function (row) {
+    var name = cleanName_(String(row[1] || '').replace(/^'/, ''));
+    var score = Math.floor(Number(row[3]) || 0);
+    if (!name || score &lt;= 0) return;
+    var key = name + '|' + String(row[2] || '').replace(/\D/g, '');
+    if (!best[key] || score &gt; best[key].score) best[key] = { name: name, score: score };
+  });
+  return Object.keys(best)
+    .map(function (key) { return best[key]; })
+    .sort(function (a, b) { return b.score - a.score; })
+    .slice(0, 5);
+}
+
+function getOrCreateSheet_() {
+  var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = spreadsheet.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    sheet = spreadsheet.insertSheet(SHEET_NAME);
+    sheet.appendRow(HEADERS);
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function idExists_(sheet, id) {
+  var lastRow = sheet.getLastRow();
+  if (lastRow &lt; 2) return false;
+  var ids = sheet.getRange(2, ID_COLUMN, lastRow - 1, 1).getValues();
+  for (var i = 0; i &lt; ids.length; i++) {
+    if (String(ids[i][0]) === id) return true;
+  }
+  return false;
+}
+
+function cleanName_(name) {
+  return String(name == null ? '' : name).trim().toUpperCase().slice(0, 12);
+}
+
+// Tekst zaczynający się od = + - @ arkusz potraktowałby jak formułę.
+function asText_(value) {
+  return /^[=+\-@]/.test(value) ? "'" + value : value;
+}
+
+function json_(value) {
+  return ContentService.createTextOutput(JSON.stringify(value))
+    .setMimeType(ContentService.MimeType.JSON);
+}</textarea>
+            <button type="button" class="copy" data-copy="code-gs">📋 Kopiuj kod skryptu</button>
+        </div>
+    </li>
+    <li>
+        Zapisz: <kbd>Ctrl</kbd> + <kbd>S</kbd> (Windows) albo <kbd>⌘ Cmd</kbd> + <kbd>S</kbd> (Mac), lub ikona dyskietki nad kodem.
+        <div class="see">Kod zaczyna się od komentarza „RETRO SNOWBOARD ARCADE — zapis wyników do arkusza Google”.</div>
+    </li>
+    <li>Kliknij niebieski przycisk <span class="ui">Wdróż</span> (prawy górny róg) → <span class="ui">Nowe wdrożenie</span>.</li>
+    <li>Przy napisie <span class="ui">Wybierz typ</span> kliknij ikonę koła zębatego ⚙ → <span class="ui">Aplikacja internetowa</span>.</li>
+    <li>
+        Ustaw dwie rzeczy — to najważniejszy moment całej instrukcji:
+        <ul>
+            <li><span class="ui">Wykonaj jako</span>: <b>Ja</b> (Twój adres e-mail)</li>
+            <li><span class="ui">Kto ma dostęp</span>: <b>Każdy</b></li>
+        </ul>
+        <div class="warn">Musi być <b>„Każdy”</b> — nie „Każdy, kto ma konto Google”. Inaczej gra nie będzie mogła zapisywać wyników.</div>
+    </li>
+    <li>Kliknij <span class="ui">Wdróż</span>.</li>
+    <li>
+        Google poprosi o zgodę: <span class="ui">Autoryzuj dostęp</span> → wybierz swoje konto.
+        Pojawi się ostrzeżenie, że Google nie zweryfikował tej aplikacji — to normalne, bo to Twój własny skrypt.
+        Kliknij <span class="ui">Zaawansowane</span>, potem link na dole <span class="ui">Przejdź do … (niebezpieczne)</span>, a na końcu <span class="ui">Zezwól</span>.
+        <div class="tip">Dokładne napisy mogą się trochę różnić. Skrypt ma dostęp tylko do tego jednego arkusza.</div>
+    </li>
+    <li>
+        Skopiuj adres z pola <span class="ui">Aplikacja internetowa</span> (przycisk <span class="ui">Kopiuj</span> pod nim) i kliknij <span class="ui">Gotowe</span>.
+        <div class="see">Adres wygląda tak: <code>https://script.google.com/macros/s/AKfycb…długi ciąg znaków…/exec</code> — zaczyna się od <code>https://script.google.com/</code> i kończy na <code>/exec</code>.</div>
+        <div class="tip">Wklej go na chwilę do notatki lub wiadomości do siebie, żeby go nie zgubić.</div>
+    </li>
+</ol>
+
+<h2 id="krok4"><span class="num">4</span>Wpisz adres arkusza do gry</h2>
+<p>W folderze gry jest podfolder <code>js</code>, a w nim plik <code>config.js</code>. Wklejasz do niego adres z kroku 3.</p>
+<ol class="steps">
+    <li>
+        Otwórz plik <code>config.js</code> w zwykłym edytorze tekstu:
+        <div class="os">
+            <div><b>Windows</b>Prawy przycisk na <code>config.js</code> → <span class="ui">Otwórz za pomocą</span> → <span class="ui">Notatnik</span>.
+                <br>(Jeśli nie widać „.js”, plik nazywa się po prostu <code>config</code>.)</div>
+            <div><b>Mac</b>Prawy przycisk na <code>config.js</code> → <span class="ui">Otwórz za pomocą</span> → <span class="ui">TextEdit</span>.</div>
+        </div>
+        <div class="warn">Na Windows <b>nie klikaj dwa razy</b> w <code>config.js</code> — system spróbuje go „uruchomić” i pokaże błąd. Zawsze używaj „Otwórz za pomocą → Notatnik”.</div>
+    </li>
+    <li>
+        Znajdź linijkę (prawie na samym dole):
+        <span class="codeline">    sheetsUrl: "<span class="hl">WKLEJ_TUTAJ_ADRES_KONCZACY_SIE_NA_/exec</span>"</span>
+    </li>
+    <li>
+        Zaznacz myszką <b>tylko</b> podświetlony tekst między cudzysłowami i wklej w to miejsce swój adres
+        (<kbd>Ctrl</kbd> + <kbd>V</kbd> / <kbd>⌘ Cmd</kbd> + <kbd>V</kbd>).
+        <div class="see">Linijka wygląda teraz tak (z Twoim adresem):</div>
+        <span class="codeline">    sheetsUrl: "https://script.google.com/macros/s/AKfycb…/exec"</span>
+        <div class="warn">Nie usuwaj cudzysłowów <code>"</code> ani spacji przed <code>sheetsUrl</code>. Nie dopisuj niczego innego.</div>
+    </li>
+    <li>
+        Zapisz plik: <kbd>Ctrl</kbd> + <kbd>S</kbd> (Windows) / <kbd>⌘ Cmd</kbd> + <kbd>S</kbd> (Mac) i zamknij edytor.
+        <div class="tip">
+            Mac: TextEdit potrafi sam zamieniać proste cudzysłowy <code>"</code> na „ozdobne” <code>“ ”</code>, które psują plik.
+            Jeśli cudzysłów przypadkiem usuniesz, przed wpisaniem nowego wyłącz to w menu
+            <span class="ui">Edycja</span> → <span class="ui">Podstawienia</span> → odznacz <span class="ui">Inteligentne cudzysłowy</span>.
+            Gra i tak powie Ci, jeśli plik jest uszkodzony (zobacz <a href="#problemy">Coś nie działa?</a>).
+        </div>
+    </li>
+</ol>
+
+<h2 id="krok5"><span class="num">5</span>Sprawdź, czy wyniki się zapisują</h2>
+<ol class="steps">
+    <li>
+        Wróć do gry w Chrome i odśwież stronę: <kbd>F5</kbd> (Windows) albo <kbd>⌘ Cmd</kbd> + <kbd>R</kbd> (Mac).
+        <div class="see">Po kilku sekundach linia statusu pod przyciskiem START pokazuje zieloną kropkę i <span class="status">SHEETS: POŁĄCZONO ✓</span>.</div>
+    </li>
+    <li>Wpisz imię <b>TEST</b>, dowolny numer telefonu (min. 9 cyfr) i zagraj do końca (aż stracisz 3 życia).</li>
+    <li>
+        Otwórz swój arkusz Google.
+        <div class="see">Na dole pojawiła się zakładka <b>Wyniki</b>, a w niej wiersz: data i czas, TEST, numer telefonu, wynik, maks. kombo i ID.</div>
+    </li>
+    <li>
+        Usuń wiersz testowy (prawy przycisk na numerze wiersza → <span class="ui">Usuń wiersz</span>), żeby TEST nie wisiał w TOP 5.
+        Nie usuwaj pierwszego wiersza z nagłówkami.
+    </li>
+</ol>
+<p>Gotowe. Od teraz każdy zakończony zjazd trafia do arkusza automatycznie.</p>
+
+<h2 id="krok6"><span class="num">6</span>W dniu imprezy</h2>
+<ol class="steps">
+    <li>
+        <b>Status pod przyciskiem START</b> mówi, czy wyniki docierają do arkusza.
+        <span class="status">SHEETS: POŁĄCZONO ✓</span> — wszystko w porządku.
+        <span class="status">SHEETS: NIEWYSŁANE: 3 (PONOWIĘ AUTOMATYCZNIE)</span> — brak internetu; 3 wyniki czekają bezpiecznie na laptopie
+        i zostaną wysłane same, gdy wróci internet (gra próbuje co minutę). Nic nie musisz robić.
+    </li>
+    <li>
+        <b>Nie czyść danych przeglądarki</b> (historii, „plików cookie i danych witryn”) i nie używaj trybu incognito —
+        tam gra trzyma kopię zapasową i niewysłane wyniki. Używaj ciągle tej samej przeglądarki i nie przenoś folderu gry w trakcie imprezy.
+    </li>
+    <li>
+        <b>Kopia zapasowa:</b> naciśnij w grze <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd>
+        (na Macu także <kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd>).
+        <div class="see">Napis „POBRANO KOPIĘ: … WYNIKÓW” i plik <code>snowboard_wyniki_DATA.csv</code> w folderze Pobrane. Otworzysz go w Excelu lub Arkuszach Google.</div>
+        <div class="tip">Skrót jest celowo ukryty — w pliku są numery telefonów, więc gracze nie powinni go znać.</div>
+    </li>
+    <li>
+        <b>Nowa tabela TOP 5</b> (np. na kolejną imprezę): w arkuszu kliknij prawym przyciskiem zakładkę <b>Wyniki</b> na dole →
+        <span class="ui">Zmień nazwę</span> → wpisz np. <b>Wyniki – impreza 1</b>.
+        <div class="see">Po następnym zjeździe skrypt sam założy nową, pustą zakładkę „Wyniki”. Stare wyniki zostają w arkuszu pod nową nazwą.</div>
+    </li>
+    <li>
+        <b>Zmieniasz kod skryptu?</b> (zwykle nie trzeba) Po zmianie w edytorze Apps Script kliknij
+        <span class="ui">Wdróż</span> → <span class="ui">Zarządzaj wdrożeniami</span> → ikona ołówka <span class="ui">Edytuj</span> →
+        w polu <span class="ui">Wersja</span> wybierz <span class="ui">Nowa wersja</span> → <span class="ui">Wdróż</span>.
+        Dzięki temu adres zostaje ten sam i nie trzeba zmieniać <code>config.js</code>.
+        <div class="warn">Nie rób wtedy „Nowe wdrożenie” — dostaniesz nowy adres i trzeba by go znowu wklejać do gry.</div>
+    </li>
+</ol>
+
+<h2 id="problemy">Coś nie działa?</h2>
+<table>
+    <tr><th>Co widzisz</th><th>Co zrobić</th></tr>
+    <tr>
+        <td class="status">SHEETS: BRAK ADRESU W config.js (ZAPIS LOKALNY)</td>
+        <td>Adres arkusza nie jest jeszcze wpisany. Zrób <a href="#krok4">krok 4</a>. Wyniki do tego czasu zapisują się tylko na laptopie.</td>
+    </tr>
+    <tr>
+        <td class="status">SHEETS: BŁĘDNY ADRES W config.js</td>
+        <td>Wklejony adres to nie adres skryptu. Często to adres samego arkusza (z <code>docs.google.com</code>).
+            Potrzebny jest adres z kroku 3 — zaczyna się od <code>https://script.google.com/</code> i kończy na <code>/exec</code>.</td>
+    </tr>
+    <tr>
+        <td class="status">SHEETS: BŁĄD W PLIKU config.js</td>
+        <td>Plik <code>config.js</code> został uszkodzony — zwykle zniknął cudzysłów, przecinek albo pojawiły się „ozdobne” cudzysłowy <code>“ ”</code>.
+            Otwórz plik i popraw linijkę, żeby wyglądała dokładnie tak (z Twoim adresem):
+            <span class="codeline">    sheetsUrl: "https://script.google.com/macros/s/…/exec"</span>
+            Gra działa dalej, ale do czasu poprawki zapisuje wyniki tylko na laptopie.</td>
+    </tr>
+    <tr>
+        <td class="status">SHEETS: NIEWYSŁANE: … (PONOWIĘ AUTOMATYCZNIE)</td>
+        <td>Brak internetu albo arkusz chwilowo nie odpowiada. Wyniki są bezpieczne na laptopie i wyślą się same. Sprawdź Wi-Fi.</td>
+    </tr>
+    <tr>
+        <td class="status">SHEETS: ŁĄCZENIE... (dłużej niż minutę) albo SHEETS: BRAK POŁĄCZENIA</td>
+        <td>
+            1) Sprawdź internet. 2) Wklej adres z <code>config.js</code> do paska adresu Chrome i naciśnij Enter —
+            powinien pokazać się krótki tekst w nawiasach, np. <code>[]</code> albo <code>[{"name":"KASIA","score":5555}]</code>.
+            Jeśli zamiast tego widać logowanie Google lub błąd dostępu, w <a href="#krok3">kroku 3</a> nie ustawiono
+            <b>Kto ma dostęp: Każdy</b> — popraw to w <span class="ui">Wdróż</span> → <span class="ui">Zarządzaj wdrożeniami</span> → <span class="ui">Edytuj</span>.
+        </td>
+    </tr>
+    <tr>
+        <td>Gra się nie uruchamia, pusty ekran albo brak klawiatury ekranowej</td>
+        <td>Sprawdź, czy skopiowany jest <b>cały folder</b> (z podfolderami <code>css</code> i <code>js</code>) i czy nie otwierasz go z wnętrza pliku .zip.</td>
+    </tr>
+    <tr>
+        <td>Pad nie reaguje</td>
+        <td>Naciśnij dowolny przycisk na padzie, gdy gra jest otwarta. Nie pomaga? Podłącz pad ponownie i odśwież stronę (<kbd>F5</kbd> / <kbd>⌘ Cmd</kbd> + <kbd>R</kbd>).</td>
+    </tr>
+    <tr>
+        <td>Napis „NUMER TELEFONU MUSI MIEĆ MIN. 9 CYFR”</td>
+        <td>Numer jest za krótki. Gracz może go poprawić albo zostawić pole puste — numer nie jest obowiązkowy.</td>
+    </tr>
+    <tr>
+        <td>Wyniki były w arkuszu, a po zmianie kodu skryptu przestały przychodzić</td>
+        <td>Po zmianie kodu trzeba zaktualizować wdrożenie — zobacz ostatni punkt w <a href="#krok6">kroku 6</a>.</td>
+    </tr>
+</table>
+
+</main>
+<script>
+document.querySelectorAll('button.copy').forEach(function (button) {
+    button.addEventListener('click', function () {
+        var area = document.getElementById(button.dataset.copy);
+        var label = button.textContent;
+        var done = function () {
+            button.textContent = '✔ Skopiowano — teraz wklej';
+            setTimeout(function () { button.textContent = label; }, 2500);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(area.value).then(done, function () {
+                area.select();
+                document.execCommand('copy');
+                done();
+            });
+        } else {
+            area.select();
+            document.execCommand('copy');
+            done();
+        }
+    });
+});
+</script>
+</body>
+</html>

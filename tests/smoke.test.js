@@ -39,3 +39,13 @@ test('index.html loads scripts in order', () => {
 test('index.html links the stylesheet', () => {
     assert.match(read('index.html'), /<link rel="stylesheet" href="css\/style\.css">/);
 });
+
+test('guide embeds the current Code.gs', () => {
+    const html = read('INSTRUKCJA.html');
+    const match = html.match(/<textarea id="code-gs"[^>]*>([\s\S]*?)<\/textarea>/);
+    assert.ok(match, 'no <textarea id="code-gs"> in INSTRUKCJA.html');
+    const unescaped = match[1]
+        .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, '&');
+    assert.equal(unescaped.trim(), read('apps-script/Code.gs').trim());
+});
