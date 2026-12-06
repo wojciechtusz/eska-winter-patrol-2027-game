@@ -75,12 +75,6 @@ function pollGamepad(dt) {
     const dpadRight = activePad.buttons[15] && activePad.buttons[15].pressed;
     const btnRT = activePad.buttons[7] && activePad.buttons[7].pressed;
 
-    const sheetsModal = document.getElementById('sheetsConfigModal');
-    if (sheetsModal && !sheetsModal.classList.contains('hidden')) {
-        prevPadButtons = activePad.buttons.map(b => b.pressed);
-        return;
-    }
-
     if (gameState === 'MENU') {
         if (padNavCooldown <= 0) {
             if (dpadLeft || axisX < -0.5) {
@@ -136,11 +130,10 @@ const keysDown = {};
 window.addEventListener('keydown', (e) => {
     keysDown[e.code] = true;
 
-    const sheetsModal = document.getElementById('sheetsConfigModal');
-    if (sheetsModal && !sheetsModal.classList.contains('hidden')) {
-        if (e.code === 'Escape') {
-            sheetsModal.classList.add('hidden');
-        }
+    // Ukryty skrót dla obsługi stoiska: Ctrl+Shift+E pobiera kopię wyników (CSV).
+    if (e.code === 'KeyE' && e.shiftKey && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        exportBackupCsv();
         return;
     }
 

@@ -19,7 +19,6 @@ function mainLoop(timestamp) {
 
 btnStartGame.addEventListener('click', attemptStartGame);
 document.getElementById('btnReturnMenu').addEventListener('click', returnToMainMenu);
-document.getElementById('btnExportCsv').addEventListener('click', exportBackupCsv);
 
 document.getElementById('btnAudio').addEventListener('click', function () {
     const isOn = audio.toggleMute();

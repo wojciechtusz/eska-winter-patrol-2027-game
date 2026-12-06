@@ -59,6 +59,7 @@
                                 <span id="tagFieldPhone" class="active-tag" style="visibility: hidden;">◀ AKTYWNE POLE</span>
                             </div>
                             <input type="tel" id="player-phone-input" class="retro-text-input" maxlength="15" placeholder="WPISZ NR TEL." autocomplete="off" spellcheck="false">
+                            <div class="consent-note">Podając numer, zgadzasz się na kontakt w sprawie konkursu.</div>
                         </div>
                     </div>
 
@@ -73,12 +74,8 @@
                 <div class="sync-bar">
                     <span class="sheets-status-pill">
                         <span id="sheetsStatusDot" class="sheets-dot"></span>
-                        <span id="syncStatusText">SHEETS: TRYB LOKALNY (KLIKNIJ ⚙)</span>
+                        <span id="syncStatusText">SHEETS: ŁĄCZENIE...</span>
                     </span>
-                    <div style="display: flex; gap: 6px;">
-                        <button type="button" id="btnOpenSheetsModal" class="csv-btn" title="Konfiguruj połączenie z Google Sheets">⚙ GOOGLE SHEETS</button>
-                        <button type="button" id="btnExportCsv" class="csv-btn" title="Pobierz zapisaną listę graczy (Imię + Tel)">CSV (<span id="savedPlayersCount">0</span>)</button>
-                    </div>
                 </div>
             </div>
 
@@ -95,36 +92,7 @@
                     <div><span class="key-tag">LEWO / PRAWO:</span> Lewy drążek / Krzyżak / Strzałki</div>
                     <div><span class="key-tag">SKOK &amp; TRIKI:</span> Przycisk A (X) / Spacja / Góra</div>
                     <div><span class="key-tag">PRZYSPIESZENIE:</span> Dół / Trigger RT</div>
-                    <div><span class="key-tag">PRYWATNOŚĆ:</span> Nr tel. zapisywany jest tylko w Google Sheets!</div>
                 </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL KONFIGURACJI GOOGLE SHEETS -->
-    <div id="sheetsConfigModal" class="modal-backdrop hidden">
-        <div class="modal-box">
-            <h3>⚙ POŁĄCZENIE Z GOOGLE SHEETS (APPS SCRIPT)</h3>
-            <div class="modal-steps">
-                <ol>
-                    <li>Otwórz swój arkusz Google Sheets i wejdź w <strong>Rozszerzenia → Apps Script</strong>.</li>
-                    <li>Wklej poniższy kod (nadpisując domyślny) i kliknij <strong>Wdróż → Nowe wdrożenie</strong>.</li>
-                    <li>Wybierz typ: <strong>Aplikacja internetowa</strong>, dostęp: <strong>Każdy (Anyone)</strong>, skopiuj adres <code>.../exec</code> i wklej poniżej:</li>
-                </ol>
-            </div>
-
-            <textarea id="appsScriptCodeArea" class="code-snippet-box" readonly></textarea>
-            <div style="display: flex; justify-content: flex-end; margin-bottom: 12px;">
-                <button type="button" id="btnCopyScript" class="csv-btn">📋 KOPIUJ KOD APPS SCRIPT</button>
-            </div>
-
-            <label for="sheetsWebhookInput" style="font-size: 9px; color: #bae6fd;">ADRES URL APLIKACJI INTERNETOWEJ GOOGLE APPS SCRIPT:</label>
-            <input type="url" id="sheetsWebhookInput" class="url-input-field" placeholder="https://script.google.com/macros/s/TWOJ_ID/exec">
-
-            <div class="modal-actions">
-                <button type="button" id="btnTestSheets" class="csv-btn">⚡ TESTUJ POŁĄCZENIE</button>
-                <button type="button" id="btnSaveSheetsUrl" class="csv-btn" style="background: var(--accent-orange); color: #fff; border-color: #fff;">✔ ZAPISZ URL</button>
-                <button type="button" id="btnCloseSheetsModal" class="csv-btn">ZAMKNIJ</button>
             </div>
         </div>
     </div>

@@ -214,12 +214,20 @@ function attemptStartGame() {
         }
     }
 
+    if (!isPhoneValid(rawPhone)) {
+        setActiveInputField('phone');
+        phoneInput.focus();
+        audio.playCrash();
+        showToast('NUMER TELEFONU MUSI MIEĆ MIN. 9 CYFR');
+        return;
+    }
+
     emptyNameAttempts = 0;
     nameInput.style.borderColor = '';
     nameInput.style.boxShadow = '';
 
     currentPlayerName = rawName.slice(0, 12);
-    currentPlayerPhone = rawPhone ? rawPhone.slice(0, 15) : 'BRAK';
+    currentPlayerPhone = normalizePhoneInput(rawPhone).trim();
 
     audio.init();
     audio.playUiSelect();

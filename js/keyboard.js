@@ -41,6 +41,11 @@ nameInput.addEventListener('focus', () => setActiveInputField('name'));
 nameInput.addEventListener('click', () => setActiveInputField('name'));
 phoneInput.addEventListener('focus', () => setActiveInputField('phone'));
 phoneInput.addEventListener('click', () => setActiveInputField('phone'));
+// Wpisywanie i wklejanie z prawdziwej klawiatury: zostają tylko cyfry, „+” i spacje.
+phoneInput.addEventListener('input', () => {
+    const clean = normalizePhoneInput(phoneInput.value);
+    if (clean !== phoneInput.value) phoneInput.value = clean;
+});
 
 function initVirtualKeyboard() {
     virtualKeyboardEl.innerHTML = '';
@@ -89,8 +94,11 @@ function handleVirtualKeyPress(keyVal) {
             targetInput.value += ' ';
         }
     } else {
+        const next = targetInput.value + keyVal;
+        // W polu telefonu tylko cyfry i „+” — litery z klawiatury ekranowej pomijamy.
+        if (activeInputField === 'phone' && normalizePhoneInput(next) !== next) return;
         if (targetInput.value.length < maxLen) {
-            targetInput.value += keyVal;
+            targetInput.value = next;
         }
     }
 }
