@@ -218,7 +218,9 @@ function attemptStartGame() {
         setActiveInputField('phone');
         phoneInput.focus();
         audio.playCrash();
-        showToast('NUMER TELEFONU MUSI MIEĆ MIN. 9 CYFR');
+        showToast(phoneDigits(rawPhone).length > PHONE_MAX_DIGITS
+            ? 'NUMER TELEFONU MOŻE MIEĆ MAKS. 15 CYFR'
+            : 'NUMER TELEFONU MUSI MIEĆ MIN. 9 CYFR');
         return;
     }
 

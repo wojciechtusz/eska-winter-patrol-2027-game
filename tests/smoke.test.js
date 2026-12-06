@@ -49,3 +49,7 @@ test('guide embeds the current Code.gs', () => {
         .replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, '&');
     assert.equal(unescaped.trim(), read('apps-script/Code.gs').trim());
 });
+
+test('Code.gs asks only for access to its own spreadsheet', () => {
+    assert.match(read('apps-script/Code.gs'), /@OnlyCurrentDoc/);
+});

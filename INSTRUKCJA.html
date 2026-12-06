@@ -289,7 +289,14 @@
  *
  * Nowa tabela TOP 5 (np. na kolejną imprezę): zmień nazwę zakładki
  * "Wyniki" na inną, np. "Wyniki – impreza 1". Skrypt założy nową, pustą.
+ *
+ * Nie wstawiaj, nie przesuwaj i nie usuwaj kolumn w zakładce "Wyniki" —
+ * skrypt czyta je po kolejności (A–F).
  */
+
+// Poniższa linijka ogranicza skrypt do TEGO jednego arkusza
+// (Google poprosi o dostęp tylko do niego, a nie do wszystkich Twoich arkuszy).
+/** @OnlyCurrentDoc */
 
 var SHEET_NAME = 'Wyniki';
 var HEADERS = ['Data i czas', 'Imię', 'Telefon', 'Wynik', 'Maks. kombo', 'ID'];
@@ -309,16 +316,19 @@ function doPost(e) {
 
     var when = new Date(data.timestamp);
     if (isNaN(when.getTime())) when = new Date();
-    var phone = String(data.phone || '').replace(/[^0-9+ ]/g, '').slice(0, 15).trim();
+    var phone = String(data.phone || '').replace(/[^0-9+ ]/g, '').replace(/ {2,}/g, ' ').trim().slice(0, 32);
 
     sheet.appendRow([
       when,
       asText_(cleanName_(data.name) || 'GRACZ'),
-      phone ? "'" + phone : '',
+      phone ? asText_(phone) : '',
       Math.max(0, Math.floor(Number(data.score) || 0)),
       Math.max(1, Math.floor(Number(data.maxCombo) || 1)),
-      id
+      asText_(id)
     ]);
+    // Zatwierdź zapis, zanim zwolnimy blokadę — inaczej równoległe wysłanie
+    // tego samego wyniku mogłoby nie zobaczyć tego wiersza i dopisać duplikat.
+    SpreadsheetApp.flush();
     return json_({ status: 'ok' });
   } catch (err) {
     return json_({ status: 'error', message: String((err &amp;&amp; err.message) || err) });
@@ -356,6 +366,7 @@ function getOrCreateSheet_() {
     sheet = spreadsheet.insertSheet(SHEET_NAME);
     sheet.appendRow(HEADERS);
     sheet.setFrozenRows(1);
+    SpreadsheetApp.flush();
   }
   return sheet;
 }
@@ -374,9 +385,11 @@ function cleanName_(name) {
   return String(name == null ? '' : name).trim().toUpperCase().slice(0, 12);
 }
 
-// Tekst zaczynający się od = + - @ arkusz potraktowałby jak formułę.
+// Apostrof na początku zmusza arkusz, żeby zapisał wartość jako zwykły tekst
+// (sam apostrof nie jest widoczny). Bez niego imię "007" stałoby się liczbą 7,
+// "1-2" datą, a tekst zaczynający się od "=" — formułą.
 function asText_(value) {
-  return /^[=+\-@]/.test(value) ? "'" + value : value;
+  return "'" + value;
 }
 
 function json_(value) {
@@ -402,9 +415,9 @@ function json_(value) {
     </li>
     <li>Kliknij <span class="ui">Wdróż</span>.</li>
     <li>
-        Google poprosi o zgodę: <span class="ui">Autoryzuj dostęp</span> → wybierz swoje konto.
-        Pojawi się ostrzeżenie, że Google nie zweryfikował tej aplikacji — to normalne, bo to Twój własny skrypt.
-        Kliknij <span class="ui">Zaawansowane</span>, potem link na dole <span class="ui">Przejdź do … (niebezpieczne)</span>, a na końcu <span class="ui">Zezwól</span>.
+        Google poprosi o zgodę: <span class="ui">Autoryzuj dostęp</span> → wybierz swoje konto → <span class="ui">Zezwól</span>.
+        Jeśli pojawi się ostrzeżenie, że Google nie zweryfikował tej aplikacji — to normalne, bo to Twój własny skrypt:
+        kliknij <span class="ui">Zaawansowane</span>, potem link na dole <span class="ui">Przejdź do … (niebezpieczne)</span>, a na końcu <span class="ui">Zezwól</span>.
         <div class="tip">Dokładne napisy mogą się trochę różnić. Skrypt ma dostęp tylko do tego jednego arkusza.</div>
     </li>
     <li>
@@ -460,7 +473,8 @@ function json_(value) {
         <div class="see">Na dole pojawiła się zakładka <b>Wyniki</b>, a w niej wiersz: data i czas, TEST, numer telefonu, wynik, maks. kombo i ID.</div>
     </li>
     <li>
-        Usuń wiersz testowy (prawy przycisk na numerze wiersza → <span class="ui">Usuń wiersz</span>), żeby TEST nie wisiał w TOP 5.
+        Usuń wiersze testowe (prawy przycisk na numerze wiersza → <span class="ui">Usuń wiersz</span>), żeby nie wisiały w TOP 5.
+        Będzie tam też próbny zjazd z <a href="#krok2">kroku 2</a> — gra zapamiętała go i wysłała zaraz po wklejeniu adresu.
         Nie usuwaj pierwszego wiersza z nagłówkami.
     </li>
 </ol>
@@ -473,6 +487,9 @@ function json_(value) {
         <span class="status">SHEETS: POŁĄCZONO ✓</span> — wszystko w porządku.
         <span class="status">SHEETS: NIEWYSŁANE: 3 (PONOWIĘ AUTOMATYCZNIE)</span> — brak internetu; 3 wyniki czekają bezpiecznie na laptopie
         i zostaną wysłane same, gdy wróci internet (gra próbuje co minutę). Nic nie musisz robić.
+        <div class="warn">Jeśli licznik rośnie dłużej niż 5 minut, a internet na laptopie działa (inne strony się otwierają),
+            problem jest po stronie arkusza — zrób sprawdzenie z wiersza <b>„SHEETS: ŁĄCZENIE...”</b> w tabeli <a href="#problemy">Coś nie działa?</a>
+            Wyniki dalej czekają bezpiecznie na laptopie.</div>
     </li>
     <li>
         <b>Nie czyść danych przeglądarki</b> (historii, „plików cookie i danych witryn”) i nie używaj trybu incognito —
@@ -485,9 +502,27 @@ function json_(value) {
         <div class="tip">Skrót jest celowo ukryty — w pliku są numery telefonów, więc gracze nie powinni go znać.</div>
     </li>
     <li>
+        <b>Nie zmieniaj kolumn</b> w zakładce <b>Wyniki</b> — nie wstawiaj, nie przesuwaj i nie usuwaj kolumn A–F.
+        Skrypt czyta je po kolejności; po takiej zmianie TOP 5 i ochrona przed duplikatami przestaną działać.
+        Usuwanie pojedynczych wierszy (np. testowych) jest w porządku. Własne obliczenia rób w osobnej zakładce.
+    </li>
+    <li>
         <b>Nowa tabela TOP 5</b> (np. na kolejną imprezę): w arkuszu kliknij prawym przyciskiem zakładkę <b>Wyniki</b> na dole →
         <span class="ui">Zmień nazwę</span> → wpisz np. <b>Wyniki – impreza 1</b>.
         <div class="see">Po następnym zjeździe skrypt sam założy nową, pustą zakładkę „Wyniki”. Stare wyniki zostają w arkuszu pod nową nazwą.</div>
+    </li>
+    <li>
+        <b>Po imprezie — usuń dane graczy z laptopa.</b> Najpierw upewnij się, że status pokazuje
+        <span class="status">SHEETS: POŁĄCZONO ✓</span> (nic nie czeka na wysłanie) i że wyniki są w arkuszu. Potem:
+        <ul>
+            <li>usuń pobrane kopie <code>snowboard_wyniki_….csv</code> z folderu Pobrane (i z Kosza);</li>
+            <li>usuń dane przeglądarki: w Chrome naciśnij <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Delete</kbd>
+                (Mac: <kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd> + <kbd>Delete</kbd>), ustaw zakres czasu <b>Od początku</b>,
+                zaznacz <b>tylko</b> <span class="ui">Pliki cookie i inne dane witryn</span> → <span class="ui">Usuń dane</span>.</li>
+        </ul>
+        <div class="see">Po odświeżeniu gry tabela TOP 5 jest pusta (bez internetu) albo pokazuje wyniki z arkusza.</div>
+        <div class="tip">To wyloguje Cię też z innych stron na tym laptopie — dlatego najlepiej mieć osobny laptop „do gry”.
+            W arkuszu Google nic się nie zmienia.</div>
     </li>
     <li>
         <b>Zmieniasz kod skryptu?</b> (zwykle nie trzeba) Po zmianie w edytorze Apps Script kliknij
@@ -520,6 +555,7 @@ function json_(value) {
         wybierz <span class="ui">Przeglądający</span> (tylko podgląd) albo <span class="ui">Edytujący</span> (może też zmieniać, np. nazwę zakładki) →
         <span class="ui">Wyślij</span>.
         <div class="see">Ta osoba dostaje e-mail z linkiem, a arkusz pojawia się u niej w Arkuszach Google.</div>
+        <div class="tip">Osoba z rolą „Edytujący” nie powinna wstawiać ani przesuwać kolumn w zakładce <b>Wyniki</b> (zobacz <a href="#krok6">krok 6</a>).</div>
         <div class="warn">
             W arkuszu są <b>numery telefonów graczy</b>. Udostępniaj go tylko konkretnym osobom, po adresie e-mail.
             W oknie udostępniania zostaw <span class="ui">Dostęp ogólny</span>: <b>Ograniczony</b> — nie zmieniaj na
@@ -557,7 +593,8 @@ function json_(value) {
     </tr>
     <tr>
         <td class="status">SHEETS: NIEWYSŁANE: … (PONOWIĘ AUTOMATYCZNIE)</td>
-        <td>Brak internetu albo arkusz chwilowo nie odpowiada. Wyniki są bezpieczne na laptopie i wyślą się same. Sprawdź Wi-Fi.</td>
+        <td>Brak internetu albo arkusz chwilowo nie odpowiada. Wyniki są bezpieczne na laptopie i wyślą się same. Sprawdź Wi-Fi.
+            Jeśli internet działa, a licznik rośnie dłużej niż 5 minut — zrób sprawdzenie z wiersza poniżej.</td>
     </tr>
     <tr>
         <td class="status">SHEETS: ŁĄCZENIE... (dłużej niż minutę) albo SHEETS: BRAK POŁĄCZENIA</td>
@@ -577,8 +614,8 @@ function json_(value) {
         <td>Naciśnij dowolny przycisk na padzie, gdy gra jest otwarta. Nie pomaga? Podłącz pad ponownie i odśwież stronę (<kbd>F5</kbd> / <kbd>⌘ Cmd</kbd> + <kbd>R</kbd>).</td>
     </tr>
     <tr>
-        <td>Napis „NUMER TELEFONU MUSI MIEĆ MIN. 9 CYFR”</td>
-        <td>Numer jest za krótki. Gracz może go poprawić albo zostawić pole puste — numer nie jest obowiązkowy.</td>
+        <td>Napis „NUMER TELEFONU MUSI MIEĆ MIN. 9 CYFR” albo „… MAKS. 15 CYFR”</td>
+        <td>Numer jest za krótki albo za długi. Gracz może go poprawić albo zostawić pole puste — numer nie jest obowiązkowy.</td>
     </tr>
     <tr>
         <td>Wyniki były w arkuszu, a po zmianie kodu skryptu przestały przychodzić</td>

@@ -26,11 +26,31 @@ test('config status', () => {
     assert.equal(spaced.url, 'https://script.google.com/macros/s/AKfy/exec');
 });
 
-test('normalizePhoneInput keeps digits, plus and spaces, max 15', () => {
+test('normalizePhoneInput keeps digits, plus and single spaces', () => {
     const { context: c } = createBrowserSandbox();
     assert.equal(c.normalizePhoneInput('600-100-200abc'), '600100200');
     assert.equal(c.normalizePhoneInput('+48 600 100 200'), '+48 600 100 200');
-    assert.equal(c.normalizePhoneInput('12345678901234567890').length, 15);
+    assert.equal(c.normalizePhoneInput('+48 (600) 100-200'), '+48 600 100200');
+    assert.equal(c.normalizePhoneInput('  600   100 '), '600 100 ');
+});
+
+test('normalizePhoneInput never cuts digits off', () => {
+    const { context: c } = createBrowserSandbox();
+    assert.equal(c.normalizePhoneInput('0048 600 100 200'), '0048 600 100 200');
+    assert.equal(c.normalizePhoneInput('12345678901234567890'), '12345678901234567890');
+});
+
+test('appendToPhone: on-screen keyboard adds only what the phone field allows', () => {
+    const { context: c } = createBrowserSandbox();
+    assert.equal(c.appendToPhone('600', 'A'), '600');
+    assert.equal(c.appendToPhone('600', 'Ż'), '600');
+    assert.equal(c.appendToPhone('600', '-'), '600');
+    assert.equal(c.appendToPhone('', '+'), '+');
+    assert.equal(c.appendToPhone('600', ' '), '600 ');
+    assert.equal(c.appendToPhone('600 ', ' '), '600 ');
+    assert.equal(c.appendToPhone('', ' '), '');
+    assert.equal(c.appendToPhone('0048 600 100 20', '0'), '0048 600 100 200');
+    assert.equal(c.appendToPhone('0048 600 100 200 11', '1'), '0048 600 100 200 11'); // 15 cyfr = limit
 });
 
 test('isPhoneValid: empty is fine, otherwise at least 9 digits', () => {
@@ -38,6 +58,8 @@ test('isPhoneValid: empty is fine, otherwise at least 9 digits', () => {
     assert.equal(c.isPhoneValid(''), true);
     assert.equal(c.isPhoneValid('12345678'), false);
     assert.equal(c.isPhoneValid('+48 600 100 200'), true);
+    assert.equal(c.isPhoneValid('0048 600 100 200'), true);
+    assert.equal(c.isPhoneValid('1234567890123456'), false);
 });
 
 test('playerKey ignores case, spaces and phone formatting', () => {

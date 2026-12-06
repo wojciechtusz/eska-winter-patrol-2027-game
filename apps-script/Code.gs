@@ -15,7 +15,14 @@
  *
  * Nowa tabela TOP 5 (np. na kolejną imprezę): zmień nazwę zakładki
  * "Wyniki" na inną, np. "Wyniki – impreza 1". Skrypt założy nową, pustą.
+ *
+ * Nie wstawiaj, nie przesuwaj i nie usuwaj kolumn w zakładce "Wyniki" —
+ * skrypt czyta je po kolejności (A–F).
  */
+
+// Poniższa linijka ogranicza skrypt do TEGO jednego arkusza
+// (Google poprosi o dostęp tylko do niego, a nie do wszystkich Twoich arkuszy).
+/** @OnlyCurrentDoc */
 
 var SHEET_NAME = 'Wyniki';
 var HEADERS = ['Data i czas', 'Imię', 'Telefon', 'Wynik', 'Maks. kombo', 'ID'];
@@ -35,16 +42,19 @@ function doPost(e) {
 
     var when = new Date(data.timestamp);
     if (isNaN(when.getTime())) when = new Date();
-    var phone = String(data.phone || '').replace(/[^0-9+ ]/g, '').slice(0, 15).trim();
+    var phone = String(data.phone || '').replace(/[^0-9+ ]/g, '').replace(/ {2,}/g, ' ').trim().slice(0, 32);
 
     sheet.appendRow([
       when,
       asText_(cleanName_(data.name) || 'GRACZ'),
-      phone ? "'" + phone : '',
+      phone ? asText_(phone) : '',
       Math.max(0, Math.floor(Number(data.score) || 0)),
       Math.max(1, Math.floor(Number(data.maxCombo) || 1)),
-      id
+      asText_(id)
     ]);
+    // Zatwierdź zapis, zanim zwolnimy blokadę — inaczej równoległe wysłanie
+    // tego samego wyniku mogłoby nie zobaczyć tego wiersza i dopisać duplikat.
+    SpreadsheetApp.flush();
     return json_({ status: 'ok' });
   } catch (err) {
     return json_({ status: 'error', message: String((err && err.message) || err) });
@@ -82,6 +92,7 @@ function getOrCreateSheet_() {
     sheet = spreadsheet.insertSheet(SHEET_NAME);
     sheet.appendRow(HEADERS);
     sheet.setFrozenRows(1);
+    SpreadsheetApp.flush();
   }
   return sheet;
 }
@@ -100,9 +111,11 @@ function cleanName_(name) {
   return String(name == null ? '' : name).trim().toUpperCase().slice(0, 12);
 }
 
-// Tekst zaczynający się od = + - @ arkusz potraktowałby jak formułę.
+// Apostrof na początku zmusza arkusz, żeby zapisał wartość jako zwykły tekst
+// (sam apostrof nie jest widoczny). Bez niego imię "007" stałoby się liczbą 7,
+// "1-2" datą, a tekst zaczynający się od "=" — formułą.
 function asText_(value) {
-  return /^[=+\-@]/.test(value) ? "'" + value : value;
+  return "'" + value;
 }
 
 function json_(value) {

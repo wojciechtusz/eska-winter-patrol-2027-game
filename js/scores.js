@@ -9,8 +9,8 @@ const BACKUP_KEY = 'retro_snowboard_players_registry_pl';
 const OUTBOX_KEY = 'retro_snowboard_outbox_pl';
 const SYNC_INTERVAL_MS = 60000;
 const NAME_MAX = 12;
-const PHONE_MAX = 15;
 const PHONE_MIN_DIGITS = 9;
+const PHONE_MAX_DIGITS = 15;
 const CSV_HEADERS = ['Data i czas', 'Imię', 'Telefon', 'Wynik', 'Maks. kombo', 'ID'];
 
 const SHEETS_URL_PATTERNS = [
@@ -52,8 +52,22 @@ function updateSheetsStatus() {
 
 // ---------- Dane gracza ----------
 
+// Zostawia cyfry, „+” i pojedyncze spacje. Niczego nie ucina — za długi numer
+// zatrzyma isPhoneValid, zamiast po cichu zapisać obcięty (zły) numer.
 function normalizePhoneInput(raw) {
-    return String(raw == null ? '' : raw).replace(/[^0-9+ ]/g, '').slice(0, PHONE_MAX);
+    return String(raw == null ? '' : raw)
+        .replace(/[^0-9+ ]/g, '')
+        .replace(/ {2,}/g, ' ')
+        .replace(/^ +/, '');
+}
+
+// Klawiatura ekranowa: dopisuje znak tylko, jeśli pasuje do pola telefonu
+// i numer nie przekroczy 15 cyfr.
+function appendToPhone(current, key) {
+    const next = normalizePhoneInput(current + key);
+    if (next.length <= current.length) return current;
+    if (phoneDigits(next).length > PHONE_MAX_DIGITS) return current;
+    return next;
 }
 
 function phoneDigits(phone) {
@@ -61,8 +75,9 @@ function phoneDigits(phone) {
 }
 
 function isPhoneValid(phone) {
-    const digits = phoneDigits(phone);
-    return String(phone || '').trim() === '' || digits.length >= PHONE_MIN_DIGITS;
+    if (String(phone || '').trim() === '') return true;
+    const count = phoneDigits(phone).length;
+    return count >= PHONE_MIN_DIGITS && count <= PHONE_MAX_DIGITS;
 }
 
 function cleanName(name) {

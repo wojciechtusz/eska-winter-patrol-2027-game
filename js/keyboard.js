@@ -84,8 +84,18 @@ function handleVirtualKeyPress(keyVal) {
         return;
     }
 
-    const targetInput = activeInputField === 'name' ? nameInput : phoneInput;
-    const maxLen = activeInputField === 'name' ? 12 : 15;
+    if (activeInputField === 'phone') {
+        if (keyVal === 'USUŃ') {
+            phoneInput.value = phoneInput.value.slice(0, -1);
+        } else {
+            // Litery są pomijane, a numer nie przekroczy 15 cyfr (patrz scores.js).
+            phoneInput.value = appendToPhone(phoneInput.value, keyVal === 'SPACJA' ? ' ' : keyVal);
+        }
+        return;
+    }
+
+    const targetInput = nameInput;
+    const maxLen = 12;
 
     if (keyVal === 'USUŃ') {
         targetInput.value = targetInput.value.slice(0, -1);
@@ -94,11 +104,8 @@ function handleVirtualKeyPress(keyVal) {
             targetInput.value += ' ';
         }
     } else {
-        const next = targetInput.value + keyVal;
-        // W polu telefonu tylko cyfry i „+” — litery z klawiatury ekranowej pomijamy.
-        if (activeInputField === 'phone' && normalizePhoneInput(next) !== next) return;
         if (targetInput.value.length < maxLen) {
-            targetInput.value = next;
+            targetInput.value += keyVal;
         }
     }
 }

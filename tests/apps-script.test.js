@@ -20,7 +20,7 @@ test('doPost stores one row', () => {
     assert.deepEqual(s.post(result()), { status: 'ok' });
     const row = s.rows()[1];
     assert.equal(row[0].toISOString(), '2026-12-06T18:00:00.000Z');
-    assert.deepEqual(plain(row.slice(1)), ['KASIA', "'600100200", 1234, 3, 'a1']);
+    assert.deepEqual(plain(row.slice(1)), ['KASIA', '600100200', 1234, 3, 'a1']);
 });
 
 test('doPost ignores a repeated ID', () => {
@@ -46,7 +46,7 @@ test('doPost stores a name that looks like a formula as text', () => {
     const s = createAppsScriptSandbox();
     s.post(result({ name: '=1+1', id: 'x=SUM(A1)' }));
     const row = s.rows()[1];
-    assert.equal(row[1], "'=1+1");
+    assert.equal(row[1], '=1+1');
     assert.equal(row[5], 'xSUMA1');
 });
 
@@ -77,4 +77,28 @@ test('doGet returns best score per player', () => {
 test('doGet without the tab returns []', () => {
     const s = createAppsScriptSandbox();
     assert.deepEqual(s.get(), []);
+});
+
+test('doPost commits the row before releasing the lock', () => {
+    const s = createAppsScriptSandbox();
+    s.post(result());
+    const appended = s.events.lastIndexOf('appendRow');
+    const flushed = s.events.lastIndexOf('flush');
+    const released = s.events.lastIndexOf('releaseLock');
+    assert.ok(appended >= 0 && flushed > appended && released > flushed, s.events.join(' '));
+});
+
+test('doPost keeps names that look like numbers or dates as text', () => {
+    const s = createAppsScriptSandbox();
+    s.post(result({ id: 'n1', name: '007', score: 300 }));
+    s.post(result({ id: 'n2', name: '1-2', phone: '', score: 200 }));
+    assert.equal(s.rows()[1][1], '007');
+    assert.equal(s.rows()[2][1], '1-2');
+    assert.deepEqual(s.get(), [{ name: '007', score: 300 }, { name: '1-2', score: 200 }]);
+});
+
+test('doPost keeps a long formatted phone number whole', () => {
+    const s = createAppsScriptSandbox();
+    s.post(result({ phone: '0048 600 100 200' }));
+    assert.equal(s.rows()[1][2], '0048 600 100 200');
 });
