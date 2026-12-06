@@ -1,7 +1,177 @@
 # Retro Snowboard Arcade
 
-**Jak uruchomić grę i podłączyć arkusz Google: otwórz plik [`INSTRUKCJA.html`](INSTRUKCJA.html)**
-(dwuklik — otworzy się w przeglądarce). Tam jest wszystko krok po kroku.
+Gra zręcznościowa na imprezy. Laptop jest podłączony do telewizora, gracz wpisuje imię
+i (nieobowiązkowo) numer telefonu, a wynik każdego zjazdu sam zapisuje się w arkuszu Google.
+Niczego nie trzeba instalować — wystarczy przeglądarka **Google Chrome**.
+
+> **Nie trzeba umieć programować.** Przejdź kroki poniżej po kolei i odhaczaj kolejne punkty.
+> Pełna wersja z opisem tego, co powinno pojawić się na ekranie po każdym kroku, jest w pliku
+> **`INSTRUKCJA.html`** w pobranym folderze (otwórz go dwuklikiem — otworzy się w przeglądarce).
+> Numery kroków są w obu miejscach takie same.
+
+## Które kroki i kiedy
+
+| Kiedy | Kroki |
+|---|---|
+| **Raz, przed pierwszą imprezą** (ok. 15–20 minut) | **1 → 2 → 3 → 4 → 5** |
+| **Na każdej imprezie** (przed, w trakcie i po) | **6** |
+| **Kiedy chcesz zobaczyć wyniki** (komputer lub telefon) | **7** |
+
+Coś poszło nie tak? Przejdź na dół do [Coś nie działa?](#coś-nie-działa)
+
+---
+
+## Krok 1 — Pobierz grę na laptopa
+
+- [ ] Na tej stronie kliknij zielony przycisk **Code** (nad listą plików) → **Download ZIP**.
+- [ ] Rozpakuj pobrany plik `.zip`:
+  - **Windows:** prawy przycisk na pliku → **Wyodrębnij wszystkie…** → **Wyodrębnij**.
+  - **Mac:** kliknij plik dwa razy — obok pojawi się rozpakowany folder.
+- [ ] Przenieś **cały rozpakowany folder** na Pulpit laptopa, na którym będzie gra.
+
+✅ W folderze są pliki `index.html` i `INSTRUKCJA.html` oraz podfoldery `css`, `js` i `apps-script`.
+
+⚠️ Nie uruchamiaj gry z wnętrza pliku `.zip` i nie kopiuj samego `index.html` — potrzebny jest cały folder.
+
+## Krok 2 — Uruchom grę
+
+- [ ] Otwórz `index.html` w Chrome: prawy przycisk → **Otwórz za pomocą** → **Google Chrome**.
+- [ ] Pod pomarańczowym przyciskiem **▶ START ZJAZDU** widać
+      `SHEETS: BRAK ADRESU W config.js (ZAPIS LOKALNY)` — **na tym etapie to normalne**, arkusz podłączysz w krokach 3–4.
+- [ ] Podłącz telewizor kablem HDMI i ustaw ten sam obraz na laptopie i TV:
+  - **Windows:** naciśnij `Win + P` → **Duplikuj**.
+  - **Mac:** Ustawienia systemowe → **Monitory** → przy telewizorze wybierz **Odbij lustrzanie**.
+- [ ] Kliknij w grze **PEŁNY EKRAN** (prawy górny róg).
+- [ ] Pad (opcjonalnie): podłącz go do laptopa i naciśnij na nim dowolny przycisk — dopiero wtedy przeglądarka go „zauważy”.
+- [ ] Kliknij raz w dowolnym miejscu gry, żeby włączyć dźwięk.
+
+Sterowanie: strzałki `←` `→`, skok `Spacja`, przyspieszenie `↓`.
+
+## Krok 3 — Przygotuj arkusz Google (tylko raz)
+
+> Najlepiej, żeby ten krok zrobił **właściciel gry na swoim koncie Google** — wtedy od razu widzi wyniki online (krok 7).
+> Jeśli robi to ktoś inny, potem udostępni arkusz właścicielowi (też krok 7).
+
+- [ ] Otwórz w Chrome stronę **https://sheets.new** (zaloguj się na konto Google, jeśli trzeba).
+- [ ] Kliknij u góry **„Arkusz bez nazwy”** i wpisz nazwę, np. **Wyniki snowboard**.
+- [ ] Z menu wybierz **Rozszerzenia → Apps Script**. Otworzy się nowa karta z edytorem kodu.
+- [ ] Kliknij w okno z kodem, zaznacz wszystko (`Ctrl + A` / `⌘ Cmd + A`) i usuń (`Delete`).
+- [ ] Skopiuj kod skryptu — **jednym z dwóch sposobów**:
+  - w `INSTRUKCJA.html` kliknij przycisk **📋 Kopiuj kod skryptu**, albo
+  - tutaj na GitHubie otwórz plik [`apps-script/Code.gs`](apps-script/Code.gs) i kliknij ikonę kopiowania
+    **Copy raw file** (nad kodem, po prawej).
+- [ ] Wklej kod do pustego edytora (`Ctrl + V` / `⌘ Cmd + V`) i zapisz (`Ctrl + S` / `⌘ Cmd + S`).
+- [ ] Kliknij niebieski przycisk **Wdróż** → **Nowe wdrożenie** → ikona koła zębatego ⚙ → **Aplikacja internetowa**.
+- [ ] **Najważniejszy moment** — ustaw dokładnie tak:
+  - **Wykonaj jako:** `Ja`
+  - **Kto ma dostęp:** `Każdy` ← *musi być „Każdy”, nie „Każdy, kto ma konto Google”*
+- [ ] Kliknij **Wdróż**.
+- [ ] Jeśli Google poprosi o zgodę: **Autoryzuj dostęp** → wybierz konto → **Zezwól**.
+      Przy ostrzeżeniu, że aplikacja nie jest zweryfikowana (to normalne, to Twój własny skrypt):
+      **Zaawansowane** → **Przejdź do … (niebezpieczne)** → **Zezwól**.
+- [ ] Skopiuj adres z pola **Aplikacja internetowa** i kliknij **Gotowe**.
+      Zapisz adres w notatce, żeby go nie zgubić.
+
+✅ Adres zaczyna się od `https://script.google.com/` i kończy na `/exec`.
+
+## Krok 4 — Wpisz adres arkusza do gry
+
+- [ ] W folderze gry otwórz podfolder `js` i otwórz plik `config.js` **w edytorze tekstu**:
+  - **Windows:** prawy przycisk → **Otwórz za pomocą** → **Notatnik**.
+    ⚠️ Nie klikaj w ten plik dwa razy — Windows spróbuje go „uruchomić”.
+  - **Mac:** prawy przycisk → **Otwórz za pomocą** → **TextEdit**.
+- [ ] Znajdź linijkę (prawie na samym dole):
+  ```
+  sheetsUrl: "WKLEJ_TUTAJ_ADRES_KONCZACY_SIE_NA_/exec"
+  ```
+- [ ] Zaznacz **tylko tekst między cudzysłowami** i wklej w to miejsce swój adres z kroku 3. Ma wyjść tak:
+  ```
+  sheetsUrl: "https://script.google.com/macros/s/AKfycb…/exec"
+  ```
+- [ ] Zapisz (`Ctrl + S` / `⌘ Cmd + S`) i zamknij edytor.
+
+⚠️ Nie usuwaj cudzysłowów `"`. Na Macu TextEdit potrafi zamienić je na „ozdobne” `“ ”`, które psują plik —
+w razie potrzeby wyłącz to w menu **Edycja → Podstawienia → Inteligentne cudzysłowy**.
+
+## Krok 5 — Sprawdź, czy wyniki się zapisują
+
+- [ ] Wróć do gry i odśwież stronę (`F5` / `⌘ Cmd + R`).
+      ✅ Po kilku sekundach pod przyciskiem START: zielona kropka i `SHEETS: POŁĄCZONO ✓`.
+- [ ] Wpisz imię **TEST**, dowolny numer (min. 9 cyfr) i zagraj do końca (aż stracisz 3 życia).
+- [ ] Otwórz arkusz Google.
+      ✅ Na dole jest zakładka **Wyniki**, a w niej wiersz: data i czas, TEST, telefon, wynik, maks. kombo, ID.
+- [ ] Usuń wiersze testowe (prawy przycisk na numerze wiersza → **Usuń wiersz**) — będzie tam też próbny zjazd z kroku 2.
+      **Nie usuwaj pierwszego wiersza z nagłówkami.**
+
+🎉 **Przygotowanie skończone.** Od teraz każdy zakończony zjazd trafia do arkusza automatycznie.
+
+---
+
+## Krok 6 — Na każdej imprezie
+
+**Przed imprezą**
+
+- [ ] Laptop ma internet (Wi-Fi albo telefon jako hotspot).
+- [ ] Gra otwarta w Chrome, obraz na telewizorze, włączony **PEŁNY EKRAN**.
+- [ ] Status pod przyciskiem START: `SHEETS: POŁĄCZONO ✓`.
+- [ ] *(Opcjonalnie)* Nowa, pusta tabela TOP 5: w arkuszu kliknij prawym przyciskiem zakładkę **Wyniki** →
+      **Zmień nazwę** → np. `Wyniki – impreza 1`. Po następnym zjeździe skrypt sam założy nową zakładkę „Wyniki”.
+      Stare wyniki zostają w arkuszu pod nową nazwą.
+
+**W trakcie imprezy**
+
+- `SHEETS: POŁĄCZONO ✓` — wszystko w porządku.
+- `SHEETS: NIEWYSŁANE: 3 (PONOWIĘ AUTOMATYCZNIE)` — brak internetu. Wyniki czekają bezpiecznie na laptopie
+  i wyślą się same, gdy wróci internet. **Nic nie musisz robić.**
+  Jeśli licznik rośnie dłużej niż 5 minut, a internet działa — zobacz [Coś nie działa?](#coś-nie-działa)
+- **Nie czyść** danych przeglądarki, **nie używaj** trybu incognito i **nie przenoś** folderu gry —
+  tam są niewysłane wyniki i kopia zapasowa.
+- **Kopia zapasowa:** naciśnij w grze `Ctrl + Shift + E` (na Macu też `⌘ Cmd + Shift + E`) —
+  w folderze Pobrane pojawi się plik `snowboard_wyniki_DATA.csv`.
+  Skrót jest celowo ukryty: w pliku są numery telefonów, więc nie zdradzaj go graczom.
+- W zakładce **Wyniki** nie wstawiaj, nie przesuwaj i nie usuwaj kolumn A–F.
+  Usuwanie pojedynczych wierszy jest w porządku. Własne obliczenia rób w osobnej zakładce.
+
+**Po imprezie — usuń dane graczy z laptopa**
+
+- [ ] Sprawdź, że status pokazuje `SHEETS: POŁĄCZONO ✓` i że wyniki są w arkuszu.
+- [ ] Usuń pliki `snowboard_wyniki_….csv` z folderu Pobrane (i z Kosza).
+- [ ] W Chrome naciśnij `Ctrl + Shift + Delete` (Mac: `⌘ Cmd + Shift + Delete`) → zakres **Od początku** →
+      zaznacz tylko **Pliki cookie i inne dane witryn** → **Usuń dane**.
+      (To wyloguje Cię też z innych stron na tym laptopie. W arkuszu Google nic się nie zmienia.)
+
+---
+
+## Krok 7 — Wyniki online (komputer i telefon)
+
+Nowy wiersz pojawia się w arkuszu kilka sekund po zakończeniu zjazdu — wyniki można oglądać na żywo z dowolnego miejsca.
+
+- **Komputer:** wejdź na **https://sheets.google.com**, zaloguj się kontem, na którym jest arkusz →
+  **Wyniki snowboard** → zakładka **Wyniki**.
+- **Telefon:** zainstaluj aplikację **Arkusze Google** (Google Play / App Store), zaloguj się tym samym kontem i otwórz arkusz.
+- **Udostępnienie innej osobie** (np. właścicielowi gry): w arkuszu **Udostępnij** (prawy górny róg) →
+  adres e-mail tej osoby → **Przeglądający** (tylko podgląd) albo **Edytujący** → **Wyślij**.
+
+⚠️ W arkuszu są numery telefonów graczy. Udostępniaj go **tylko konkretnym osobom po adresie e-mail**.
+Zostaw **Dostęp ogólny: Ograniczony** — nigdy nie zmieniaj na „Każdy, kto ma link”.
+Ustawienie „Kto ma dostęp: Każdy” z kroku 3 dotyczy tylko skryptu (umie dopisać wiersz i podać TOP 5 bez telefonów) —
+sam arkusz zostaje prywatny.
+
+---
+
+## Coś nie działa?
+
+| Co widzisz | Co zrobić |
+|---|---|
+| `SHEETS: BRAK ADRESU W config.js (ZAPIS LOKALNY)` | Adres nie jest wpisany — zrób **krok 4**. Do tego czasu wyniki zapisują się tylko na laptopie. |
+| `SHEETS: BŁĘDNY ADRES W config.js` | Wklejony adres to nie adres skryptu (często to adres samego arkusza). Potrzebny jest adres z **kroku 3**: od `https://script.google.com/`, na końcu `/exec`. |
+| `SHEETS: BŁĄD W PLIKU config.js` | Plik jest uszkodzony — zwykle zniknął cudzysłów albo pojawiły się „ozdobne” `“ ”`. Popraw linijkę jak w **kroku 4**. Gra działa dalej, wyniki czekają na laptopie. |
+| `SHEETS: NIEWYSŁANE: …` | Brak internetu — sprawdź Wi-Fi. Wyniki wyślą się same. Jeśli internet działa, a licznik rośnie ponad 5 minut — patrz wiersz niżej. |
+| `SHEETS: ŁĄCZENIE...` (ponad minutę) albo `SHEETS: BRAK POŁĄCZENIA` | Wklej adres z `config.js` do paska adresu Chrome i naciśnij Enter. Powinien pokazać się krótki tekst w nawiasach, np. `[]`. Jeśli widać logowanie Google albo błąd dostępu — w kroku 3 nie ustawiono **Kto ma dostęp: Każdy**. Popraw w **Wdróż → Zarządzaj wdrożeniami → Edytuj**. |
+| Pusty ekran, brak klawiatury ekranowej | Skopiuj **cały** folder (z `css` i `js`) i nie otwieraj gry z wnętrza `.zip`. |
+| Pad nie reaguje | Naciśnij dowolny przycisk na padzie przy otwartej grze. Nie pomaga? Podłącz ponownie i odśwież (`F5` / `⌘ Cmd + R`). |
+
+Więcej przypadków jest w `INSTRUKCJA.html` (sekcja „Coś nie działa?”).
 
 ---
 
@@ -29,6 +199,10 @@ i kolejki (`retro_snowboard_outbox_pl`) w `localStorage`. `flushOutbox()` wysył
 (`POST` z `text/plain`, bez preflight CORS) i usuwa wpis dopiero po odpowiedzi `{"status":"ok"}`.
 Ponawianie: przy końcu gry, przy starcie, po zdarzeniu `online` i co 60 s.
 
+Po zmianie `apps-script/Code.gs` wklej nowy kod do edytora Apps Script i zaktualizuj istniejące wdrożenie
+(**Wdróż → Zarządzaj wdrożeniami → Edytuj → Wersja: Nowa wersja**), a nie „Nowe wdrożenie” — adres `/exec` zostaje ten sam.
+Kod jest też osadzony w `INSTRUKCJA.html` (test `guide embeds the current Code.gs` pilnuje, żeby był aktualny).
+
 ### Testy (Node 22, bez zależności)
 
 ```bash
@@ -42,6 +216,6 @@ node tests/fake-sheet-server.js 8787
 ```
 
 Potem w `js/config.js` ustaw tymczasowo `sheetsUrl: "http://localhost:8787/exec"`.
-`GET http://localhost:8787/rows` pokazuje zapisane wiersze. Przed oddaniem przywróć adres w `config.js`.
+`GET http://localhost:8787/rows` pokazuje zapisane wiersze. Przed commitem przywróć adres w `config.js`.
 
 Plan i projekt zmian: `docs/superpowers/`.
