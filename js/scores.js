@@ -1,314 +1,276 @@
-// Wyniki: tabela TOP 5 i zapis do Google Sheets.
+// Wyniki: kopia lokalna, wysyłka do Google Sheets z ponawianiem
+// oraz tabela TOP 5 (jeden wpis na gracza).
+//
+// Każdy zakończony zjazd trafia do dwóch list w localStorage:
+//  - kopii zapasowej (wszystkie wyniki, do pobrania skrótem Ctrl+Shift+E),
+//  - kolejki do wysłania (usuwany dopiero, gdy arkusz potwierdzi zapis).
 
-// ==========================================
-// 2. ZARZĄDZANIE WYNIKAMI TOP 5 ORAZ ZAPIS DO GOOGLE SHEETS
-// ==========================================
-const GOOGLE_SHEETS_WEBHOOK_URL = "";
-const SHEETS_URL_STORAGE_KEY = 'retro_snowboard_sheets_webhook_url';
-const STORAGE_KEY = 'retro_snowboard_top5_pl';
-const PLAYERS_REGISTRY_KEY = 'retro_snowboard_players_registry_pl';
+const BACKUP_KEY = 'retro_snowboard_players_registry_pl';
+const OUTBOX_KEY = 'retro_snowboard_outbox_pl';
+const SYNC_INTERVAL_MS = 60000;
+const NAME_MAX = 12;
+const PHONE_MAX = 15;
+const PHONE_MIN_DIGITS = 9;
+const CSV_HEADERS = ['Data i czas', 'Imię', 'Telefon', 'Wynik', 'Maks. kombo', 'ID'];
 
-const APPS_SCRIPT_TEMPLATE = `function doPost(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(["Data i czas", "Imię gracza", "Nr telefonu", "Wynik", "Zdarzenie"]);
-  }
-  var data = JSON.parse(e.postData.contents);
-  sheet.appendRow([
-    new Date().toLocaleString("pl-PL"),
-    data.name || "GRACZ",
-    "'" + (data.phone || "BRAK"),
-    Number(data.score) || 0,
-    data.event || "KONIEC_GRY"
-  ]);
-  return ContentService.createTextOutput(JSON.stringify({ status: "ok" }))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function doGet(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  var rows = sheet.getDataRange().getValues();
-  var scores = [];
-  for (var i = 1; i < rows.length; i++) {
-    var name = String(rows[i][1] || "").trim();
-    var score = Number(rows[i][3]) || 0;
-    if (name && score > 0) {
-      scores.push({ name: name.toUpperCase(), score: score });
-    }
-  }
-  scores.sort(function(a, b) { return b.score - a.score; });
-  return ContentService.createTextOutput(JSON.stringify(scores.slice(0, 5)))
-    .setMimeType(ContentService.MimeType.JSON);
-}`;
-
-function getActiveSheetsUrl() {
-    try {
-        const saved = localStorage.getItem(SHEETS_URL_STORAGE_KEY);
-        if (saved && saved.trim().startsWith('http')) {
-            return saved.trim();
-        }
-    } catch (e) {}
-    return (GOOGLE_SHEETS_WEBHOOK_URL || '').trim();
-}
-
-function updateSheetsStatusUI(customMsg = null) {
-    const url = getActiveSheetsUrl();
-    const statusEl = document.getElementById('syncStatusText');
-    const dotEl = document.getElementById('sheetsStatusDot');
-    if (!statusEl || !dotEl) return;
-
-    if (url) {
-        dotEl.classList.add('connected');
-        statusEl.textContent = customMsg || 'SHEETS: POŁĄCZONO ✓';
-        statusEl.style.color = '#86efac';
-    } else {
-        dotEl.classList.remove('connected');
-        statusEl.textContent = customMsg || 'SHEETS: TRYB LOKALNY (KLIKNIJ ⚙)';
-        statusEl.style.color = '#93c5fd';
-    }
-}
-
-const DEFAULT_SCORES = [
-    { name: 'KACPER', score: 12500 },
-    { name: 'ANIA', score: 9800 },
-    { name: 'MISTRZ', score: 7400 },
-    { name: 'ORZEŁ', score: 5100 },
-    { name: 'ŚNIEŻEK', score: 2500 }
+const SHEETS_URL_PATTERNS = [
+    /^https:\/\/script\.google\.com\/(macros|a\/macros\/[^/]+)\/s\/[\w-]+\/exec$/,
+    /^http:\/\/(localhost|127\.0\.0\.1):\d+\//, // lokalny „udawany arkusz” do testów
 ];
 
-function getTopScores() {
-    try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_SCORES));
-            return [...DEFAULT_SCORES];
-        }
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_SCORES];
-    } catch (e) {
-        return [...DEFAULT_SCORES];
-    }
+let currentBoard = [];
+let flushInProgress = false;
+let sheetsSending = false;
+let sheetsReachable = null; // null = jeszcze nie wiadomo, true/false = wynik ostatniej próby
+
+// ---------- Konfiguracja (js/config.js) ----------
+
+function getSheetsConfigStatus(config) {
+    if (!config || typeof config !== 'object') return { state: 'broken', url: '' };
+    const url = String(config.sheetsUrl == null ? '' : config.sheetsUrl).trim();
+    if (!url || url.includes('WKLEJ_TUTAJ')) return { state: 'missing', url: '' };
+    const valid = SHEETS_URL_PATTERNS.some((pattern) => pattern.test(url));
+    return { state: valid ? 'ok' : 'invalid', url };
 }
 
-function renderLeaderboard(scoresList = null) {
-    const scores = scoresList || getTopScores();
-    const listEl = document.getElementById('leaderboardList');
-    if (!listEl) return;
-    listEl.innerHTML = '';
-
-    scores.slice(0, 5).forEach((entry, idx) => {
-        const li = document.createElement('li');
-        li.className = `leaderboard-item rank-${idx + 1}` + (entry.isNew ? ' highlight-new' : '');
-
-        const rankSpan = document.createElement('span');
-        rankSpan.className = 'rank-badge';
-        rankSpan.textContent = `#${idx + 1}`;
-
-        const nameSpan = document.createElement('span');
-        nameSpan.className = 'player-col';
-        nameSpan.textContent = entry.name || 'GRACZ';
-
-        const scoreSpan = document.createElement('span');
-        scoreSpan.className = 'score-col';
-        scoreSpan.textContent = Math.floor(entry.score).toLocaleString('pl-PL');
-
-        li.appendChild(rankSpan);
-        li.appendChild(nameSpan);
-        li.appendChild(scoreSpan);
-        listEl.appendChild(li);
-    });
+function currentSheetsConfig() {
+    return getSheetsConfigStatus(window.GAME_CONFIG);
 }
 
-// Zapisuje TYLKO imię gracza i wynik w publicznej tabeli TOP 5 (bez numeru telefonu)
-function saveNewScore(playerName, score) {
-    const cleanName = (playerName || 'GRACZ').trim().toUpperCase().slice(0, 12) || 'GRACZ';
-    const finalScore = Math.floor(score);
-    let scores = getTopScores();
-
-    const minTopScore = scores.length < 5 ? 0 : scores[scores.length - 1].score;
-    const isTop5 = finalScore > minTopScore || scores.length < 5;
-
-    const newEntry = { name: cleanName, score: finalScore, isNew: true };
-    scores.push(newEntry);
-    scores.sort((a, b) => b.score - a.score);
-    scores = scores.slice(0, 5);
-
-    const toStore = scores.map(({ name, score }) => ({ name, score }));
-    try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(toStore));
-    } catch (e) {}
-
-    renderLeaderboard(scores);
-    return isTop5 && finalScore > 0;
+function updateSheetsStatus() {
+    const cfg = currentSheetsConfig();
+    if (cfg.state === 'broken') return setSheetsStatus('SHEETS: BŁĄD W PLIKU config.js', 'warn');
+    if (cfg.state === 'missing') return setSheetsStatus('SHEETS: BRAK ADRESU W config.js (ZAPIS LOKALNY)', 'local');
+    if (cfg.state === 'invalid') return setSheetsStatus('SHEETS: BŁĘDNY ADRES W config.js', 'warn');
+    if (sheetsSending) return setSheetsStatus('SHEETS: WYSYŁANIE...', 'local');
+    const unsent = loadList(OUTBOX_KEY).length;
+    if (unsent > 0) return setSheetsStatus(`SHEETS: NIEWYSŁANE: ${unsent} (PONOWIĘ AUTOMATYCZNIE)`, 'warn');
+    if (sheetsReachable === true) return setSheetsStatus('SHEETS: POŁĄCZONO ✓', 'ok');
+    if (sheetsReachable === false) return setSheetsStatus('SHEETS: BRAK POŁĄCZENIA', 'warn');
+    return setSheetsStatus('SHEETS: ŁĄCZENIE...', 'local');
 }
 
-function updateSavedPlayersCounter() {
-    const countEl = document.getElementById('savedPlayersCount');
-    if (!countEl) return;
-    try {
-        const rawList = localStorage.getItem(PLAYERS_REGISTRY_KEY);
-        const registry = rawList ? JSON.parse(rawList) : [];
-        countEl.textContent = Array.isArray(registry) ? registry.length : 0;
-    } catch (e) {
-        countEl.textContent = '0';
-    }
+// ---------- Dane gracza ----------
+
+function normalizePhoneInput(raw) {
+    return String(raw == null ? '' : raw).replace(/[^0-9+ ]/g, '').slice(0, PHONE_MAX);
 }
 
-function exportPlayersToCsv() {
-    try {
-        const rawList = localStorage.getItem(PLAYERS_REGISTRY_KEY);
-        const registry = rawList ? JSON.parse(rawList) : [];
-        if (!Array.isArray(registry) || registry.length === 0) {
-            showToast('BRAK ZAPISANYCH GRACZY DO EKSPORTU');
-            return;
-        }
-        const rows = [['Data i czas', 'Imię gracza', 'Nr telefonu', 'Wynik', 'Zdarzenie']];
-        registry.forEach(r => {
-            rows.push([
-                r.timestamp || '',
-                `"${String(r.name || '').replace(/"/g, '""')}"`,
-                `"${String(r.phone || '').replace(/"/g, '""')}"`,
-                r.score ?? 0,
-                r.event || ''
-            ]);
-        });
-        const csvContent = '\uFEFF' + rows.map(e => e.join(';')).join('\n');
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `snowboard_gracze_${new Date().toISOString().slice(0, 10)}.csv`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('POBRANO PLIK CSV Z DANYMI GRACZY');
-    } catch (e) {
-        showToast('BŁĄD EKSPORTU CSV');
-    }
+function phoneDigits(phone) {
+    return String(phone == null ? '' : phone).replace(/\D/g, '');
 }
 
-// Zapisuje imię gracza, nr telefonu i wynik do lokalnej bazy oraz wysyła do Google Sheets
-async function syncPlayerRegistration(playerName, playerPhone, finalScore = 0, eventType = 'KONIEC_GRY') {
-    const record = {
-        name: playerName,
-        phone: playerPhone,
-        score: Math.floor(finalScore),
-        event: eventType,
-        timestamp: new Date().toISOString()
+function isPhoneValid(phone) {
+    const digits = phoneDigits(phone);
+    return String(phone || '').trim() === '' || digits.length >= PHONE_MIN_DIGITS;
+}
+
+function cleanName(name) {
+    return String(name == null ? '' : name).trim().toUpperCase().slice(0, NAME_MAX);
+}
+
+function playerKey(name, phone) {
+    return cleanName(name) + '|' + phoneDigits(phone);
+}
+
+function createResult(name, phone, score, maxCombo, now = new Date()) {
+    return {
+        id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10),
+        timestamp: now.toISOString(),
+        name: cleanName(name) || 'GRACZ',
+        phone: normalizePhoneInput(phone).trim(),
+        score: Math.max(0, Math.floor(Number(score) || 0)),
+        maxCombo: Math.max(1, Math.floor(Number(maxCombo) || 1)),
     };
+}
 
+// ---------- TOP 5 ----------
+
+// Najlepszy wynik każdego gracza (imię + cyfry telefonu), malejąco, max 5.
+function topFivePerPlayer(results) {
+    const best = new Map();
+    for (const r of results || []) {
+        if (!r || !cleanName(r.name)) continue;
+        const score = Math.floor(Number(r.score) || 0);
+        if (score <= 0) continue;
+        const key = playerKey(r.name, r.phone);
+        const prev = best.get(key);
+        if (!prev || score > prev.score) best.set(key, { name: cleanName(r.name), score });
+    }
+    return [...best.values()].sort((a, b) => b.score - a.score).slice(0, 5);
+}
+
+// Wstawia świeży wynik do tabeli od razu po zjeździe (zanim odpowie arkusz).
+// Tu znamy tylko imiona z tabeli, więc tego samego gracza rozpoznajemy po imieniu.
+function boardWithResult(board, result) {
+    const entry = { name: result.name, score: result.score, isNew: true };
+    if (entry.score <= 0) return { board: board.slice(), inserted: false };
+    const same = board.find((e) => e.name === entry.name);
+    if (same && same.score >= entry.score) return { board: board.slice(), inserted: false };
+    const merged = board
+        .filter((e) => e !== same)
+        .concat(entry)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 5);
+    return { board: merged, inserted: merged.includes(entry) };
+}
+
+function showBoard(board) {
+    currentBoard = board.map(({ name, score }) => ({ name, score }));
+    renderLeaderboard(board);
+}
+
+async function refreshLeaderboard() {
+    const cfg = currentSheetsConfig();
+    let board = null;
+    if (cfg.state === 'ok') {
+        board = await fetchTopFive(cfg.url);
+        sheetsReachable = board !== null;
+        updateSheetsStatus();
+    }
+    showBoard(board || topFivePerPlayer(loadList(BACKUP_KEY)));
+}
+
+// ---------- localStorage ----------
+
+function loadList(key) {
     try {
-        const rawList = localStorage.getItem(PLAYERS_REGISTRY_KEY);
-        const registry = rawList ? JSON.parse(rawList) : [];
-        registry.push(record);
-        localStorage.setItem(PLAYERS_REGISTRY_KEY, JSON.stringify(registry));
-        updateSavedPlayersCounter();
-    } catch (e) {}
+        const value = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(value) ? value : [];
+    } catch (e) {
+        return [];
+    }
+}
 
-    const webhookUrl = getActiveSheetsUrl();
-    if (!webhookUrl) {
-        updateSheetsStatusUI('SHEETS: TRYB LOKALNY (KLIKNIJ ⚙)');
+function saveList(key, list) {
+    try {
+        localStorage.setItem(key, JSON.stringify(list));
+    } catch (e) {
+        // pełna lub zablokowana pamięć przeglądarki — gra działa dalej
+    }
+}
+
+// ---------- Komunikacja z arkuszem ----------
+
+// Zwraca true tylko wtedy, gdy arkusz odpowiedział {status: "ok"}.
+async function sendResult(url, result) {
+    try {
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(result),
+        });
+        const data = await response.json();
+        return !!data && data.status === 'ok';
+    } catch (e) {
+        return false;
+    }
+}
+
+async function fetchTopFive(url) {
+    try {
+        const response = await fetch(url, { method: 'GET' });
+        if (!response.ok) return null;
+        const data = await response.json();
+        if (!Array.isArray(data)) return null;
+        return data
+            .filter((e) => e && cleanName(e.name) && Number.isFinite(Number(e.score)))
+            .slice(0, 5)
+            .map((e) => ({ name: cleanName(e.name), score: Math.floor(Number(e.score)) }));
+    } catch (e) {
+        return null;
+    }
+}
+
+// Wysyła kolejkę po jednym wyniku, od najstarszego. Przy pierwszym błędzie
+// przerywa — reszta poczeka na następną próbę (co minutę lub po powrocie sieci).
+async function flushOutbox() {
+    if (flushInProgress) return;
+    const cfg = currentSheetsConfig();
+    if (cfg.state !== 'ok') {
+        updateSheetsStatus();
         return;
     }
-
+    flushInProgress = true;
+    const sentIds = new Set();
     try {
-        updateSheetsStatusUI('SHEETS: WYSYŁANIE WYNIKU...');
-        await fetch(webhookUrl, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(record)
-        });
-        updateSheetsStatusUI('SHEETS: ZAPISANO WYNIK ✓');
-
-        setTimeout(() => {
-            fetchTop5FromGoogleSheets();
-        }, 1400);
-    } catch (err) {
-        updateSheetsStatusUI('SHEETS: BŁĄD SIECI (ZAPIS LOKALNY)');
+        for (;;) {
+            const next = loadList(OUTBOX_KEY)[0];
+            if (!next || sentIds.has(next.id)) break; // pusto albo pamięć nie daje się zapisać
+            sheetsSending = true;
+            updateSheetsStatus();
+            const ok = await sendResult(cfg.url, next);
+            sheetsSending = false;
+            sheetsReachable = ok;
+            if (!ok) break;
+            sentIds.add(next.id);
+            saveList(OUTBOX_KEY, loadList(OUTBOX_KEY).filter((r) => r.id !== next.id));
+        }
+    } finally {
+        flushInProgress = false;
+        sheetsSending = false;
+        updateSheetsStatus();
     }
+    if (sentIds.size > 0) await refreshLeaderboard();
 }
 
-async function fetchTop5FromGoogleSheets() {
-    const webhookUrl = getActiveSheetsUrl();
-    if (!webhookUrl) return;
+// ---------- Koniec gry ----------
 
-    try {
-        const response = await fetch(webhookUrl, { method: 'GET' });
-        if (!response.ok) return;
-        const remoteScores = await response.json();
-        if (Array.isArray(remoteScores) && remoteScores.length > 0) {
-            const cleaned = remoteScores
-                .filter(item => item && item.name && typeof item.score === 'number')
-                .slice(0, 5)
-                .map(item => ({
-                    name: String(item.name).trim().toUpperCase().slice(0, 12),
-                    score: Math.floor(item.score)
-                }));
-            if (cleaned.length > 0) {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
-                renderLeaderboard(cleaned);
-            }
-        }
-    } catch (e) {}
+function recordGameResult(name, phone, score, maxCombo) {
+    const result = createResult(name, phone, score, maxCombo);
+    saveList(BACKUP_KEY, loadList(BACKUP_KEY).concat(result));
+    saveList(OUTBOX_KEY, loadList(OUTBOX_KEY).concat(result));
+
+    const { board, inserted } = boardWithResult(currentBoard, result);
+    showBoard(board);
+    updateSheetsStatus();
+    flushOutbox();
+    return { isNewRecord: result.score > 0 && inserted };
 }
 
-function initSheetsModal() {
-    const modal = document.getElementById('sheetsConfigModal');
-    const codeArea = document.getElementById('appsScriptCodeArea');
-    const urlInput = document.getElementById('sheetsWebhookInput');
+// ---------- Kopia zapasowa CSV (Ctrl+Shift+E) ----------
 
-    codeArea.value = APPS_SCRIPT_TEMPLATE;
-    urlInput.value = getActiveSheetsUrl();
-    updateSheetsStatusUI();
-    updateSavedPlayersCounter();
+function exportBackupCsv() {
+    const rows = loadList(BACKUP_KEY);
+    if (rows.length === 0) {
+        showToast('BRAK ZAPISANYCH WYNIKÓW DO POBRANIA');
+        return;
+    }
+    const cell = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+    const when = (iso) => {
+        const d = new Date(iso);
+        return isNaN(d) ? '' : d.toLocaleString('pl-PL');
+    };
+    const lines = [CSV_HEADERS.map(cell).join(';')].concat(rows.map((r) => [
+        when(r.timestamp),
+        r.name,
+        r.phone === 'BRAK' ? '' : r.phone,
+        r.score == null ? 0 : r.score,
+        r.maxCombo,
+        r.id,
+    ].map(cell).join(';')));
 
-    document.getElementById('btnOpenSheetsModal').addEventListener('click', () => {
-        urlInput.value = getActiveSheetsUrl();
-        modal.classList.remove('hidden');
-    });
+    const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `snowboard_wyniki_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast(`POBRANO KOPIĘ: ${rows.length} WYNIKÓW`);
+}
 
-    document.getElementById('btnCloseSheetsModal').addEventListener('click', () => {
-        modal.classList.add('hidden');
-    });
+// ---------- Start ----------
 
-    document.getElementById('btnCopyScript').addEventListener('click', () => {
-        codeArea.select();
-        document.execCommand('copy');
-        showToast('SKOPIOWANO KOD GOOGLE APPS SCRIPT!');
-    });
-
-    document.getElementById('btnSaveSheetsUrl').addEventListener('click', () => {
-        const val = urlInput.value.trim();
-        try {
-            if (val) {
-                localStorage.setItem(SHEETS_URL_STORAGE_KEY, val);
-                showToast('ZAPISANO ADRES GOOGLE SHEETS!');
-                fetchTop5FromGoogleSheets();
-            } else {
-                localStorage.removeItem(SHEETS_URL_STORAGE_KEY);
-                showToast('WYCZYSZCZONO URL (TRYB LOKALNY)');
-            }
-        } catch (e) {}
-        updateSheetsStatusUI();
-        modal.classList.add('hidden');
-    });
-
-    document.getElementById('btnTestSheets').addEventListener('click', async () => {
-        const val = urlInput.value.trim();
-        if (!val || !val.startsWith('http')) {
-            showToast('WKLEJ NAJPIERW POPRAWNY URL (.../exec)');
-            return;
-        }
-        try {
-            localStorage.setItem(SHEETS_URL_STORAGE_KEY, val);
-            updateSheetsStatusUI();
-            showToast('WYSYŁANIE WIERSZA TESTOWEGO...');
-            await syncPlayerRegistration('TEST_TV', '000-000-000', 100, 'TEST_POLACZENIA');
-            showToast('WYSŁANO TEST! SPRAWDŹ SWÓJ ARKUSZ SHEETS');
-        } catch (e) {
-            showToast('BŁĄD WYSYŁANIA TESTU');
-        }
-    });
+function initScores() {
+    showBoard(topFivePerPlayer(loadList(BACKUP_KEY)));
+    updateSheetsStatus();
+    refreshLeaderboard().then(flushOutbox);
+    setInterval(flushOutbox, SYNC_INTERVAL_MS);
+    setInterval(() => {
+        if (gameState === 'MENU') refreshLeaderboard();
+    }, SYNC_INTERVAL_MS);
+    window.addEventListener('online', () => flushOutbox());
 }

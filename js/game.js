@@ -273,11 +273,9 @@ function endGame() {
     document.getElementById('touchControls').classList.remove('active-in-game');
     audio.playGameOver();
 
-    // W TOP 5 zapisujemy i wyświetlamy tylko imię gracza oraz wynik
-    const isNewRecord = saveNewScore(currentPlayerName, score);
-
-    // Zapisujemy imię gracza, numer telefonu oraz końcowy wynik do Google Sheets
-    syncPlayerRegistration(currentPlayerName, currentPlayerPhone, score, 'KONIEC_GRY');
+    // Zapis wyniku: kopia lokalna + wysyłka do Google Sheets (z ponawianiem).
+    // TOP 5 pokazuje tylko imię i wynik — bez numeru telefonu.
+    const { isNewRecord } = recordGameResult(currentPlayerName, currentPlayerPhone, score, maxCombo);
 
     document.getElementById('goPlayerName').textContent = currentPlayerName;
     document.getElementById('goFinalScore').textContent = Math.floor(score).toLocaleString('pl-PL');

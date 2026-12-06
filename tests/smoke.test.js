@@ -10,6 +10,7 @@ const ROOT = path.join(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 const SCRIPT_ORDER = [
+    'js/config.js',
     'js/audio.js',
     'js/ui.js',
     'js/scores.js',
