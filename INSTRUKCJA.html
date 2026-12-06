@@ -181,6 +181,7 @@
         <li><a href="#krok4">Wpisz adres arkusza do gry</a></li>
         <li><a href="#krok5">Sprawdź, czy wyniki się zapisują</a></li>
         <li><a href="#krok6">W dniu imprezy</a></li>
+        <li><a href="#online">Wyniki online — z komputera i telefonu</a></li>
         <li><a href="#problemy">Coś nie działa?</a></li>
     </ol>
 </div>
@@ -249,6 +250,10 @@
 
 <h2 id="krok3"><span class="num">3</span>Przygotuj arkusz Google (jeden raz)</h2>
 <p>Ten krok robisz tylko raz. Na końcu dostaniesz adres, który wkleisz do gry w kroku 4.</p>
+<div class="tip">
+    Najlepiej, żeby arkusz założył <b>właściciel gry na swoim koncie Google</b> — wtedy od razu widzi wyniki online
+    (<a href="#online">krok 7</a>). Jeśli zakłada go ktoś inny, potem udostępni go właścicielowi (też krok 7).
+</div>
 <ol class="steps">
     <li>
         Otwórz w Chrome stronę <code>https://sheets.new</code> (zaloguj się na konto Google, jeśli trzeba).
@@ -490,6 +495,44 @@ function json_(value) {
         w polu <span class="ui">Wersja</span> wybierz <span class="ui">Nowa wersja</span> → <span class="ui">Wdróż</span>.
         Dzięki temu adres zostaje ten sam i nie trzeba zmieniać <code>config.js</code>.
         <div class="warn">Nie rób wtedy „Nowe wdrożenie” — dostaniesz nowy adres i trzeba by go znowu wklejać do gry.</div>
+    </li>
+</ol>
+
+<h2 id="online"><span class="num">7</span>Wyniki online — z komputera i telefonu</h2>
+<p>
+    Arkusz jest na koncie Google, więc wyniki widać na żywo z każdego miejsca — także w trakcie imprezy, z daleka.
+    Nowy wiersz pojawia się kilka sekund po zakończeniu zjazdu (jeśli laptop z grą ma internet).
+</p>
+<ol class="steps">
+    <li>
+        <b>Na komputerze:</b> wejdź na <code>https://sheets.google.com</code>, zaloguj się kontem, na którym jest arkusz,
+        i otwórz <b>Wyniki snowboard</b> → zakładka <b>Wyniki</b> na dole.
+        <div class="see">Lista wszystkich zjazdów: data i czas, imię, telefon, wynik, maks. kombo. Najnowsze są na dole.</div>
+    </li>
+    <li>
+        <b>Na telefonie:</b> zainstaluj aplikację <b>Arkusze Google</b> (Google Play na Androidzie, App Store na iPhonie),
+        zaloguj się tym samym kontem i otwórz arkusz.
+        <div class="see">Ta sama tabela co na komputerze. Przeciągnij w dół, żeby odświeżyć.</div>
+    </li>
+    <li>
+        <b>Udostępnij innej osobie</b> (np. właścicielowi gry, jeśli to nie on zakładał arkusz):
+        w arkuszu kliknij <span class="ui">Udostępnij</span> (prawy górny róg) → wpisz jej adres e-mail →
+        wybierz <span class="ui">Przeglądający</span> (tylko podgląd) albo <span class="ui">Edytujący</span> (może też zmieniać, np. nazwę zakładki) →
+        <span class="ui">Wyślij</span>.
+        <div class="see">Ta osoba dostaje e-mail z linkiem, a arkusz pojawia się u niej w Arkuszach Google.</div>
+        <div class="warn">
+            W arkuszu są <b>numery telefonów graczy</b>. Udostępniaj go tylko konkretnym osobom, po adresie e-mail.
+            W oknie udostępniania zostaw <span class="ui">Dostęp ogólny</span>: <b>Ograniczony</b> — nie zmieniaj na
+            „Każdy, kto ma link”.
+        </div>
+    </li>
+    <li>
+        Nie myl tego z ustawieniem z kroku 3:
+        <div class="tip">
+            „Kto ma dostęp: <b>Każdy</b>” z kroku 3 dotyczy tylko <b>skryptu</b>, przez który gra wysyła wyniki.
+            Skrypt umie wyłącznie dopisać wiersz i podać TOP 5 (same imiona i wyniki, bez telefonów).
+            Sam arkusz zostaje prywatny i widzą go tylko osoby, którym go udostępnisz.
+        </div>
     </li>
 </ol>
 

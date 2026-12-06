@@ -167,6 +167,11 @@ with no development experience.
   6. At the event: how to read the unsent counter, Ctrl+Shift+E backup, how to
      reset TOP 5 (rename the tab), and that changing `Code.gs` later needs
      "Zarządzaj wdrożeniami → nowa wersja" so the address stays the same.
+  7. (added later at the owner's request) Viewing results online: the sheet
+     itself is the online view — sheets.google.com and the Arkusze Google phone
+     app; sharing with named people via Udostępnij (never "Każdy, kto ma link":
+     phone numbers); the script's "Każdy" access does not make the sheet public.
+     Step 3 recommends the game owner creates the sheet on their own account.
 - `README.md`: short, points to `INSTRUKCJA.html`, plus developer notes (file
   layout, how to run the tests).
 - **Mistake-proof config:** `js/config.js` sets `window.GAME_CONFIG = {...}` and
