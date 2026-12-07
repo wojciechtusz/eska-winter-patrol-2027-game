@@ -184,10 +184,10 @@ test('trick points and combo', () => {
     assert.equal(r.comboAfterLanding(9, 'ramp', 3), 10);
 });
 
-test('a hop never clears obstacles, a ramp jump does', () => {
+test('a hop clears obstacles with room to spare, a ramp jump by far', () => {
     const [HOP_VZ, RAMP_VZ, GRAVITY, CLEAR_HEIGHT] = ['HOP_VZ', 'RAMP_VZ', 'GRAVITY', 'CLEAR_HEIGHT'].map(get);
-    assert.ok(HOP_VZ ** 2 / (2 * GRAVITY) < CLEAR_HEIGHT);
-    assert.ok(RAMP_VZ ** 2 / (2 * GRAVITY) > CLEAR_HEIGHT * 2);
+    assert.ok(HOP_VZ ** 2 / (2 * GRAVITY) > CLEAR_HEIGHT * 1.5);
+    assert.ok(RAMP_VZ ** 2 / (2 * GRAVITY) > CLEAR_HEIGHT * 3);
 });
 
 test('overlapsRider catches an obstacle that jumps past the rider in one slow frame', () => {

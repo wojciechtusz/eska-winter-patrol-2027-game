@@ -138,10 +138,10 @@ function spawnRow({ width, level, playerX, y, rng, camping = false }) {
 // ---------- Skoki, triki, zderzenia ----------
 
 const GRAVITY = 1150;
-const HOP_VZ = 300;          // podskok z płaskiego (najwyżej ok. 39 px — za nisko, żeby minąć przeszkodę)
+const HOP_VZ = 380;          // podskok z płaskiego (najwyżej ok. 63 px — w dobrym momencie mija przeszkodę)
 const RAMP_VZ = 580;         // wybicie ze skoczni
 const JUMP_COOLDOWN = 0.6;   // tyle sekund po lądowaniu, zanim znów da się podskoczyć
-const CLEAR_HEIGHT = 50;     // przeszkody mijają tylko zawodnika wyżej niż to
+const CLEAR_HEIGHT = 34;     // przeszkody mijają tylko zawodnika wyżej niż to
 const MAX_TRICKS = { hop: 1, ramp: 3 };
 const TRICK_POINTS = { hop: 100, ramp: 250 };
 const RIDER_HALF_DEPTH = 18; // pionowy zasięg trafienia wokół zawodnika
@@ -182,7 +182,7 @@ function overlapsRider({ obX, obYBefore, obYAfter, riderX, riderY, radius }) {
 //   podskoki z płaskiego: 100×10 co (czas lotu + przerwa)
 // Suma to granica z zapasem — prawdziwy zjazd nie zbierze wszystkiego naraz.
 // Wartości po strojeniu (2026-12-07), pkt/s dla poziomów 1–8:
-//   8953, 10782, 12860, 15243, 18002, 20728, 23592, 26000
+//   8855, 10684, 12762, 15144, 17904, 20629, 23493, 25902 (po zmianie podskoku: HOP_VZ 380)
 // Etap 3 kopiuje je do zakładki Ustawienia w arkuszu.
 function maxPointsPerSecond(level) {
     const p = levelParams(level);
