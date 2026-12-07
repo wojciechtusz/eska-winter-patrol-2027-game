@@ -73,6 +73,13 @@ class RetroAudio {
         setTimeout(() => this.playTone(987.77, 'square', 0.14, 0.08), 70);
     }
 
+    playLevelUp() {
+        this.playTone(523.25, 'square', 0.08, 0.09);
+        setTimeout(() => this.playTone(659.25, 'square', 0.08, 0.09), 80);
+        setTimeout(() => this.playTone(783.99, 'square', 0.08, 0.09), 160);
+        setTimeout(() => this.playTone(1046.5, 'square', 0.22, 0.09), 240);
+    }
+
     playStar() {
         this.playTone(880, 'sine', 0.07, 0.09);
         setTimeout(() => this.playTone(1318.5, 'sine', 0.14, 0.09), 60);

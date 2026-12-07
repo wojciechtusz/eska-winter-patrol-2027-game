@@ -15,6 +15,7 @@ const SCRIPT_ORDER = [
     'js/ui.js',
     'js/scores.js',
     'js/keyboard.js',
+    'js/rules.js',
     'js/game.js',
     'js/render.js',
     'js/input.js',
@@ -52,4 +53,14 @@ test('guide embeds the current Code.gs', () => {
 
 test('Code.gs asks only for access to its own spreadsheet', () => {
     assert.match(read('apps-script/Code.gs'), /@OnlyCurrentDoc/);
+});
+
+test('the game is called ESKA WINTER PATROL', () => {
+    const html = read('gra.html');
+    assert.match(html, /<title>ESKA WINTER PATROL<\/title>/);
+    assert.match(html, /<h1>ESKA WINTER PATROL<\/h1>/);
+    for (const f of ['index.html', 'gra.html', 'INSTRUKCJA.html', 'README.md', 'apps-script/Code.gs', 'js/scores.js']) {
+        assert.doesNotMatch(read(f), /retro snowboard arcade/i, f);
+    }
+    assert.match(read('js/scores.js'), /eska_winter_patrol_wyniki_/);
 });

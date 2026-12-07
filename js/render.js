@@ -14,12 +14,10 @@ function drawRetroBackground() {
         ctx.fillRect(0, y, width, stripeHeight);
     }
 
-    ctx.fillStyle = '#0284c7';
-    ctx.fillRect(0, 0, 20, height);
-    ctx.fillRect(width - 20, 0, 20, height);
-    ctx.fillStyle = '#ff6b00';
-    ctx.fillRect(20, 0, 5, height);
-    ctx.fillRect(width - 25, 0, 5, height);
+    // Skraj stoku: pas lasu, w którym stoją drzewa z js/rules.js (EDGE_TREE_BAND).
+    ctx.fillStyle = 'rgba(10, 37, 64, 0.16)';
+    ctx.fillRect(0, 0, EDGE_TREE_BAND[1], height);
+    ctx.fillRect(width - EDGE_TREE_BAND[1], 0, EDGE_TREE_BAND[1], height);
 }
 
 function drawTree(x, y) {
@@ -105,6 +103,40 @@ function drawSnowman(x, y) {
     ctx.fillRect(x - 8, y - 17, 16, 4);
     ctx.fillStyle = '#ff6b00';
     ctx.fillRect(x, y - 25, 9, 3);
+}
+
+// Narciarz przecinający stok (od poziomu 3); patrzy w stronę, w którą jedzie.
+function drawSkier(ob) {
+    const dir = ob.vx >= 0 ? 1 : -1;
+    ctx.save();
+    ctx.translate(ob.x, ob.y);
+    ctx.scale(dir, 1);
+
+    ctx.fillStyle = 'rgba(10, 25, 47, 0.2)';
+    ctx.beginPath();
+    ctx.ellipse(2, 6, 18, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#0a192f';
+    ctx.fillRect(-20, 2, 40, 3);          // narty
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(-7, -18, 14, 18);        // kurtka
+    ctx.fillStyle = '#0a192f';
+    ctx.fillRect(-6, 0, 4, 4);
+    ctx.fillRect(2, 0, 4, 4);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(0, -24, 6, 0, Math.PI * 2);   // głowa
+    ctx.fill();
+    ctx.fillStyle = '#0a192f';
+    ctx.fillRect(-6, -30, 12, 4);         // czapka
+    ctx.strokeStyle = '#0a192f';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(8, -12);
+    ctx.lineTo(16, 4);                    // kijek
+    ctx.stroke();
+    ctx.restore();
 }
 
 function drawRamp(r) {
@@ -258,6 +290,16 @@ function drawHUD() {
         heartsStr += i < lives ? '♥ ' : '♡ ';
     }
     ctx.fillText(heartsStr.trim(), width - 32, hudY);
+
+    // Poziom: osobna plakietka pod paskiem, żeby nie nachodziła na imię na węższych ekranach.
+    ctx.font = '11px "Press Start 2P", monospace';
+    const levelText = `POZIOM ${level}`;
+    const tagW = ctx.measureText(levelText).width + 20;
+    ctx.fillStyle = 'rgba(10, 25, 47, 0.9)';
+    ctx.fillRect(16, 112, tagW, 24);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(levelText, 26, 124);
 }
 
 function renderGame() {
@@ -297,6 +339,7 @@ function renderGame() {
             if (ob.type === 'tree') drawTree(ob.x, ob.y);
             else if (ob.type === 'rock') drawRock(ob.x, ob.y);
             else if (ob.type === 'snowman') drawSnowman(ob.x, ob.y);
+            else if (ob.type === 'skier') drawSkier(ob);
         }
     });
 
@@ -323,5 +366,22 @@ function renderGame() {
     }
 
     drawHUD();
+    drawLevelBanner();
+    ctx.restore();
+}
+
+// Duży napis „POZIOM N!” na środku, znika po chwili.
+function drawLevelBanner() {
+    if (!levelBanner || gameState !== 'PLAYING') return;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, levelBanner.life);
+    ctx.font = `${Math.max(18, Math.min(40, width / 18))}px "Press Start 2P", monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = '#0a192f';
+    ctx.strokeText(levelBanner.text, width / 2, height * 0.42);
+    ctx.fillStyle = '#ff8c00';
+    ctx.fillText(levelBanner.text, width / 2, height * 0.42);
     ctx.restore();
 }

@@ -1,8 +1,9 @@
-# Retro Snowboard Arcade
+# ESKA Winter Patrol
 
 Gra zręcznościowa na imprezy. Laptop jest podłączony do telewizora, gracz wpisuje imię
-i (nieobowiązkowo) numer telefonu, a wynik każdego zjazdu sam zapisuje się w arkuszu Google.
-Niczego nie trzeba instalować — wystarczy przeglądarka **Google Chrome**.
+i numer komórki (obowiązkowy, polski numer komórkowy), zaznacza **AKCEPTUJĘ REGULAMIN**, a wynik każdego zjazdu sam zapisuje się w arkuszu Google.
+Co 20 sekund zjazd przyspiesza (napis **POZIOM** na ekranie), a jazda przy samej krawędzi stoku
+kończy się zderzeniem z drzewami. Niczego nie trzeba instalować — wystarczy przeglądarka **Google Chrome**.
 
 Po otwarciu `index.html` pojawia się ekran startowy: **A — gra** albo **B — DOLNY ŚLĄSK QUIZ × RADIO ESKA**.
 Na dole jest link do **projektu regulaminu** (`regulamin.html`) — pola zaznaczone na żółto uzupełnia organizator.
@@ -61,7 +62,7 @@ Sterowanie: strzałki `←` `→`, skok `Spacja`, przyspieszenie `↓`.
 > Jeśli robi to ktoś inny, potem udostępni arkusz właścicielowi (też krok 7).
 
 - [ ] Otwórz w Chrome stronę **https://sheets.new** (zaloguj się na konto Google, jeśli trzeba).
-- [ ] Kliknij u góry **„Arkusz bez nazwy”** i wpisz nazwę, np. **Wyniki snowboard**.
+- [ ] Kliknij u góry **„Arkusz bez nazwy”** i wpisz nazwę, np. **Wyniki ESKA Winter Patrol**.
 - [ ] Z menu wybierz **Rozszerzenia → Apps Script**. Otworzy się nowa karta z edytorem kodu.
 - [ ] Kliknij w okno z kodem, zaznacz wszystko (`Ctrl + A` / `⌘ Cmd + A`) i usuń (`Delete`).
 - [ ] Skopiuj kod skryptu — **jednym z dwóch sposobów**:
@@ -105,7 +106,7 @@ w razie potrzeby wyłącz to w menu **Edycja → Podstawienia → Inteligentne c
 
 - [ ] Wróć do gry i odśwież stronę (`F5` / `⌘ Cmd + R`).
       ✅ Po kilku sekundach pod przyciskiem START: zielona kropka i `SHEETS: POŁĄCZONO ✓`.
-- [ ] Wpisz imię **TEST**, dowolny numer (min. 9 cyfr) i zagraj do końca (aż stracisz 3 życia).
+- [ ] Wpisz imię **TEST**, numer komórkowy, np. **600 100 200**, zaznacz **AKCEPTUJĘ REGULAMIN** i zagraj do końca (aż stracisz 3 życia).
 - [ ] Otwórz arkusz Google.
       ✅ Na dole jest zakładka **Wyniki**, a w niej wiersz: data i czas, TEST, telefon, wynik, maks. kombo, ID.
 - [ ] Usuń wiersze testowe (prawy przycisk na numerze wiersza → **Usuń wiersz**) — będzie tam też próbny zjazd z kroku 2.
@@ -135,7 +136,7 @@ w razie potrzeby wyłącz to w menu **Edycja → Podstawienia → Inteligentne c
 - **Nie czyść** danych przeglądarki, **nie używaj** trybu incognito i **nie przenoś** folderu gry —
   tam są niewysłane wyniki i kopia zapasowa.
 - **Kopia zapasowa:** naciśnij w grze `Ctrl + Shift + E` (na Macu też `⌘ Cmd + Shift + E`) —
-  w folderze Pobrane pojawi się plik `snowboard_wyniki_DATA.csv`.
+  w folderze Pobrane pojawi się plik `eska_winter_patrol_wyniki_DATA.csv`.
   Skrót jest celowo ukryty: w pliku są numery telefonów, więc nie zdradzaj go graczom.
 - W zakładce **Wyniki** nie wstawiaj, nie przesuwaj i nie usuwaj kolumn A–F.
   Usuwanie pojedynczych wierszy jest w porządku. Własne obliczenia rób w osobnej zakładce.
@@ -143,7 +144,7 @@ w razie potrzeby wyłącz to w menu **Edycja → Podstawienia → Inteligentne c
 **Po imprezie — usuń dane graczy z laptopa**
 
 - [ ] Sprawdź, że status pokazuje `SHEETS: POŁĄCZONO ✓` i że wyniki są w arkuszu.
-- [ ] Usuń pliki `snowboard_wyniki_….csv` z folderu Pobrane (i z Kosza).
+- [ ] Usuń pliki `eska_winter_patrol_wyniki_….csv` z folderu Pobrane (i z Kosza).
 - [ ] W Chrome naciśnij `Ctrl + Shift + Delete` (Mac: `⌘ Cmd + Shift + Delete`) → zakres **Od początku** →
       zaznacz tylko **Pliki cookie i inne dane witryn** → **Usuń dane**.
       (To wyloguje Cię też z innych stron na tym laptopie. W arkuszu Google nic się nie zmienia.)
@@ -155,7 +156,7 @@ w razie potrzeby wyłącz to w menu **Edycja → Podstawienia → Inteligentne c
 Nowy wiersz pojawia się w arkuszu kilka sekund po zakończeniu zjazdu — wyniki można oglądać na żywo z dowolnego miejsca.
 
 - **Komputer:** wejdź na **https://sheets.google.com**, zaloguj się kontem, na którym jest arkusz →
-  **Wyniki snowboard** → zakładka **Wyniki**.
+  **Wyniki ESKA Winter Patrol** → zakładka **Wyniki**.
 - **Telefon:** zainstaluj aplikację **Arkusze Google** (Google Play / App Store), zaloguj się tym samym kontem i otwórz arkusz.
 - **Udostępnienie innej osobie** (np. właścicielowi gry): w arkuszu **Udostępnij** (prawy górny róg) →
   adres e-mail tej osoby → **Przeglądający** (tylko podgląd) albo **Edytujący** → **Wyślij**.
@@ -178,6 +179,8 @@ sam arkusz zostaje prywatny.
 | `SHEETS: ŁĄCZENIE...` (ponad minutę) albo `SHEETS: BRAK POŁĄCZENIA` | Wklej adres z `config.js` do paska adresu Chrome i naciśnij Enter. Powinien pokazać się krótki tekst w nawiasach, np. `[]`. Jeśli widać logowanie Google albo błąd dostępu — w kroku 3 nie ustawiono **Kto ma dostęp: Każdy**. Popraw w **Wdróż → Zarządzaj wdrożeniami → Edytuj**. |
 | Pusty ekran, brak klawiatury ekranowej | Skopiuj **cały** folder (z `css` i `js`) i nie otwieraj gry z wnętrza `.zip`. |
 | Pad nie reaguje | Naciśnij dowolny przycisk na padzie przy otwartej grze. Nie pomaga? Podłącz ponownie i odśwież (`F5` / `⌘ Cmd + R`). |
+| `PODAJ NUMER TELEFONU` albo `PODAJ POLSKI NUMER KOMÓRKOWY (9 CYFR)` | Numer jest obowiązkowy: polska komórka, 9 cyfr, np. **600 100 200** (można dopisać +48). Stacjonarne i zagraniczne nie przejdą. |
+| `ZAAKCEPTUJ REGULAMIN, ABY ZAGRAĆ` | Gracz zaznacza pole **AKCEPTUJĘ REGULAMIN** (kliknięciem lub dotykiem). Na padzie: strzałką w dół pod klawiaturę do pola i `A`. Pole czyści się po każdym zjeździe. |
 
 Więcej przypadków jest w `INSTRUKCJA.html` (sekcja „Coś nie działa?”).
 
@@ -199,6 +202,7 @@ dlatego skrypty to zwykłe `<script src>` (nie moduły ES), ładowane w tej kole
 | `js/ui.js` | toast, tabela TOP 5, linia statusu Sheets |
 | `js/scores.js` | wyniki: kopia lokalna, kolejka wysyłki z ponawianiem, TOP 5, eksport CSV |
 | `js/keyboard.js` | klawiatura ekranowa i pola imię/telefon |
+| `js/rules.js` | zasady gry: poziomy, rozmieszczanie przeszkód, skoki |
 | `js/game.js` | stan gry, logika zjazdu, start i koniec gry |
 | `js/render.js` | rysowanie na canvas |
 | `js/input.js` | pad, klawiatura (w tym Ctrl+Shift+E), dotyk |

@@ -45,3 +45,10 @@ test('every local link on the new pages points to a file that exists', () => {
         }
     }
 });
+
+test('the tick box in the game links the regulamin in a new tab', () => {
+    const box = read('gra.html').match(/<label id="rulesBox"[\s\S]*?<\/label>/);
+    assert.ok(box, 'no rules tick box in gra.html');
+    assert.match(box[0], /<input type="checkbox" id="rules-checkbox">/);
+    assert.match(box[0], /<a[^>]+href="regulamin\.html"[^>]+target="_blank"[^>]*>REGULAMIN<\/a>/);
+});

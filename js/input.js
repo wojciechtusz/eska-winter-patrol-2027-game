@@ -93,8 +93,10 @@ function pollGamepad(dt) {
         }
 
         if (justPressed(0)) {
-            if (menuFocusIndex === KB_KEYS.length) {
+            if (menuFocusIndex === MENU_FOCUS_START) {
                 attemptStartGame();
+            } else if (menuFocusIndex === MENU_FOCUS_RULES) {
+                toggleRules();
             } else {
                 handleVirtualKeyPress(KB_KEYS[menuFocusIndex]);
             }

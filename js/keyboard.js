@@ -15,9 +15,16 @@ const nameInput = document.getElementById('player-name-input');
 const phoneInput = document.getElementById('player-phone-input');
 const btnStartGame = document.getElementById('btnStartGame');
 const virtualKeyboardEl = document.getElementById('virtualKeyboard');
+const rulesCheckbox = document.getElementById('rules-checkbox');
+const rulesBox = document.getElementById('rulesBox');
+
+// Kolejność „ostrości” padem: klawisze (0..KB_KEYS.length - 1), pole regulaminu, przycisk START.
+const KB_COLS = 10;
+const MENU_FOCUS_RULES = KB_KEYS.length;
+const MENU_FOCUS_START = KB_KEYS.length + 1;
 
 let activeInputField = 'name'; // 'name' | 'phone'
-let menuFocusIndex = 0; // 0..KB_KEYS.length - 1 to klawiatura, KB_KEYS.length to przycisk START
+let menuFocusIndex = 0;
 
 function setActiveInputField(field) {
     activeInputField = field;
@@ -74,7 +81,14 @@ function updateMenuFocusVisuals() {
     keyButtons.forEach((btn, idx) => {
         btn.classList.toggle('focused', idx === menuFocusIndex);
     });
-    btnStartGame.classList.toggle('focused', menuFocusIndex === KB_KEYS.length);
+    rulesBox.classList.toggle('focused', menuFocusIndex === MENU_FOCUS_RULES);
+    btnStartGame.classList.toggle('focused', menuFocusIndex === MENU_FOCUS_START);
+}
+
+// Zaznacza / odznacza „AKCEPTUJĘ REGULAMIN” (pad: najedź i [A]).
+function toggleRules() {
+    rulesCheckbox.checked = !rulesCheckbox.checked;
+    audio.playUiSelect();
 }
 
 function handleVirtualKeyPress(keyVal) {
@@ -110,34 +124,28 @@ function handleVirtualKeyPress(keyVal) {
     }
 }
 
+// Dokąd przejdzie ostrość po ruchu krzyżakiem (dx, dy = -1, 0 lub 1).
+function nextMenuFocus(index, dx, dy) {
+    const lastKey = KB_KEYS.length - 1;
+    if (index === MENU_FOCUS_START) {
+        return dx < 0 || dy < 0 ? MENU_FOCUS_RULES : index;
+    }
+    if (index === MENU_FOCUS_RULES) {
+        if (dx > 0 || dy > 0) return MENU_FOCUS_START;
+        if (dx < 0 || dy < 0) return lastKey;
+        return index;
+    }
+    if (dx !== 0) return Math.max(0, Math.min(MENU_FOCUS_START, index + dx));
+    if (dy > 0) return index + KB_COLS <= lastKey ? index + KB_COLS : MENU_FOCUS_RULES;
+    if (dy < 0) return index - KB_COLS >= 0 ? index - KB_COLS : index;
+    return index;
+}
+
 function navigateMenuGrid(dx, dy) {
-    const totalKeys = KB_KEYS.length;
-    const cols = 10;
-
-    if (menuFocusIndex === totalKeys) {
-        if (dy < 0) {
-            menuFocusIndex = totalKeys - 1;
-            audio.playUiMove();
-            updateMenuFocusVisuals();
-        }
-        return;
-    }
-
-    if (dx !== 0) {
-        menuFocusIndex = Math.max(0, Math.min(totalKeys, menuFocusIndex + dx));
+    const next = nextMenuFocus(menuFocusIndex, dx, dy);
+    if (next !== menuFocusIndex) {
+        menuFocusIndex = next;
         audio.playUiMove();
-    } else if (dy > 0) {
-        if (menuFocusIndex + cols < totalKeys) {
-            menuFocusIndex += cols;
-        } else {
-            menuFocusIndex = totalKeys;
-        }
-        audio.playUiMove();
-    } else if (dy < 0) {
-        if (menuFocusIndex - cols >= 0) {
-            menuFocusIndex -= cols;
-            audio.playUiMove();
-        }
+        updateMenuFocusVisuals();
     }
-    updateMenuFocusVisuals();
 }

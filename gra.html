@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>RETRO SNOWBOARD ARCADE - TV EDITION</title>
+    <title>ESKA WINTER PATROL</title>
     <!-- Czcionka Pixel Art obsługująca polskie znaki -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,8 +36,8 @@
     <!-- EKRAN 1: MENU GŁÓWNE -->
     <div id="mainMenu" class="screen-overlay">
         <div class="arcade-title">
-            <h1>RETRO SNOWBOARD ARCADE</h1>
-            <p>★ EDYCJA TELEWIZYJNA 16-BIT ★</p>
+            <h1>ESKA WINTER PATROL</h1>
+            <p>★ RADIO ESKA ★</p>
         </div>
 
         <div class="menu-grid">
@@ -61,6 +61,10 @@
                             </div>
                             <input type="tel" id="player-phone-input" class="retro-text-input" placeholder="WPISZ NR TEL." autocomplete="off" spellcheck="false">
                             <div class="consent-note">Podając numer, zgadzasz się na kontakt w sprawie konkursu.</div>
+                            <label id="rulesBox" class="rules-box">
+                                <input type="checkbox" id="rules-checkbox">
+                                <span>AKCEPTUJĘ <a href="regulamin.html" target="_blank" rel="noopener" title="Regulamin otworzy się w nowej karcie">REGULAMIN</a></span>
+                            </label>
                         </div>
                     </div>
 
@@ -137,6 +141,7 @@
 <script src="js/ui.js"></script>
 <script src="js/scores.js"></script>
 <script src="js/keyboard.js"></script>
+<script src="js/rules.js"></script>
 <script src="js/game.js"></script>
 <script src="js/render.js"></script>
 <script src="js/input.js"></script>

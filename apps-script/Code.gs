@@ -1,5 +1,5 @@
 /**
- * RETRO SNOWBOARD ARCADE — zapis wyników do arkusza Google.
+ * ESKA WINTER PATROL — zapis wyników do arkusza Google.
  *
  * Ten kod wklejasz w arkuszu: Rozszerzenia → Apps Script.
  * Potem: Wdróż → Nowe wdrożenie → Aplikacja internetowa,

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Instrukcja — Retro Snowboard Arcade</title>
+<title>Instrukcja — ESKA Winter Patrol</title>
 <style>
     :root {
         --ink: #0f1e33;
@@ -164,7 +164,7 @@
 <body>
 <main>
 
-<h1>Retro Snowboard Arcade — instrukcja</h1>
+<h1>ESKA Winter Patrol — instrukcja</h1>
 <p class="lead">
     Wszystko, czego potrzeba, żeby uruchomić grę na laptopie podłączonym do telewizora
     i zapisywać wyniki graczy w arkuszu Google. Nie trzeba umieć programować — wystarczy
@@ -221,11 +221,12 @@
     </li>
     <li>
         Kliknij kafelek <span class="ui">A — GRA</span> (albo naciśnij klawisz <kbd>A</kbd>; padem: krzyżak i <kbd>[A]</kbd>).
-        <div class="see">Menu gry: „RETRO SNOWBOARD ARCADE”, pola na imię i numer telefonu, klawiatura ekranowa i tabela TOP 5.</div>
+        <div class="see">Menu gry: „ESKA WINTER PATROL”, pola na imię i numer telefonu, pole <span class="ui">AKCEPTUJĘ REGULAMIN</span>, klawiatura ekranowa i tabela TOP 5.</div>
         <div class="tip">Kafelek <span class="ui">B — QUIZ</span> (klawisz <kbd>B</kbd>) otwiera quiz o Dolnym Śląsku.
             Quiz potrzebuje internetu — bez niego strona quizu wygląda na rozsypaną.
             Przycisk <span class="ui">◀ MENU</span> w prawym górnym rogu gry i quizu wraca do ekranu startowego.
-            Na dole ekranu startowego jest link <span class="ui">Regulamin konkursu</span>.</div>
+            Regulamin otwiera słowo <span class="ui">REGULAMIN</span> przy polu do zaznaczenia (w nowej karcie)
+            i link <span class="ui">Regulamin konkursu</span> na dole ekranu startowego.</div>
     </li>
     <li>
         Pod pomarańczowym przyciskiem <span class="ui">▶ START ZJAZDU</span> jest linia statusu.
@@ -254,7 +255,8 @@
         Dźwięk: przeglądarka włącza go dopiero po pierwszym kliknięciu lub naciśnięciu klawisza — kliknij raz w dowolnym miejscu gry.
     </li>
     <li>
-        Szybka próba: wpisz imię, naciśnij <span class="ui">▶ START ZJAZDU</span> (albo <kbd>Enter</kbd>) i zjedź kawałek.
+        Szybka próba: wpisz imię i numer komórkowy (np. <b>600 100 200</b>), zaznacz <span class="ui">AKCEPTUJĘ REGULAMIN</span>,
+        naciśnij <span class="ui">▶ START ZJAZDU</span> (albo <kbd>Enter</kbd>) i zjedź kawałek.
         Sterowanie: strzałki <kbd>←</kbd> <kbd>→</kbd>, skok <kbd>Spacja</kbd>, przyspieszenie <kbd>↓</kbd>.
     </li>
 </ol>
@@ -270,7 +272,7 @@
         Otwórz w Chrome stronę <code>https://sheets.new</code> (zaloguj się na konto Google, jeśli trzeba).
         <div class="see">Nowy, pusty arkusz Google.</div>
     </li>
-    <li>Kliknij u góry „Arkusz bez nazwy” i wpisz nazwę, np. <b>Wyniki snowboard</b>.</li>
+    <li>Kliknij u góry „Arkusz bez nazwy” i wpisz nazwę, np. <b>Wyniki ESKA Winter Patrol</b>.</li>
     <li>
         Z menu wybierz <span class="ui">Rozszerzenia</span> → <span class="ui">Apps Script</span>.
         <div class="see">Nowa karta z edytorem kodu. Po lewej plik <code>Kod.gs</code>, a w nim kilka linijek zaczynających się od <code>function myFunction()</code>.</div>
@@ -284,7 +286,7 @@
         (<kbd>Ctrl</kbd> + <kbd>V</kbd> / <kbd>⌘ Cmd</kbd> + <kbd>V</kbd>).
         <div class="codebox">
             <textarea id="code-gs" readonly spellcheck="false">/**
- * RETRO SNOWBOARD ARCADE — zapis wyników do arkusza Google.
+ * ESKA WINTER PATROL — zapis wyników do arkusza Google.
  *
  * Ten kod wklejasz w arkuszu: Rozszerzenia → Apps Script.
  * Potem: Wdróż → Nowe wdrożenie → Aplikacja internetowa,
@@ -412,7 +414,7 @@ function json_(value) {
     </li>
     <li>
         Zapisz: <kbd>Ctrl</kbd> + <kbd>S</kbd> (Windows) albo <kbd>⌘ Cmd</kbd> + <kbd>S</kbd> (Mac), lub ikona dyskietki nad kodem.
-        <div class="see">Kod zaczyna się od komentarza „RETRO SNOWBOARD ARCADE — zapis wyników do arkusza Google”.</div>
+        <div class="see">Kod zaczyna się od komentarza „ESKA WINTER PATROL — zapis wyników do arkusza Google”.</div>
     </li>
     <li>Kliknij niebieski przycisk <span class="ui">Wdróż</span> (prawy górny róg) → <span class="ui">Nowe wdrożenie</span>.</li>
     <li>Przy napisie <span class="ui">Wybierz typ</span> kliknij ikonę koła zębatego ⚙ → <span class="ui">Aplikacja internetowa</span>.</li>
@@ -478,7 +480,7 @@ function json_(value) {
         Wróć do gry w Chrome i odśwież stronę: <kbd>F5</kbd> (Windows) albo <kbd>⌘ Cmd</kbd> + <kbd>R</kbd> (Mac).
         <div class="see">Po kilku sekundach linia statusu pod przyciskiem START pokazuje zieloną kropkę i <span class="status">SHEETS: POŁĄCZONO ✓</span>.</div>
     </li>
-    <li>Wpisz imię <b>TEST</b>, dowolny numer telefonu (min. 9 cyfr) i zagraj do końca (aż stracisz 3 życia).</li>
+    <li>Wpisz imię <b>TEST</b>, numer komórkowy, np. <b>600 100 200</b>, zaznacz <span class="ui">AKCEPTUJĘ REGULAMIN</span> i zagraj do końca (aż stracisz 3 życia).</li>
     <li>
         Otwórz swój arkusz Google.
         <div class="see">Na dole pojawiła się zakładka <b>Wyniki</b>, a w niej wiersz: data i czas, TEST, numer telefonu, wynik, maks. kombo i ID.</div>
@@ -493,6 +495,12 @@ function json_(value) {
 
 <h2 id="krok6"><span class="num">6</span>W dniu imprezy</h2>
 <ol class="steps">
+    <li>
+        <b>Jak się gra (do powiedzenia graczom):</b> co 20 sekund zjazd przyspiesza i robi się trudniej —
+        na ekranie pojawia się napis <b>POZIOM 2!</b>, <b>POZIOM 3!</b> itd., a od poziomu 3 przez stok przejeżdżają narciarze.
+        Przy samej krawędzi stoku rosną drzewa — jazda przy brzegu kończy się zderzeniem, a stanie w miejscu
+        sprowadza przeszkody prosto pod narty. Triki (Skok w powietrzu) najlepiej robić po wybiciu ze skoczni.
+    </li>
     <li>
         <b>Status pod przyciskiem START</b> mówi, czy wyniki docierają do arkusza.
         <span class="status">SHEETS: POŁĄCZONO ✓</span> — wszystko w porządku.
@@ -509,7 +517,7 @@ function json_(value) {
     <li>
         <b>Kopia zapasowa:</b> naciśnij w grze <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd>
         (na Macu także <kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd>).
-        <div class="see">Napis „POBRANO KOPIĘ: … WYNIKÓW” i plik <code>snowboard_wyniki_DATA.csv</code> w folderze Pobrane. Otworzysz go w Excelu lub Arkuszach Google.</div>
+        <div class="see">Napis „POBRANO KOPIĘ: … WYNIKÓW” i plik <code>eska_winter_patrol_wyniki_DATA.csv</code> w folderze Pobrane. Otworzysz go w Excelu lub Arkuszach Google.</div>
         <div class="tip">Skrót jest celowo ukryty — w pliku są numery telefonów, więc gracze nie powinni go znać.</div>
     </li>
     <li>
@@ -526,7 +534,7 @@ function json_(value) {
         <b>Po imprezie — usuń dane graczy z laptopa.</b> Najpierw upewnij się, że status pokazuje
         <span class="status">SHEETS: POŁĄCZONO ✓</span> (nic nie czeka na wysłanie) i że wyniki są w arkuszu. Potem:
         <ul>
-            <li>usuń pobrane kopie <code>snowboard_wyniki_….csv</code> z folderu Pobrane (i z Kosza);</li>
+            <li>usuń pobrane kopie <code>eska_winter_patrol_wyniki_….csv</code> z folderu Pobrane (i z Kosza);</li>
             <li>usuń dane przeglądarki: w Chrome naciśnij <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Delete</kbd>
                 (Mac: <kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd> + <kbd>Delete</kbd>), ustaw zakres czasu <b>Od początku</b>,
                 zaznacz <b>tylko</b> <span class="ui">Pliki cookie i inne dane witryn</span> → <span class="ui">Usuń dane</span>.</li>
@@ -552,7 +560,7 @@ function json_(value) {
 <ol class="steps">
     <li>
         <b>Na komputerze:</b> wejdź na <code>https://sheets.google.com</code>, zaloguj się kontem, na którym jest arkusz,
-        i otwórz <b>Wyniki snowboard</b> → zakładka <b>Wyniki</b> na dole.
+        i otwórz <b>Wyniki ESKA Winter Patrol</b> → zakładka <b>Wyniki</b> na dole.
         <div class="see">Lista wszystkich zjazdów: data i czas, imię, telefon, wynik, maks. kombo. Najnowsze są na dole.</div>
     </li>
     <li>
@@ -625,8 +633,15 @@ function json_(value) {
         <td>Naciśnij dowolny przycisk na padzie, gdy gra jest otwarta. Nie pomaga? Podłącz pad ponownie i odśwież stronę (<kbd>F5</kbd> / <kbd>⌘ Cmd</kbd> + <kbd>R</kbd>).</td>
     </tr>
     <tr>
-        <td>Napis „NUMER TELEFONU MUSI MIEĆ MIN. 9 CYFR” albo „… MAKS. 15 CYFR”</td>
-        <td>Numer jest za krótki albo za długi. Gracz może go poprawić albo zostawić pole puste — numer nie jest obowiązkowy.</td>
+        <td>Napis „PODAJ NUMER TELEFONU” albo „PODAJ POLSKI NUMER KOMÓRKOWY (9 CYFR)”</td>
+        <td>Numer telefonu jest obowiązkowy i musi być polskim numerem komórkowym: 9 cyfr, np. <b>600 100 200</b>
+            (można dopisać +48 na początku). Numery stacjonarne (np. 71 …) i zagraniczne nie przejdą.</td>
+    </tr>
+    <tr>
+        <td>Napis „ZAAKCEPTUJ REGULAMIN, ABY ZAGRAĆ”</td>
+        <td>Gracz musi sam zaznaczyć pole <span class="ui">AKCEPTUJĘ REGULAMIN</span> pod numerem telefonu (kliknięciem albo dotykiem).
+            Na padzie: zejdź strzałką w dół pod klawiaturę ekranową do pola i naciśnij <kbd>A</kbd>.
+            Pole czyści się po każdym zjeździe, więc każdy gracz zaznacza je od nowa.</td>
     </tr>
     <tr>
         <td>Wyniki były w arkuszu, a po zmianie kodu skryptu przestały przychodzić</td>

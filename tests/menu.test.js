@@ -1,0 +1,72 @@
+// Menu: poruszanie się padem po klawiaturze ekranowej, polu regulaminu i przycisku START.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const { fakeDocument } = require('./helpers/fake-dom');
+
+const ROOT = path.join(__dirname, '..');
+
+function loadKeyboard() {
+    const document = fakeDocument();
+    const sounds = [];
+    const context = {
+        console, document,
+        audio: new Proxy({}, { get: (t, name) => () => sounds.push(name) }),
+        normalizePhoneInput: (v) => v,
+        appendToPhone: (v, k) => v + k,
+    };
+    context.window = context;
+    vm.createContext(context);
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'js', 'keyboard.js'), 'utf8'), context, { filename: 'js/keyboard.js' });
+    return { c: context, document, sounds, get: (expr) => vm.runInContext(expr, context) };
+}
+
+test('pad navigation reaches the tick box between the keys and START', () => {
+    const { c, get } = loadKeyboard();
+    const R = get('MENU_FOCUS_RULES');
+    const S = get('MENU_FOCUS_START');
+    assert.equal(R, 47);
+    assert.equal(S, 48);
+    assert.equal(c.nextMenuFocus(46, 0, 1), R);   // ostatni rząd, w dół → regulamin
+    assert.equal(c.nextMenuFocus(40, 0, 1), R);
+    assert.equal(c.nextMenuFocus(35, 0, 1), 45);  // środkowy rząd, w dół → rząd niżej
+    assert.equal(c.nextMenuFocus(36, 0, 1), 46);
+    assert.equal(c.nextMenuFocus(46, 1, 0), R);   // ostatni klawisz, w prawo → regulamin
+    assert.equal(c.nextMenuFocus(R, 0, 1), S);
+    assert.equal(c.nextMenuFocus(R, 1, 0), S);
+    assert.equal(c.nextMenuFocus(R, 0, -1), 46);
+    assert.equal(c.nextMenuFocus(R, -1, 0), 46);
+    assert.equal(c.nextMenuFocus(S, 0, -1), R);
+    assert.equal(c.nextMenuFocus(S, -1, 0), R);
+    assert.equal(c.nextMenuFocus(S, 0, 1), S);
+    assert.equal(c.nextMenuFocus(S, 1, 0), S);
+    assert.equal(c.nextMenuFocus(0, 0, -1), 0);
+    assert.equal(c.nextMenuFocus(0, -1, 0), 0);
+    assert.equal(c.nextMenuFocus(12, 0, -1), 2);
+});
+
+test('toggleRules flips the tick box and clicks', () => {
+    const { c, document, sounds } = loadKeyboard();
+    const box = document.getElementById('rules-checkbox');
+    assert.equal(box.checked, false);
+    c.toggleRules();
+    assert.equal(box.checked, true);
+    c.toggleRules();
+    assert.equal(box.checked, false);
+    assert.ok(sounds.includes('playUiSelect'));
+});
+
+test('the focus ring shows on the tick box when it is selected', () => {
+    const { c, document, get } = loadKeyboard();
+    vm.runInContext('menuFocusIndex = MENU_FOCUS_RULES', c);
+    c.updateMenuFocusVisuals();
+    assert.equal(document.getElementById('rulesBox').classList.contains('focused'), true);
+    assert.equal(document.getElementById('btnStartGame').classList.contains('focused'), false);
+    vm.runInContext('menuFocusIndex = MENU_FOCUS_START', c);
+    c.updateMenuFocusVisuals();
+    assert.equal(document.getElementById('rulesBox').classList.contains('focused'), false);
+    assert.equal(document.getElementById('btnStartGame').classList.contains('focused'), true);
+    assert.equal(get('menuFocusIndex'), 48);
+});
