@@ -181,6 +181,9 @@ function overlapsRider({ obX, obYBefore, obYAfter, riderX, riderY, radius }) {
 //   gwiazdki (70% skoczni + 32% rzędów z przeszkodami): 200×10 każda
 //   podskoki z płaskiego: 100×10 co (czas lotu + przerwa)
 // Suma to granica z zapasem — prawdziwy zjazd nie zbierze wszystkiego naraz.
+// Wartości po strojeniu (2026-12-07), pkt/s dla poziomów 1–8:
+//   8953, 10782, 12860, 15243, 18002, 20728, 23592, 26000
+// Etap 3 kopiuje je do zakładki Ustawienia w arkuszu.
 function maxPointsPerSecond(level) {
     const p = levelParams(level);
     const speed = p.speed * 1.28;
