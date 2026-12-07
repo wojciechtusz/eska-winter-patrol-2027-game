@@ -1,7 +1,7 @@
 # Retro Snowboard Arcade
 
 Gra zręcznościowa na imprezy. Laptop jest podłączony do telewizora, gracz wpisuje imię
-i (nieobowiązkowo) numer telefonu, a wynik każdego zjazdu sam zapisuje się w arkuszu Google.
+i numer komórki (obowiązkowy, polski numer komórkowy), a wynik każdego zjazdu sam zapisuje się w arkuszu Google.
 Co 20 sekund zjazd przyspiesza (napis **POZIOM** na ekranie), a jazda przy samej krawędzi stoku
 kończy się zderzeniem z drzewami. Niczego nie trzeba instalować — wystarczy przeglądarka **Google Chrome**.
 
@@ -98,7 +98,7 @@ w razie potrzeby wyłącz to w menu **Edycja → Podstawienia → Inteligentne c
 
 - [ ] Wróć do gry i odśwież stronę (`F5` / `⌘ Cmd + R`).
       ✅ Po kilku sekundach pod przyciskiem START: zielona kropka i `SHEETS: POŁĄCZONO ✓`.
-- [ ] Wpisz imię **TEST**, dowolny numer (min. 9 cyfr) i zagraj do końca (aż stracisz 3 życia).
+- [ ] Wpisz imię **TEST**, numer komórkowy, np. **600 100 200**, i zagraj do końca (aż stracisz 3 życia).
 - [ ] Otwórz arkusz Google.
       ✅ Na dole jest zakładka **Wyniki**, a w niej wiersz: data i czas, TEST, telefon, wynik, maks. kombo, ID.
 - [ ] Usuń wiersze testowe (prawy przycisk na numerze wiersza → **Usuń wiersz**) — będzie tam też próbny zjazd z kroku 2.

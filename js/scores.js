@@ -9,8 +9,9 @@ const BACKUP_KEY = 'retro_snowboard_players_registry_pl';
 const OUTBOX_KEY = 'retro_snowboard_outbox_pl';
 const SYNC_INTERVAL_MS = 60000;
 const NAME_MAX = 12;
-const PHONE_MIN_DIGITS = 9;
-const PHONE_MAX_DIGITS = 15;
+const PHONE_MAX_DIGITS = 13; // „0048” + 9 cyfr — więcej klawiatura ekranowa nie dopisze
+// Początki polskich numerów komórkowych (numery stacjonarne, np. 71…, gra odrzuca).
+const POLISH_MOBILE_PREFIXES = ['45', '50', '51', '53', '57', '60', '66', '69', '72', '73', '78', '79', '88'];
 const CSV_HEADERS = ['Data i czas', 'Imię', 'Telefon', 'Wynik', 'Maks. kombo', 'ID'];
 
 const SHEETS_URL_PATTERNS = [
@@ -53,7 +54,7 @@ function updateSheetsStatus() {
 // ---------- Dane gracza ----------
 
 // Zostawia cyfry, „+” i pojedyncze spacje. Niczego nie ucina — za długi numer
-// zatrzyma isPhoneValid, zamiast po cichu zapisać obcięty (zły) numer.
+// zatrzyma phoneError, zamiast po cichu zapisać obcięty (zły) numer.
 function normalizePhoneInput(raw) {
     return String(raw == null ? '' : raw)
         .replace(/[^0-9+ ]/g, '')
@@ -62,7 +63,7 @@ function normalizePhoneInput(raw) {
 }
 
 // Klawiatura ekranowa: dopisuje znak tylko, jeśli pasuje do pola telefonu
-// i numer nie przekroczy 15 cyfr.
+// i numer nie przekroczy 13 cyfr.
 function appendToPhone(current, key) {
     const next = normalizePhoneInput(current + key);
     if (next.length <= current.length) return current;
@@ -74,10 +75,33 @@ function phoneDigits(phone) {
     return String(phone == null ? '' : phone).replace(/\D/g, '');
 }
 
-function isPhoneValid(phone) {
-    if (String(phone || '').trim() === '') return true;
-    const count = phoneDigits(phone).length;
-    return count >= PHONE_MIN_DIGITS && count <= PHONE_MAX_DIGITS;
+// 9 cyfr polskiej komórki albo '' (gdy to nie jest polski numer komórkowy).
+// Przyjmuje dowolne odstępy, kreski i nawiasy oraz początek +48, 0048 lub 48.
+function polishMobileDigits(raw) {
+    const text = String(raw == null ? '' : raw).trim();
+    let digits = text.replace(/\D/g, '');
+    if (text.startsWith('+')) {
+        if (!digits.startsWith('48')) return '';
+        digits = digits.slice(2);
+    } else if (digits.startsWith('0048')) {
+        digits = digits.slice(4);
+    } else if (digits.length === 11 && digits.startsWith('48')) {
+        digits = digits.slice(2);
+    }
+    if (!/^\d{9}$/.test(digits)) return '';
+    return POLISH_MOBILE_PREFIXES.includes(digits.slice(0, 2)) ? digits : '';
+}
+
+// '600123456' → '600 123 456' (tak numer trafia do arkusza i kopii zapasowej).
+function formatPhone(digits) {
+    const d = String(digits == null ? '' : digits);
+    return d.length === 9 ? `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}` : d;
+}
+
+// Komunikat dla gracza albo '' gdy numer jest dobry.
+function phoneError(raw) {
+    if (String(raw == null ? '' : raw).trim() === '') return 'PODAJ NUMER TELEFONU';
+    return polishMobileDigits(raw) ? '' : 'PODAJ POLSKI NUMER KOMÓRKOWY (9 CYFR)';
 }
 
 function cleanName(name) {
@@ -93,7 +117,7 @@ function createResult(name, phone, score, maxCombo, now = new Date()) {
         id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10),
         timestamp: now.toISOString(),
         name: cleanName(name) || 'GRACZ',
-        phone: normalizePhoneInput(phone).trim(),
+        phone: formatPhone(polishMobileDigits(phone)),
         score: Math.max(0, Math.floor(Number(score) || 0)),
         maxCombo: Math.max(1, Math.floor(Number(maxCombo) || 1)),
     };

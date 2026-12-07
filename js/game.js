@@ -181,13 +181,12 @@ function attemptStartGame() {
         }
     }
 
-    if (!isPhoneValid(rawPhone)) {
+    const phoneProblem = phoneError(rawPhone);
+    if (phoneProblem) {
         setActiveInputField('phone');
         phoneInput.focus();
         audio.playCrash();
-        showToast(phoneDigits(rawPhone).length > PHONE_MAX_DIGITS
-            ? 'NUMER TELEFONU MOŻE MIEĆ MAKS. 15 CYFR'
-            : 'NUMER TELEFONU MUSI MIEĆ MIN. 9 CYFR');
+        showToast(phoneProblem);
         return;
     }
 
@@ -196,7 +195,7 @@ function attemptStartGame() {
     nameInput.style.boxShadow = '';
 
     currentPlayerName = rawName.slice(0, 12);
-    currentPlayerPhone = normalizePhoneInput(rawPhone).trim();
+    currentPlayerPhone = formatPhone(polishMobileDigits(rawPhone));
 
     audio.init();
     audio.playUiSelect();

@@ -50,16 +50,40 @@ test('appendToPhone: on-screen keyboard adds only what the phone field allows', 
     assert.equal(c.appendToPhone('600 ', ' '), '600 ');
     assert.equal(c.appendToPhone('', ' '), '');
     assert.equal(c.appendToPhone('0048 600 100 20', '0'), '0048 600 100 200');
-    assert.equal(c.appendToPhone('0048 600 100 200 11', '1'), '0048 600 100 200 11'); // 15 cyfr = limit
+    assert.equal(c.appendToPhone('0048 600 100 200', '1'), '0048 600 100 200'); // 13 cyfr = limit (0048 + 9)
 });
 
-test('isPhoneValid: empty is fine, otherwise at least 9 digits', () => {
+test('polishMobileDigits accepts Polish mobiles in common formats', () => {
     const { context: c } = createBrowserSandbox();
-    assert.equal(c.isPhoneValid(''), true);
-    assert.equal(c.isPhoneValid('12345678'), false);
-    assert.equal(c.isPhoneValid('+48 600 100 200'), true);
-    assert.equal(c.isPhoneValid('0048 600 100 200'), true);
-    assert.equal(c.isPhoneValid('1234567890123456'), false);
+    for (const raw of ['600123456', '600 123 456', '+48 600 123 456', '+48600123456', '48600123456',
+        '0048 600 123 456', '+48 (600) 123-456', '600\u00a0123\u00a0456', ' 600 123 456 ',
+        '450000000', '880000000']) {
+        assert.match(c.polishMobileDigits(raw), /^\d{9}$/, raw);
+    }
+    assert.equal(c.polishMobileDigits('+48 600 123 456'), '600123456');
+    assert.equal(c.polishMobileDigits('0048 600 123 456'), '600123456');
+});
+
+test('polishMobileDigits refuses everything else', () => {
+    const { context: c } = createBrowserSandbox();
+    for (const raw of ['', '60012345', '6001234567', '123456789', '712345678', '481234567',
+        '+49 600 123 456', '+48 600 123 45', '48 712 345 678', 'abc', null, undefined]) {
+        assert.equal(c.polishMobileDigits(raw), '', String(raw));
+    }
+});
+
+test('phoneError messages', () => {
+    const { context: c } = createBrowserSandbox();
+    assert.equal(c.phoneError(''), 'PODAJ NUMER TELEFONU');
+    assert.equal(c.phoneError('  '), 'PODAJ NUMER TELEFONU');
+    assert.equal(c.phoneError('712345678'), 'PODAJ POLSKI NUMER KOMÓRKOWY (9 CYFR)');
+    assert.equal(c.phoneError('+48 600 123 456'), '');
+});
+
+test('formatPhone groups the 9 digits by three', () => {
+    const { context: c } = createBrowserSandbox();
+    assert.equal(c.formatPhone('600123456'), '600 123 456');
+    assert.equal(c.formatPhone(''), '');
 });
 
 test('playerKey ignores case, spaces and phone formatting', () => {
@@ -92,7 +116,8 @@ test('createResult cleans the values', () => {
     const { context: c } = createBrowserSandbox();
     const r = c.createResult(' kasia ', '600-100-200', 1234.9, 3, new Date('2026-12-06T18:00:00Z'));
     assert.equal(r.name, 'KASIA');
-    assert.equal(r.phone, '600100200');
+    assert.equal(r.phone, '600 100 200');
+    assert.equal(c.createResult('kasia', '+48600123456', 10, 1).phone, '600 123 456');
     assert.equal(r.score, 1234);
     assert.equal(r.maxCombo, 3);
     assert.equal(r.timestamp, '2026-12-06T18:00:00.000Z');
