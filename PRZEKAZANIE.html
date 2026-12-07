@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Przekazanie — ESKA Winter Patrol</title>
+<style>
+    :root {
+        --ink: #0f1e33;
+        --muted: #4b5d75;
+        --line: #d6e2f0;
+        --bg: #f4f8fc;
+        --card: #ffffff;
+        --orange: #e05e00;
+        --orange-soft: #fff1e6;
+        --green-soft: #e8f7ee;
+        --green: #157a3c;
+        --blue-soft: #e8f2fc;
+        --red-soft: #fdecec;
+        --red: #b42318;
+        --yellow-soft: #fff6cc;
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 18px/1.6 -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    main { max-width: 860px; margin: 0 auto; padding: 32px 20px 80px; }
+    h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; }
+    h2 {
+        font-size: 24px;
+        margin: 48px 0 16px;
+        padding-top: 16px;
+        border-top: 3px solid var(--orange);
+    }
+    a { color: var(--orange); font-weight: 600; }
+    .lead { color: var(--muted); margin: 0 0 24px; }
+    ol.steps { list-style: none; counter-reset: step; padding: 0; margin: 0; }
+    ol.steps > li {
+        counter-increment: step;
+        position: relative;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 16px 20px 16px 64px;
+        margin-bottom: 12px;
+    }
+    ol.steps > li::before {
+        content: counter(step);
+        position: absolute;
+        left: 16px;
+        top: 14px;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--blue-soft);
+        color: var(--ink);
+        font-weight: 700;
+        text-align: center;
+        line-height: 34px;
+    }
+    ol.steps > li.todo-point::before { background: var(--yellow-soft); }
+    ul.facts { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 24px 16px 44px; margin: 0; }
+    ul.facts li { margin: 4px 0; }
+    .ui {
+        background: #eef1f5;
+        border: 1px solid #cfd6df;
+        border-radius: 6px;
+        padding: 1px 7px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    code {
+        font: 15px ui-monospace, Menlo, Consolas, monospace;
+        background: #eef1f5;
+        border-radius: 4px;
+        padding: 1px 5px;
+        overflow-wrap: anywhere;
+    }
+    .status { font: 600 14px ui-monospace, Menlo, Consolas, monospace; }
+    .warn {
+        margin-top: 12px;
+        background: var(--red-soft);
+        border-left: 4px solid var(--red);
+        border-radius: 6px;
+        padding: 8px 12px;
+    }
+    .warn::before { content: "⚠ Uwaga: "; font-weight: 700; color: var(--red); }
+    .tip {
+        margin-top: 10px;
+        background: var(--orange-soft);
+        border-left: 4px solid var(--orange);
+        border-radius: 6px;
+        padding: 8px 12px;
+    }
+    table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; }
+    th, td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+    th { background: var(--blue-soft); }
+    td:first-child { width: 34%; }
+    .chip {
+        display: inline-block;
+        font-size: 14px;
+        font-weight: 700;
+        border-radius: 999px;
+        padding: 1px 10px;
+        margin-bottom: 4px;
+        white-space: nowrap;
+    }
+    .chip.ok { background: var(--green-soft); color: var(--green); }
+    .chip.wait { background: var(--blue-soft); color: var(--muted); }
+    .foot { color: var(--muted); font-size: 15px; margin-top: 48px; }
+    @media (max-width: 640px) {
+        td:first-child { width: auto; }
+        th, td { padding: 10px; }
+    }
+</style>
+</head>
+<body>
+<main>
+
+<h1>ESKA Winter Patrol — przekazanie</h1>
+<p class="lead">
+    Dla Huberta. Co jest w paczce, jak ją uruchomić, co trzeba jeszcze potwierdzić z organizatorem
+    i co jest w drodze. Stan na <b>7 grudnia 2026</b> — gotowy jest etap 1 z 4.
+</p>
+
+<h2 id="skrot">W skrócie</h2>
+<table>
+    <tr>
+        <td><b>Gra ESKA WINTER PATROL</b></td>
+        <td><span class="chip ok">GOTOWE</span><br>
+            Działa na laptopie z telewizorem — z padem, klawiaturą albo myszą. Wyniki trafiają do arkusza Google.</td>
+    </tr>
+    <tr>
+        <td><b>Regulamin konkursu</b></td>
+        <td><span class="chip ok">GOTOWE</span><br>
+            Na podstawie tekstu od organizatora (Time S.A.). Dotyczy tylko gry.
+            Zostały <a href="#regulamin">4 punkty do potwierdzenia</a>.</td>
+    </tr>
+    <tr>
+        <td><b>Quiz DOLNY ŚLĄSK</b></td>
+        <td><span class="chip ok">GOTOWE</span><br>
+            Osobna zabawa: nie jest częścią konkursu i nie zapisuje wyników. Potrzebuje internetu.</td>
+    </tr>
+    <tr>
+        <td><b>Strona internetowa i aplikacja na tablet</b></td>
+        <td><span class="chip wait">W PRZYGOTOWANIU</span><br>Etap 2.</td>
+    </tr>
+    <tr>
+        <td><b>Limit prób, sprawdzanie wyników, panel administratora</b></td>
+        <td><span class="chip wait">PÓŹNIEJ</span><br>Etap 3.</td>
+    </tr>
+    <tr>
+        <td><b>Quiz w konkursie, z wynikami w arkuszu</b></td>
+        <td><span class="chip wait">PÓŹNIEJ</span><br>Etap 4.</td>
+    </tr>
+</table>
+
+<h2 id="paczka">Co jest w paczce</h2>
+<table>
+    <tr><th>Plik</th><th>Co to jest</th></tr>
+    <tr>
+        <td><a href="index.html">index.html</a></td>
+        <td>Ekran startowy: <b>A</b> — gra, <b>B</b> — quiz. Od niego zaczynasz.</td>
+    </tr>
+    <tr>
+        <td><a href="gra.html">gra.html</a></td>
+        <td>Gra ESKA WINTER PATROL.</td>
+    </tr>
+    <tr>
+        <td><a href="quiz/index.html">quiz/index.html</a></td>
+        <td>Quiz DOLNY ŚLĄSK.</td>
+    </tr>
+    <tr>
+        <td><a href="regulamin.html">regulamin.html</a></td>
+        <td>Regulamin konkursu w grze. W grze otwiera go przycisk <span class="ui">📄 PRZECZYTAJ</span>
+            obok pola <span class="ui">AKCEPTUJĘ REGULAMIN</span> — także padem.</td>
+    </tr>
+    <tr>
+        <td><a href="INSTRUKCJA.html">INSTRUKCJA.html</a></td>
+        <td>Instrukcja krok po kroku: laptop z telewizorem, arkusz Google, dzień imprezy, co zrobić, gdy coś nie działa.</td>
+    </tr>
+    <tr>
+        <td><code>js/config.js</code></td>
+        <td>Adres arkusza z wynikami — jedyny plik, który zmienia się ręcznie.</td>
+    </tr>
+    <tr>
+        <td><code>apps-script/Code.gs</code></td>
+        <td>Skrypt arkusza Google. Wkleja się go według <a href="INSTRUKCJA.html#krok3">instrukcji, krok 3</a>.</td>
+    </tr>
+    <tr>
+        <td>Pozostałe pliki i foldery</td>
+        <td>Części gry i dokumenty dla programistów — nie trzeba ich otwierać ani zmieniać.</td>
+    </tr>
+</table>
+
+<h2 id="start">Jak zacząć</h2>
+<ol class="steps">
+    <li>Rozpakuj paczkę ZIP do folderu na laptopie.</li>
+    <li>
+        Otwórz <b>index.html</b> w Chrome (dwuklik) i wybierz <b>A</b> — gra albo <b>B</b> — quiz.
+        Szczegóły: <a href="INSTRUKCJA.html#krok2">instrukcja, krok 2</a>.
+    </li>
+    <li>
+        Podłącz arkusz Google: <a href="INSTRUKCJA.html#krok3">instrukcja, kroki 3–5</a>.
+        W paczce adres arkusza jest pusty, więc do tego czasu pod przyciskiem START widać
+        <span class="status">SHEETS: BRAK ADRESU W config.js (ZAPIS LOKALNY)</span>,
+        a wyniki zapisują się tylko na tym laptopie.
+        <div class="tip">Arkusz z wynikami już istnieje? Wystarczy <a href="INSTRUKCJA.html#krok4">krok 4</a>:
+            wklej jego adres (kończy się na <code>/exec</code>) do <code>js/config.js</code>.</div>
+    </li>
+    <li>
+        Sprawdź, czy wyniki się zapisują (<a href="INSTRUKCJA.html#krok5">krok 5</a>).
+        Pod przyciskiem START powinno być <span class="status">SHEETS: POŁĄCZONO ✓</span>.
+    </li>
+</ol>
+<div class="warn">Każda nowa wersja paczki ma znowu pusty adres arkusza. Zanim zastąpisz folder nowszym,
+    skopiuj swój <code>js/config.js</code> i wstaw go do nowego folderu.</div>
+<div class="warn">W arkuszu są numery telefonów graczy. Udostępniaj go tylko konkretnym osobom,
+    po adresie e-mail (<a href="INSTRUKCJA.html#online">instrukcja, punkt 7</a>).</div>
+
+<h2 id="regulamin">Do potwierdzenia z organizatorem</h2>
+<p>
+    W <a href="regulamin.html">regulaminie</a> te miejsca są zaznaczone na żółto.
+    Po odpowiedzi organizatora poprawimy tekst i usuniemy zaznaczenia.
+</p>
+<ol class="steps">
+    <li class="todo-point">
+        <b>B. Miejsce i czas</b> — czy Gra jest dostępna także na stoiskach Radia ESKA podczas wydarzeń
+        (na tablecie i na laptopie z telewizorem), a nie tylko na stronie.
+    </li>
+    <li class="todo-point">
+        <b>E. Zwycięzca i nagroda</b> — remis: czy przy równej liczbie punktów wygrywa osoba,
+        która uzyskała wynik wcześniej.
+    </li>
+    <li class="todo-point">
+        <b>E. Zwycięzca i nagroda</b> — adres strony z informacją o nagrodzie. W punkcie E jest
+        <code>winterpatrol.eska.pl</code>, a w punkcie B <code>eskawinter.eska.pl</code>. Który jest właściwy?
+    </li>
+    <li class="todo-point">
+        <b>Załącznik nr 2</b> (obowiązek informacyjny RODO, art. 14) — czy jest potrzebny.
+        W Grze uczestnicy nie podają danych innych osób.
+    </li>
+</ol>
+
+<h2 id="ustalenia">Już ustalone</h2>
+<ul class="facts">
+    <li>Organizatorem konkursu jest Time S.A.</li>
+    <li>Regulamin dotyczy tylko gry. Quiz nie jest częścią konkursu i nie odsyła do regulaminu.</li>
+    <li>Konkurs nie ma ograniczenia wieku.</li>
+    <li>Gracz podaje imię i numer komórki. W tabeli TOP 5 jeden numer zajmuje najwyżej jedno miejsce — z najlepszym wynikiem.</li>
+</ul>
+
+<h2 id="dalej">Co dalej</h2>
+<ol class="steps">
+    <li>
+        <b>Etap 2 — strona internetowa i aplikacja na tablet z Androidem.</b>
+        Gra w przeglądarce na telefonie i komputerze, aplikacja na tablet z padem, kod do osadzenia na stronie.
+        W przygotowaniu.
+    </li>
+    <li>
+        <b>Etap 3 — limit prób, sprawdzanie wyników, panel administratora.</b>
+        Limit prób na jeden numer telefonu, wyłapywanie nierealnych wyników i panel do zarządzania grą.
+    </li>
+    <li>
+        <b>Etap 4 — quiz w konkursie.</b>
+        Quiz z wynikami w arkuszu i kodami nagród.
+    </li>
+</ol>
+<div class="tip">
+    Adres strony i kod do osadzenia na stronie ESKI przekażemy dopiero po etapie 3 — wcześniej konkurs
+    w internecie działałby bez limitu prób i bez sprawdzania wyników. Do tego czasu gra może działać
+    na stoisku, gdzie obsługa widzi, kto gra. Terminy nie są jeszcze ustalone.
+</div>
+
+<h2 id="pytania">Pytania</h2>
+<p>Pytania, poprawki i decyzje — do Wojciecha.</p>
+
+<p class="foot">Stan na 7 grudnia 2026 · paczka z GitHuba, gałąź <code>main</code>.</p>
+
+</main>
+</body>
+</html>

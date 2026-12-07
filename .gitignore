@@ -14,3 +14,6 @@ _site/
 android/app/src/main/assets/www/
 android/**/build/
 android/.gradle/
+
+# kopia do pokazania przez tunel (ngrok) — odtwarzana z main
+export/

@@ -33,9 +33,9 @@ test('pad navigation follows the screen: tick box above the keys, START below th
     assert.equal(c.nextMenuFocus(0, 0, -1), R);
     assert.equal(c.nextMenuFocus(7, 0, -1), R);
     assert.equal(c.nextMenuFocus(0, -1, 0), R);   // pierwszy klawisz, w lewo → regulamin
-    // Z regulaminu w dół lub w prawo → pierwszy klawisz; wyżej nic nie ma.
+    // Z regulaminu w dół → pierwszy klawisz; w prawo → przycisk PRZECZYTAJ obok; wyżej nic nie ma.
     assert.equal(c.nextMenuFocus(R, 0, 1), 0);
-    assert.equal(c.nextMenuFocus(R, 1, 0), 0);
+    assert.equal(c.nextMenuFocus(R, 1, 0), get('MENU_FOCUS_READ_RULES'));
     assert.equal(c.nextMenuFocus(R, 0, -1), R);
     assert.equal(c.nextMenuFocus(R, -1, 0), R);
     // START jest pod klawiaturą: w dół z ostatniego rzędu → START.
@@ -50,6 +50,25 @@ test('pad navigation follows the screen: tick box above the keys, START below th
     assert.equal(c.nextMenuFocus(S, -1, 0), 46);
     assert.equal(c.nextMenuFocus(S, 0, 1), S);
     assert.equal(c.nextMenuFocus(S, 1, 0), S);
+});
+
+test('pad reaches the PRZECZYTAJ button to the right of the tick box', () => {
+    const { c, get } = loadKeyboard();
+    const R = get('MENU_FOCUS_RULES');
+    const P = get('MENU_FOCUS_READ_RULES');
+    assert.equal(P, 49);                          // START (48) i pole regulaminu (47) bez zmian
+    assert.equal(c.nextMenuFocus(P, -1, 0), R);   // w lewo → pole regulaminu
+    assert.equal(c.nextMenuFocus(P, 0, 1), 9);    // w dół → klawisz pod nim (prawy koniec 1. rzędu)
+    assert.equal(c.nextMenuFocus(P, 0, -1), P);   // wyżej i dalej w prawo nic nie ma
+    assert.equal(c.nextMenuFocus(P, 1, 0), P);
+});
+
+test('the focus ring shows on the PRZECZYTAJ button when it is selected', () => {
+    const { c, document } = loadKeyboard();
+    vm.runInContext('menuFocusIndex = MENU_FOCUS_READ_RULES', c);
+    c.updateMenuFocusVisuals();
+    assert.equal(document.getElementById('btnReadRules').classList.contains('focused'), true);
+    assert.equal(document.getElementById('rulesBox').classList.contains('focused'), false);
 });
 
 test('toggleRules flips the tick box and clicks', () => {

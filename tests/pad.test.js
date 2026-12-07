@@ -73,6 +73,7 @@ function loadInput() {
         navigator: { getGamepads: () => [] },
         addEventListener: () => {},
         showToast: () => {},
+        isRulesViewerOpen: () => false,
     };
     ctx.window = ctx;
     vm.createContext(ctx);

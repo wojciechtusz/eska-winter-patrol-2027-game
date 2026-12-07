@@ -8,7 +8,9 @@ ekran tylko go powiększa lub zmniejsza, więc wszyscy grają na tych samych war
 Niczego nie trzeba instalować — wystarczy przeglądarka **Google Chrome**.
 
 Po otwarciu `index.html` pojawia się ekran startowy: **A — gra** albo **B — DOLNY ŚLĄSK QUIZ × RADIO ESKA**.
-Na dole jest link do **projektu regulaminu** (`regulamin.html`) — pola zaznaczone na żółto uzupełnia organizator.
+Na dole jest link do **regulaminu** (`regulamin.html`) — treść od organizatora (Time S.A.), uzupełniona o zasady gry; fragmenty zaznaczone na żółto organizator jeszcze potwierdza.
+Regulamin dotyczy **tylko gry** — quiz nie jest częścią konkursu. W grze regulamin otwiera przycisk **📄 PRZECZYTAJ** obok pola
+**AKCEPTUJĘ REGULAMIN** (padem: z pola w prawo i `A`) — w okienku nad grą; krzyżak przewija, `A` lub `B` zamyka.
 
 > **Nie trzeba umieć programować.** Przejdź kroki poniżej po kolei i odhaczaj kolejne punkty.
 > Pełna wersja z opisem tego, co powinno pojawić się na ekranie po każdym kroku, jest w pliku
@@ -245,7 +247,7 @@ Kod do wstawienia gry w ramce, przycisk **KOPIUJ KOD** i podgląd są w `osadz.h
 | Pusty ekran, brak klawiatury ekranowej | Skopiuj **cały** folder (z `css` i `js`) i nie otwieraj gry z wnętrza `.zip`. Na telefonie i tablecie bez pada klawiatury ekranowej nie ma celowo: wpisuje się klawiaturą telefonu, a w trakcie zjazdu są przyciski ◀ ▶ ▼ SKOK (znikają po podłączeniu pada). |
 | Pad nie reaguje | Naciśnij dowolny przycisk na padzie przy otwartej grze. Nie pomaga? Podłącz ponownie i odśwież (`F5` / `⌘ Cmd + R`). |
 | `PODAJ NUMER TELEFONU` albo `PODAJ POLSKI NUMER KOMÓRKOWY (9 CYFR)` | Numer jest obowiązkowy: polska komórka, 9 cyfr, np. **600 100 200** (można dopisać +48). Stacjonarne i zagraniczne nie przejdą. |
-| `ZAAKCEPTUJ REGULAMIN, ABY ZAGRAĆ` | Gracz zaznacza pole **AKCEPTUJĘ REGULAMIN** (kliknięciem lub dotykiem). Na padzie: strzałką w górę nad klawiaturę do pola i `A`. Pole czyści się po każdym zjeździe. |
+| `ZAAKCEPTUJ REGULAMIN, ABY ZAGRAĆ` | Gracz zaznacza pole **AKCEPTUJĘ REGULAMIN** (kliknięciem lub dotykiem). Na padzie: strzałką w górę nad klawiaturę do pola i `A`. Obok jest **📄 PRZECZYTAJ** — otwiera regulamin w okienku. Pole czyści się po każdym zjeździe. |
 
 Więcej przypadków jest w `INSTRUKCJA.html` (sekcja „Coś nie działa?”).
 
@@ -255,7 +257,7 @@ Więcej przypadków jest w `INSTRUKCJA.html` (sekcja „Coś nie działa?”).
 
 Pliki stron: `index.html` — ekran startowy (A — gra, B — quiz), `gra.html` — gra, `quiz/index.html` — quiz
 (jeden plik, na razie w takiej postaci, w jakiej przyszedł; wygląd z Tailwind CDN, więc potrzebuje internetu),
-`regulamin.html` — projekt regulaminu, do uzupełnienia przez organizatora.
+`regulamin.html` — regulamin od organizatora z zasadami gry, bez quizu (żółte fragmenty do potwierdzenia); w grze otwiera się w okienku (`js/rules-viewer.js`). Tekst źródłowy: `static-files-info/quiz-regulamin-od-huberta.txt`.
 
 Gra działa bez serwera i bez budowania — `gra.html` otwierany prosto z dysku (`file://`),
 dlatego skrypty to zwykłe `<script src>` (nie moduły ES), ładowane w tej kolejności:

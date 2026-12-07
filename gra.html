@@ -59,10 +59,13 @@
                             </div>
                             <input type="tel" id="player-phone-input" class="retro-text-input" placeholder="WPISZ NR TEL." autocomplete="off" spellcheck="false">
                             <div class="consent-note">Podając numer, zgadzasz się na kontakt w sprawie konkursu.</div>
-                            <label id="rulesBox" class="rules-box">
-                                <input type="checkbox" id="rules-checkbox">
-                                <span>AKCEPTUJĘ <a href="regulamin.html" target="_blank" rel="noopener" title="Regulamin otworzy się w nowej karcie">REGULAMIN</a></span>
-                            </label>
+                            <div class="rules-row">
+                                <label id="rulesBox" class="rules-box">
+                                    <input type="checkbox" id="rules-checkbox">
+                                    <span>AKCEPTUJĘ <a id="rulesLink" href="regulamin.html" target="_blank" rel="noopener" title="Przeczytaj regulamin">REGULAMIN</a></span>
+                                </label>
+                                <button type="button" id="btnReadRules" class="read-rules-btn" title="Regulamin otworzy się w okienku nad grą">📄 PRZECZYTAJ</button>
+                            </div>
                         </div>
                     </div>
 
@@ -148,6 +151,18 @@
         </div>
     </div>
 
+    <!-- Regulamin w okienku nad grą (js/rules-viewer.js); pad: ↑↓ przewija, [A] / [B] zamyka -->
+    <div id="rulesViewer" class="rules-viewer hidden" role="dialog" aria-modal="true" aria-labelledby="rulesViewerTitle">
+        <div class="rules-viewer-box">
+            <div class="rules-viewer-bar">
+                <span id="rulesViewerTitle" class="rules-viewer-title">📄 REGULAMIN</span>
+                <span class="rules-viewer-hint">PAD: KRZYŻAK ↑↓ PRZEWIJA</span>
+                <button type="button" id="btnCloseRules" class="tv-btn">✕ ZAMKNIJ [B]</button>
+            </div>
+            <iframe id="rulesFrame" class="rules-viewer-frame" title="Regulamin konkursu"></iframe>
+        </div>
+    </div>
+
     <div id="toast-msg" class="hidden"></div>
 </div>
 
@@ -156,6 +171,7 @@
 <script src="js/ui.js"></script>
 <script src="js/scores.js"></script>
 <script src="js/keyboard.js"></script>
+<script src="js/rules-viewer.js"></script>
 <script src="js/rules.js"></script>
 <script src="js/game.js"></script>
 <script src="js/render.js"></script>
