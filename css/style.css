@@ -289,6 +289,35 @@ canvas {
     text-align: center;
 }
 
+/* „AKCEPTUJĘ REGULAMIN” — wymagane do startu; pad: najedź i [A] */
+.rules-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 8px;
+    padding: 6px 10px;
+    border: 2px solid #0284c7;
+    border-radius: 6px;
+    font-size: 10px;
+    color: var(--snow-white);
+    cursor: pointer;
+    user-select: none;
+}
+
+.rules-box input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--accent-orange);
+    cursor: pointer;
+}
+
+.rules-box.focused {
+    border-color: var(--snow-white);
+    background: rgba(255, 107, 0, 0.25);
+    box-shadow: 0 0 14px var(--accent-orange);
+}
+
 /* Wirtualna klawiatura do obsługi padem na TV */
 .virtual-kb-label {
     font-size: 9px;

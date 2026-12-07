@@ -71,3 +71,46 @@ test('the rider stays on the slope after the screen narrows mid-run', () => {
     const margin = g.get('EDGE_MARGIN');
     assert.ok(x >= margin && x <= 390 - margin, `x = ${x}`);
 });
+
+function fillForm(g, { name = 'KASIA', phone = '600 123 456', rules = true } = {}) {
+    g.c.nameInput.value = name;
+    g.c.phoneInput.value = phone;
+    g.c.rulesCheckbox.checked = rules;
+}
+
+test('START is refused until the rules are accepted, then the run starts', () => {
+    const g = createGameSandbox();
+    fillForm(g, { rules: false });
+    g.c.attemptStartGame();
+    assert.equal(g.get('gameState'), 'MENU');
+    assert.equal(g.toasts.at(-1), 'ZAAKCEPTUJ REGULAMIN, ABY ZAGRAĆ');
+    assert.equal(g.c.menuFocusIndex, g.c.MENU_FOCUS_RULES);
+    g.c.rulesCheckbox.checked = true;
+    g.c.attemptStartGame();
+    assert.equal(g.get('gameState'), 'PLAYING');
+    assert.equal(g.get('currentPlayerPhone'), '600 123 456');
+});
+
+test('START is refused without a Polish mobile number', () => {
+    const g = createGameSandbox();
+    fillForm(g, { phone: '' });
+    g.c.attemptStartGame();
+    assert.equal(g.get('gameState'), 'MENU');
+    assert.equal(g.toasts.at(-1), 'PODAJ NUMER TELEFONU');
+    fillForm(g, { phone: '71 123 45 67' });
+    g.c.attemptStartGame();
+    assert.equal(g.get('gameState'), 'MENU');
+    assert.equal(g.toasts.at(-1), 'PODAJ POLSKI NUMER KOMÓRKOWY (9 CYFR)');
+});
+
+test('the next player starts with an empty form and an unticked box', () => {
+    const g = createGameSandbox();
+    fillForm(g);
+    g.c.attemptStartGame();
+    assert.equal(g.get('gameState'), 'PLAYING');
+    g.c.endGame();
+    g.c.returnToMainMenu();
+    assert.equal(g.c.nameInput.value, '');
+    assert.equal(g.c.phoneInput.value, '');
+    assert.equal(g.c.rulesCheckbox.checked, false);
+});

@@ -217,7 +217,7 @@
     <li>
         Otwórz folder z grą i otwórz plik <code>index.html</code> w Chrome:
         kliknij go prawym przyciskiem → <span class="ui">Otwórz za pomocą</span> → <span class="ui">Google Chrome</span>.
-        <div class="see">Menu gry: „RETRO SNOWBOARD ARCADE”, pola na imię i numer telefonu, klawiatura ekranowa i tabela TOP 5.</div>
+        <div class="see">Menu gry: „RETRO SNOWBOARD ARCADE”, pola na imię i numer telefonu, pole <span class="ui">AKCEPTUJĘ REGULAMIN</span>, klawiatura ekranowa i tabela TOP 5.</div>
     </li>
     <li>
         Pod pomarańczowym przyciskiem <span class="ui">▶ START ZJAZDU</span> jest linia statusu.
@@ -243,7 +243,8 @@
         Dźwięk: przeglądarka włącza go dopiero po pierwszym kliknięciu lub naciśnięciu klawisza — kliknij raz w dowolnym miejscu gry.
     </li>
     <li>
-        Szybka próba: wpisz imię, naciśnij <span class="ui">▶ START ZJAZDU</span> (albo <kbd>Enter</kbd>) i zjedź kawałek.
+        Szybka próba: wpisz imię i numer komórkowy (np. <b>600 100 200</b>), zaznacz <span class="ui">AKCEPTUJĘ REGULAMIN</span>,
+        naciśnij <span class="ui">▶ START ZJAZDU</span> (albo <kbd>Enter</kbd>) i zjedź kawałek.
         Sterowanie: strzałki <kbd>←</kbd> <kbd>→</kbd>, skok <kbd>Spacja</kbd>, przyspieszenie <kbd>↓</kbd>.
     </li>
 </ol>
@@ -467,7 +468,7 @@ function json_(value) {
         Wróć do gry w Chrome i odśwież stronę: <kbd>F5</kbd> (Windows) albo <kbd>⌘ Cmd</kbd> + <kbd>R</kbd> (Mac).
         <div class="see">Po kilku sekundach linia statusu pod przyciskiem START pokazuje zieloną kropkę i <span class="status">SHEETS: POŁĄCZONO ✓</span>.</div>
     </li>
-    <li>Wpisz imię <b>TEST</b>, numer komórkowy, np. <b>600 100 200</b>, i zagraj do końca (aż stracisz 3 życia).</li>
+    <li>Wpisz imię <b>TEST</b>, numer komórkowy, np. <b>600 100 200</b>, zaznacz <span class="ui">AKCEPTUJĘ REGULAMIN</span> i zagraj do końca (aż stracisz 3 życia).</li>
     <li>
         Otwórz swój arkusz Google.
         <div class="see">Na dole pojawiła się zakładka <b>Wyniki</b>, a w niej wiersz: data i czas, TEST, numer telefonu, wynik, maks. kombo i ID.</div>
@@ -623,6 +624,12 @@ function json_(value) {
         <td>Napis „PODAJ NUMER TELEFONU” albo „PODAJ POLSKI NUMER KOMÓRKOWY (9 CYFR)”</td>
         <td>Numer telefonu jest obowiązkowy i musi być polskim numerem komórkowym: 9 cyfr, np. <b>600 100 200</b>
             (można dopisać +48 na początku). Numery stacjonarne (np. 71 …) i zagraniczne nie przejdą.</td>
+    </tr>
+    <tr>
+        <td>Napis „ZAAKCEPTUJ REGULAMIN, ABY ZAGRAĆ”</td>
+        <td>Gracz musi sam zaznaczyć pole <span class="ui">AKCEPTUJĘ REGULAMIN</span> pod numerem telefonu (kliknięciem albo dotykiem).
+            Na padzie: zejdź strzałką w dół pod klawiaturę ekranową do pola i naciśnij <kbd>A</kbd>.
+            Pole czyści się po każdym zjeździe, więc każdy gracz zaznacza je od nowa.</td>
     </tr>
     <tr>
         <td>Wyniki były w arkuszu, a po zmianie kodu skryptu przestały przychodzić</td>

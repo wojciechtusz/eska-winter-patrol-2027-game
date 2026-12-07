@@ -190,6 +190,14 @@ function attemptStartGame() {
         return;
     }
 
+    if (!rulesCheckbox.checked) {
+        menuFocusIndex = MENU_FOCUS_RULES;
+        updateMenuFocusVisuals();
+        audio.playCrash();
+        showToast('ZAAKCEPTUJ REGULAMIN, ABY ZAGRAĆ');
+        return;
+    }
+
     emptyNameAttempts = 0;
     nameInput.style.borderColor = '';
     nameInput.style.boxShadow = '';
@@ -295,6 +303,7 @@ function returnToMainMenu() {
     // Resetujemy pola imienia i nr telefonu dla kolejnego gracza
     nameInput.value = '';
     phoneInput.value = '';
+    rulesCheckbox.checked = false;
     currentPlayerName = '';
     currentPlayerPhone = '';
     emptyNameAttempts = 0;

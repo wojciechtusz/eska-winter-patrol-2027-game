@@ -1,7 +1,7 @@
 # Retro Snowboard Arcade
 
 Gra zręcznościowa na imprezy. Laptop jest podłączony do telewizora, gracz wpisuje imię
-i numer komórki (obowiązkowy, polski numer komórkowy), a wynik każdego zjazdu sam zapisuje się w arkuszu Google.
+i numer komórki (obowiązkowy, polski numer komórkowy), zaznacza **AKCEPTUJĘ REGULAMIN**, a wynik każdego zjazdu sam zapisuje się w arkuszu Google.
 Co 20 sekund zjazd przyspiesza (napis **POZIOM** na ekranie), a jazda przy samej krawędzi stoku
 kończy się zderzeniem z drzewami. Niczego nie trzeba instalować — wystarczy przeglądarka **Google Chrome**.
 
@@ -98,7 +98,7 @@ w razie potrzeby wyłącz to w menu **Edycja → Podstawienia → Inteligentne c
 
 - [ ] Wróć do gry i odśwież stronę (`F5` / `⌘ Cmd + R`).
       ✅ Po kilku sekundach pod przyciskiem START: zielona kropka i `SHEETS: POŁĄCZONO ✓`.
-- [ ] Wpisz imię **TEST**, numer komórkowy, np. **600 100 200**, i zagraj do końca (aż stracisz 3 życia).
+- [ ] Wpisz imię **TEST**, numer komórkowy, np. **600 100 200**, zaznacz **AKCEPTUJĘ REGULAMIN** i zagraj do końca (aż stracisz 3 życia).
 - [ ] Otwórz arkusz Google.
       ✅ Na dole jest zakładka **Wyniki**, a w niej wiersz: data i czas, TEST, telefon, wynik, maks. kombo, ID.
 - [ ] Usuń wiersze testowe (prawy przycisk na numerze wiersza → **Usuń wiersz**) — będzie tam też próbny zjazd z kroku 2.
@@ -171,6 +171,8 @@ sam arkusz zostaje prywatny.
 | `SHEETS: ŁĄCZENIE...` (ponad minutę) albo `SHEETS: BRAK POŁĄCZENIA` | Wklej adres z `config.js` do paska adresu Chrome i naciśnij Enter. Powinien pokazać się krótki tekst w nawiasach, np. `[]`. Jeśli widać logowanie Google albo błąd dostępu — w kroku 3 nie ustawiono **Kto ma dostęp: Każdy**. Popraw w **Wdróż → Zarządzaj wdrożeniami → Edytuj**. |
 | Pusty ekran, brak klawiatury ekranowej | Skopiuj **cały** folder (z `css` i `js`) i nie otwieraj gry z wnętrza `.zip`. |
 | Pad nie reaguje | Naciśnij dowolny przycisk na padzie przy otwartej grze. Nie pomaga? Podłącz ponownie i odśwież (`F5` / `⌘ Cmd + R`). |
+| `PODAJ NUMER TELEFONU` albo `PODAJ POLSKI NUMER KOMÓRKOWY (9 CYFR)` | Numer jest obowiązkowy: polska komórka, 9 cyfr, np. **600 100 200** (można dopisać +48). Stacjonarne i zagraniczne nie przejdą. |
+| `ZAAKCEPTUJ REGULAMIN, ABY ZAGRAĆ` | Gracz zaznacza pole **AKCEPTUJĘ REGULAMIN** (kliknięciem lub dotykiem). Na padzie: strzałką w dół pod klawiaturę do pola i `A`. Pole czyści się po każdym zjeździe. |
 
 Więcej przypadków jest w `INSTRUKCJA.html` (sekcja „Coś nie działa?”).
 
