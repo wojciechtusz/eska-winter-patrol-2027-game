@@ -2,3 +2,5 @@
 .superpowers/
 # kopie wyników z numerami telefonów — nigdy do repozytorium
 *.csv
+# kopia do pokazania przez tunel (ngrok) — odtwarzana z main
+export/
