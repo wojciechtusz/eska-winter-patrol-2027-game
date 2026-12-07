@@ -14,10 +14,14 @@ function drawRetroBackground() {
         ctx.fillRect(0, y, width, stripeHeight);
     }
 
-    // Skraj stoku: pas lasu, w którym stoją drzewa z js/rules.js (EDGE_TREE_BAND).
-    ctx.fillStyle = 'rgba(10, 37, 64, 0.16)';
-    ctx.fillRect(0, 0, EDGE_TREE_BAND[1], height);
-    ctx.fillRect(width - EDGE_TREE_BAND[1], 0, EDGE_TREE_BAND[1], height);
+    // Skraj stoku: niebieski i pomarańczowy pas (0–25 px). Drzewa z js/rules.js
+    // (EDGE_TREE_BAND, 26–52 px) stoją tuż za nimi.
+    ctx.fillStyle = '#0284c7';
+    ctx.fillRect(0, 0, 20, height);
+    ctx.fillRect(width - 20, 0, 20, height);
+    ctx.fillStyle = '#ff6b00';
+    ctx.fillRect(20, 0, 5, height);
+    ctx.fillRect(width - 25, 0, 5, height);
 }
 
 function drawTree(x, y) {
