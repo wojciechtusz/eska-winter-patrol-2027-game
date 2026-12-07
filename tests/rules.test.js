@@ -50,3 +50,110 @@ test('obstaclesForWidth: fewer per row on narrow screens, never zero', () => {
     assert.equal(r.obstaclesForWidth(1, 320), 1);
 });
 
+
+// ---------- Rozmieszczanie przeszkód ----------
+
+const WIDTHS = [320, 390, 768, 1280, 1920, 2560];
+
+function rows({ width, level, count = 300, seed = 7, playerX = width / 2, camping = false }) {
+    const rng = mulberry32(seed + width + level * 1000);
+    const out = [];
+    for (let i = 0; i < count; i++) {
+        out.push(r.spawnRow({ width, level, playerX, y: 800, rng, camping }));
+    }
+    return out;
+}
+const isMiddle = (o) => !o.edge;
+
+test('every row has a tree on each edge that hits a rider pressed to that edge', () => {
+    const EDGE_MARGIN = get('EDGE_MARGIN');
+    const HIT = get('HIT_RADIUS');
+    const [bandMin, bandMax] = get('EDGE_TREE_BAND');
+    for (const width of WIDTHS) for (let level = 1; level <= 8; level++) {
+        for (const row of rows({ width, level })) {
+            const edges = row.obstacles.filter((o) => o.edge);
+            assert.equal(edges.length, 2, `width ${width} level ${level}`);
+            const left = edges.find((o) => o.x >= bandMin && o.x <= bandMax);
+            const right = edges.find((o) => width - o.x >= bandMin && width - o.x <= bandMax);
+            assert.ok(left && right, `width ${width} level ${level}`);
+            assert.equal(left.type, 'tree');
+            assert.ok(Math.abs(left.x - EDGE_MARGIN) < HIT.tree);
+            assert.ok(Math.abs(right.x - (width - EDGE_MARGIN)) < HIT.tree);
+        }
+    }
+});
+
+test('every row leaves a gap the rider can steer through', () => {
+    const MIN_GAP = get('MIN_GAP');
+    for (const width of WIDTHS) for (let level = 1; level <= 8; level++) {
+        for (const camping of [false, true]) {
+            for (const row of rows({ width, level, camping, playerX: width * 0.37 })) {
+                const gap = r.largestRowGap(row, width);
+                assert.ok(gap >= MIN_GAP, `width ${width} level ${level} camping ${camping}: gap ${gap}`);
+            }
+        }
+    }
+});
+
+test('largestRowGap measures the widest free span between hit zones', () => {
+    // playable 34..966; edge trees cover 0..64 and 936..1000; rock covers 478..522
+    const row = { obstacles: [
+        { x: 40, y: 0, type: 'tree', edge: true }, { x: 960, y: 0, type: 'tree', edge: true },
+        { x: 500, y: 0, type: 'rock' },
+    ], ramps: [], gates: [], pickups: [] };
+    assert.equal(r.largestRowGap(row, 1000), 936 - 522);
+});
+
+test('nothing spawns where the rider cannot reach', () => {
+    const EDGE_MARGIN = get('EDGE_MARGIN');
+    const bandMax = get('EDGE_TREE_BAND')[1];
+    for (const width of WIDTHS) for (let level = 1; level <= 8; level++) {
+        for (const row of rows({ width, level })) {
+            for (const o of row.obstacles.filter(isMiddle)) {
+                assert.ok(o.x >= EDGE_MARGIN && o.x <= width - EDGE_MARGIN, `${o.type} at ${o.x}/${width}`);
+            }
+            for (const g of row.gates) {
+                assert.ok(g.x >= bandMax && g.x + g.width <= width - bandMax, `gate ${g.x}+${g.width}/${width}`);
+            }
+            for (const p of [...row.ramps, ...row.pickups]) {
+                assert.ok(p.x >= bandMax && p.x <= width - bandMax, `${p.x}/${width}`);
+            }
+        }
+    }
+});
+
+test('obstacles reach the whole slope, edges included', () => {
+    const middle = rows({ width: 1280, level: 1, count: 2000 }).flatMap((row) => row.obstacles.filter(isMiddle));
+    assert.ok(middle.some((o) => o.x < 80), 'nothing near the left edge');
+    assert.ok(middle.some((o) => o.x > 1200), 'nothing near the right edge');
+});
+
+test('in-lane obstacles appear from level 2 and grow with level', () => {
+    const share = (level) => {
+        const all = rows({ width: 1280, level, count: 2000, playerX: 640 });
+        return all.filter((row) => row.obstacles.some((o) => isMiddle(o) && o.type !== 'skier' && Math.abs(o.x - 640) <= 20)).length / all.length;
+    };
+    const [s1, s2, s8] = [share(1), share(2), share(8)];
+    assert.ok(s1 < s2, `level 1 ${s1} vs level 2 ${s2}`);
+    assert.ok(s2 < s8, `level 2 ${s2} vs level 8 ${s8}`);
+});
+
+test('a camping rider gets an obstacle in their lane in every obstacle row, even at level 1', () => {
+    for (const width of [320, 1280]) {
+        const playerX = Math.round(width * 0.6);
+        for (const row of rows({ width, level: 1, camping: true, playerX })) {
+            if (row.gates.length || row.ramps.length) continue;
+            assert.ok(row.obstacles.some((o) => isMiddle(o) && o.type !== 'skier' && Math.abs(o.x - playerX) <= 20),
+                `width ${width}`);
+        }
+    }
+});
+
+test('moving skiers appear only from level 3', () => {
+    const skiers = (level) => rows({ width: 1280, level, count: 1000 }).flatMap((row) => row.obstacles.filter((o) => o.type === 'skier'));
+    assert.equal(skiers(1).length, 0);
+    assert.equal(skiers(2).length, 0);
+    const s3 = skiers(3);
+    assert.ok(s3.length > 0);
+    for (const s of s3) assert.ok(Math.abs(s.vx) >= 80 && Math.abs(s.vx) <= 140, `vx ${s.vx}`);
+});
