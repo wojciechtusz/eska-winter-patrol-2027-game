@@ -38,7 +38,7 @@ Coś poszło nie tak? Przejdź na dół do [Coś nie działa?](#coś-nie-działa
   - **Mac:** kliknij plik dwa razy — obok pojawi się rozpakowany folder.
 - [ ] Przenieś **cały rozpakowany folder** na Pulpit laptopa, na którym będzie gra.
 
-✅ W folderze są pliki `index.html`, `gra.html`, `regulamin.html`, `osadz.html` i `INSTRUKCJA.html` oraz podfoldery `css`, `js`, `quiz` i `apps-script`.
+✅ W folderze są pliki `index.html`, `gra.html`, `regulamin.html`, `osadz.html` i `INSTRUKCJA.html` oraz podfoldery `css`, `js`, `fonts`, `quiz` i `apps-script`.
 
 ⚠️ Nie uruchamiaj gry z wnętrza pliku `.zip` i nie kopiuj samego `index.html` — potrzebny jest cały folder.
 
@@ -275,6 +275,7 @@ dlatego skrypty to zwykłe `<script src>` (nie moduły ES), ładowane w tej kole
 | `js/input.js` | pad, klawiatura (w tym Ctrl+Shift+E), dotyk |
 | `js/main.js` | pętla gry i start |
 | `css/style.css` | wygląd |
+| `css/fonts.css`, `fonts/` | czcionki wbudowane w grę (Press Start 2P, VT323, Inter; licencja OFL w `fonts/OFL-*.txt`) — gra wygląda tak samo bez internetu |
 | `apps-script/Code.gs` | skrypt w arkuszu: `doPost` zapisuje wynik (bez duplikatów po ID), `doGet` zwraca TOP 5 bez telefonów |
 
 Zapis wyników: `recordGameResult()` dopisuje wynik do kopii (`retro_snowboard_players_registry_pl`)

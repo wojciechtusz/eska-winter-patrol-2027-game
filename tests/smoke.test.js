@@ -107,3 +107,24 @@ test('the website guides keep config.js when the folder is replaced, and the emb
     assert.match(mdSection(readme, /Osadzanie/), /etap(u|ie) 3/);
     assert.match(htmlSection(guide, 'osadzanie'), /osadz\.html/);
 });
+
+test('pages use the bundled fonts, not Google Fonts', () => {
+    for (const page of ['gra.html', 'index.html', 'regulamin.html', 'osadz.html']) {
+        const html = read(page);
+        assert.ok(!/fonts\.googleapis\.com|fonts\.gstatic\.com/.test(html), `${page} still loads Google Fonts`);
+        assert.match(html, /<link rel="stylesheet" href="css\/fonts\.css">/, `${page} does not link css/fonts.css`);
+    }
+});
+
+test('every font file named in css/fonts.css exists in fonts/', () => {
+    const css = read('css/fonts.css');
+    const urls = [...css.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)].map((m) => m[1]);
+    assert.ok(urls.length >= 3, 'expected @font-face rules for the three fonts');
+    for (const u of urls) {
+        assert.match(u, /^\.\.\/fonts\//, `${u} is not in fonts/`);
+        assert.ok(fs.existsSync(path.join(ROOT, 'css', u)), `${u} is missing`);
+    }
+    for (const family of ["'Press Start 2P'", "'VT323'", "'Inter'"]) {
+        assert.ok(css.includes(`font-family: ${family}`), `no @font-face for ${family}`);
+    }
+});
