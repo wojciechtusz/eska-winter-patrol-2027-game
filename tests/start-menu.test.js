@@ -68,3 +68,12 @@ test('regulamin carries the organiser details from Hubert and the quiz rules', (
     assert.doesNotMatch(text, /Flash/, 'no Flash requirement — the game does not use it');
 });
 
+test('quiz card scales to the window on laptops, TVs and tablets instead of overflowing', () => {
+    const html = read('quiz/index.html');
+    const card = html.match(/<div id="app" class="[^"]*\bsm:w-\[(\d+)px\][^"]*\bsm:h-\[(\d+)px\]/);
+    assert.ok(card, 'quiz card has no fixed size on wider screens (sm:w-[…px] sm:h-[…px])');
+    assert.match(html, /function fitQuizToScreen\(\)/);
+    assert.match(html, new RegExp(`CARD_WIDTH = ${card[1]};`), 'fitQuizToScreen width differs from the card');
+    assert.match(html, new RegExp(`CARD_HEIGHT = ${card[2]};`), 'fitQuizToScreen height differs from the card');
+    assert.doesNotMatch(html, /sm:min-h-\[\d+px\]/, 'a fixed minimum height overflows laptop screens');
+});
