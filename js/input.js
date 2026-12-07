@@ -15,6 +15,10 @@ const inputState = {
 let prevPadButtons = [];
 let padNavCooldown = 0;
 
+// Przewijanie regulaminu w okienku: piksele na sekundę przy wciśniętym krzyżaku / na jedno wciśnięcie strzałki.
+const RULES_PAD_SCROLL_SPEED = 900;
+const RULES_KEY_SCROLL_STEP = 80;
+
 window.addEventListener('gamepadconnected', (e) => {
     const badge = document.getElementById('gamepadBadge');
     const text = document.getElementById('gamepadText');
@@ -75,6 +79,18 @@ function pollGamepad(dt) {
     const dpadRight = activePad.buttons[15] && activePad.buttons[15].pressed;
     const btnRT = activePad.buttons[7] && activePad.buttons[7].pressed;
 
+    // Regulamin w okienku (rules-viewer.js): ↑↓ przewija tekst, [A] lub [B] zamyka; menu pod spodem czeka.
+    if (isRulesViewerOpen()) {
+        // Krzyżak przewija pełną prędkością, drążek — tym szybciej, im mocniej wychylony.
+        let scroll = (dpadDown ? 1 : 0) - (dpadUp ? 1 : 0);
+        if (Math.abs(axisY) > deadzone) scroll += axisY;
+        scroll = Math.max(-1, Math.min(1, scroll));
+        if (scroll) scrollRulesViewer(scroll * RULES_PAD_SCROLL_SPEED * dt);
+        if (justPressed(0) || justPressed(1)) closeRulesViewer();
+        prevPadButtons = activePad.buttons.map(b => b.pressed);
+        return;
+    }
+
     if (gameState === 'MENU') {
         if (padNavCooldown <= 0) {
             if (dpadLeft || axisX < -0.5) {
@@ -97,6 +113,8 @@ function pollGamepad(dt) {
                 attemptStartGame();
             } else if (menuFocusIndex === MENU_FOCUS_RULES) {
                 toggleRules();
+            } else if (menuFocusIndex === MENU_FOCUS_READ_RULES) {
+                openRulesViewer();
             } else {
                 handleVirtualKeyPress(KB_KEYS[menuFocusIndex]);
             }
@@ -136,6 +154,20 @@ window.addEventListener('keydown', (e) => {
     if (e.code === 'KeyE' && e.shiftKey && (e.ctrlKey || e.metaKey)) {
         e.preventDefault();
         exportBackupCsv();
+        return;
+    }
+
+    // Regulamin w okienku: Esc zamyka, strzałki przewijają, Enter nie startuje zjazdu.
+    if (isRulesViewerOpen()) {
+        if (e.code === 'Escape') {
+            e.preventDefault();
+            closeRulesViewer();
+        } else if (e.code === 'ArrowDown' || e.code === 'ArrowUp') {
+            e.preventDefault();
+            scrollRulesViewer(e.code === 'ArrowDown' ? RULES_KEY_SCROLL_STEP : -RULES_KEY_SCROLL_STEP);
+        } else if (e.code === 'Enter') {
+            e.preventDefault();
+        }
         return;
     }
 

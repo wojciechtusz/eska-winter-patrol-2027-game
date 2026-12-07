@@ -17,11 +17,14 @@ const btnStartGame = document.getElementById('btnStartGame');
 const virtualKeyboardEl = document.getElementById('virtualKeyboard');
 const rulesCheckbox = document.getElementById('rules-checkbox');
 const rulesBox = document.getElementById('rulesBox');
+const btnReadRules = document.getElementById('btnReadRules');
 
-// Kolejność „ostrości” padem: klawisze (0..KB_KEYS.length - 1), pole regulaminu, przycisk START.
+// Kolejność „ostrości” padem: klawisze (0..KB_KEYS.length - 1), pole regulaminu, przycisk START,
+// przycisk „📄 PRZECZYTAJ” (na prawo od pola regulaminu; otwiera regulamin w okienku — rules-viewer.js).
 const KB_COLS = 10;
 const MENU_FOCUS_RULES = KB_KEYS.length;
 const MENU_FOCUS_START = KB_KEYS.length + 1;
+const MENU_FOCUS_READ_RULES = KB_KEYS.length + 2;
 
 let activeInputField = 'name'; // 'name' | 'phone'
 let menuFocusIndex = 0;
@@ -82,6 +85,7 @@ function updateMenuFocusVisuals() {
         btn.classList.toggle('focused', idx === menuFocusIndex);
     });
     rulesBox.classList.toggle('focused', menuFocusIndex === MENU_FOCUS_RULES);
+    btnReadRules.classList.toggle('focused', menuFocusIndex === MENU_FOCUS_READ_RULES);
     btnStartGame.classList.toggle('focused', menuFocusIndex === MENU_FOCUS_START);
 }
 
@@ -125,12 +129,17 @@ function handleVirtualKeyPress(keyVal) {
 }
 
 // Dokąd przejdzie ostrość po ruchu krzyżakiem (dx, dy = -1, 0 lub 1).
-// Kolejność jak na ekranie: pole regulaminu → klawiatura → START.
+// Kolejność jak na ekranie: pole regulaminu i obok „PRZECZYTAJ” → klawiatura → START.
 function nextMenuFocus(index, dx, dy) {
     const lastKey = KB_KEYS.length - 1;
     const lastRow = Math.floor(lastKey / KB_COLS);
     if (index === MENU_FOCUS_RULES) {
-        return dx > 0 || dy > 0 ? 0 : index;
+        if (dx > 0) return MENU_FOCUS_READ_RULES;
+        return dy > 0 ? 0 : index;
+    }
+    if (index === MENU_FOCUS_READ_RULES) {
+        if (dx < 0) return MENU_FOCUS_RULES;
+        return dy > 0 ? KB_COLS - 1 : index;
     }
     if (index === MENU_FOCUS_START) {
         return dx < 0 || dy < 0 ? lastKey : index;

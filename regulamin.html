@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Regulamin — ESKA WINTER PATROL</title>
+<script>
+    // Otwarty w okienku w grze (gra.html → regulamin.html#okno) — klasa ukrywa pasek, zanim się pokaże.
+    if (location.hash === '#okno') document.documentElement.classList.add('okno');
+</script>
 <style>
     :root {
         --ink: #0a0a0a;
@@ -101,6 +105,9 @@
 
     .note { color: var(--muted); font-size: 14px; }
 
+    /* W okienku w grze (regulamin.html#okno) okienko ma własny pasek z „✕ ZAMKNIJ” */
+    html.okno .bar { display: none; }
+
     @media print {
         body { background: #fff; font-size: 12pt; }
         .bar { display: none; }
@@ -121,23 +128,22 @@
 <main>
 
 <h1>Regulamin ESKA WINTER PATROL</h1>
-<p class="sub">Gra „ESKA Winter Patrol” oraz DOLNY ŚLĄSK QUIZ × RADIO ESKA</p>
+<p class="sub">Konkurs w grze „ESKA Winter Patrol”</p>
 
 <div class="draft">
     <strong>TREŚĆ OD ORGANIZATORA — DO OSTATECZNEGO POTWIERDZENIA</strong>
-    Regulamin przekazany przez Organizatora, uzupełniony o zasady Gry i Quizu.
+    Regulamin przekazany przez Organizatora, uzupełniony o zasady Gry.
     Fragmenty zaznaczone na żółto wymagają potwierdzenia przed startem Konkursu.
 </div>
 
 <h2>A. Organizator</h2>
 <ol>
-    <li>Organizatorem Gry i Quizu jest Time S.A. z siedzibą w Warszawie przy ul. Jubilerskiej 10, wpisana do rejestru
+    <li>Organizatorem Konkursu jest Time S.A. z siedzibą w Warszawie przy ul. Jubilerskiej 10, wpisana do rejestru
         przedsiębiorców KRS prowadzonego przez Sąd Rejonowy dla Miasta Stołecznego Warszawy w Warszawie, XIV Wydział
         Gospodarczy pod numerem KRS: 0000295857, NIP 526-10-04-620, kapitał zakładowy (opłacony w całości)
         19.366.667 złotych (dalej zwana „Organizatorem”).</li>
-    <li>Regulamin określa zasady gry zręcznościowej <b>ESKA WINTER PATROL</b> („Gra”) oraz quizu wiedzy
-        <b>DOLNY ŚLĄSK QUIZ × RADIO ESKA</b> („Quiz”), razem zwanych „Konkursem”.</li>
-    <li>Wynik w Konkursie zależy od umiejętności (Gra) i wiedzy (Quiz) Uczestnika, a nie od przypadku. Konkurs nie jest
+    <li>Regulamin określa zasady konkursu („Konkurs”) w grze zręcznościowej <b>ESKA WINTER PATROL</b> („Gra”).</li>
+    <li>Wynik w Konkursie zależy od umiejętności Uczestnika, a nie od przypadku. Konkurs nie jest
         grą losową, loterią fantową, zakładem wzajemnym, loterią promocyjną ani grą, której wynik zależy od przypadku,
         w rozumieniu ustawy z dnia 19 listopada 2009 r. o grach hazardowych.</li>
 </ol>
@@ -177,21 +183,9 @@
         winterpatrol.eska.pl <mark class="todo">[SPRAWDZIĆ ADRES — w pkt B.1 jest eskawinter.eska.pl]</mark>.</li>
 </ol>
 
-<h2>F. DOLNY ŚLĄSK QUIZ × RADIO ESKA</h2>
+<h2>F. Uczciwa gra</h2>
 <ol>
-    <li>Quiz sprawdza wiedzę o Dolnym Śląsku: zamkach, szczytach, miastach, zabytkach i ciekawostkach regionu.</li>
-    <li>Runda Quizu to 10 pytań losowanych z puli <b>40 pytań</b>. Do każdego pytania są 3 odpowiedzi (A, B, C),
-        z których jedna jest poprawna. Po każdej odpowiedzi Quiz pokazuje, czy była poprawna, i krótkie wyjaśnienie.</li>
-    <li>Rundę zalicza Uczestnik, który poprawnie odpowie na co najmniej <b>8 z 10</b> pytań.</li>
-    <li>Za zaliczoną rundę Uczestnik otrzymuje specjalny pakiet / upominek od ekipy Radia ESKA po okazaniu ekranu
-        zaliczenia ekipie Radia ESKA. Jedna osoba może otrzymać jeden upominek.
-        <mark class="todo">[DO POTWIERDZENIA: liczba upominków i czy Quiz trwa w tym samym terminie co Gra]</mark></li>
-    <li>Do Quizu stosuje się pkt C: dane kontaktowe, akceptacja regulaminu i 5 prób — liczonych osobno od prób w Grze.</li>
-</ol>
-
-<h2>G. Uczciwa gra</h2>
-<ol>
-    <li>Zabronione jest ingerowanie w działanie Gry, Quizu lub zapisu wyników, używanie programów i urządzeń, które grają
+    <li>Zabronione jest ingerowanie w działanie Gry lub zapisu wyników, używanie programów i urządzeń, które grają
         za Uczestnika, wykorzystywanie błędów Gry, przesyłanie wyników z pominięciem Gry oraz używanie kilku numerów
         telefonu, żeby zwiększyć liczbę prób.</li>
     <li>Organizator może ukryć w tabeli wynik, który powstał z naruszeniem Regulaminu lub budzi uzasadnione wątpliwości,
@@ -199,7 +193,7 @@
         który narusza Regulamin.</li>
 </ol>
 
-<h2>H. Reklamacje</h2>
+<h2>G. Reklamacje</h2>
 <ol>
     <li>Reklamacje w związku z Konkursem należy zgłaszać do Organizatora na piśmie na jego adres lub w wiadomości e-mail
         na adres <b>konkursy@eska.pl</b> wraz z opisem reklamacji oraz dopiskiem: „Reklamacja: Konkurs ESKA Winter Patrol”
@@ -213,7 +207,7 @@
         prawo dochodzenia roszczeń na drodze sądowej.</li>
 </ol>
 
-<h2>I. Postanowienia końcowe</h2>
+<h2>H. Postanowienia końcowe</h2>
 <ol>
     <li>Organizator zastrzega sobie prawo weryfikacji, czy Uczestnik spełnia warunki określone w Regulaminie
         i zapowiedziach Konkursu, a także warunki określone w przepisach prawa związanych z realizacją Nagrody. W tym celu
@@ -228,7 +222,7 @@
         </ol>
     </li>
     <li>Regulamin jest dostępny dla Uczestników w siedzibie Organizatora, na stronie internetowej Organizatora (eska.pl),
-        na Portalu oraz w Grze i Quizie (link „Regulamin”).</li>
+        na Portalu oraz w Grze (przycisk „PRZECZYTAJ” przy polu „AKCEPTUJĘ REGULAMIN”).</li>
 </ol>
 
 <h2>Załącznik nr 1</h2>
@@ -302,7 +296,7 @@
 
 <h2>Załącznik nr 2</h2>
 <p><b>Obowiązek informacyjny dla osoby oznaczonej lub wskazanej przez Uczestnika z art. 14 RODO</b><br>
-    <mark class="todo">[DO POTWIERDZENIA: czy ten załącznik jest potrzebny — w Grze i Quizie Uczestnicy nie oznaczają innych osób]</mark><br>
+    <mark class="todo">[DO POTWIERDZENIA: czy ten załącznik jest potrzebny — w Grze Uczestnicy nie oznaczają innych osób]</mark><br>
     Szczegółowe informacje dotyczące przetwarzania danych osobowych przez TIME S.A.:</p>
 <ol>
     <li><b>Administrator danych osobowych.</b> Administratorem Twoich danych osobowych jest TIME S.A. z siedzibą
@@ -359,7 +353,7 @@
         szczególną sytuację.</li>
 </ol>
 
-<p class="note" style="margin-top: 36px;">Wersja z dnia 7 grudnia 2026 r. — treść Organizatora uzupełniona o zasady Gry i Quizu.</p>
+<p class="note" style="margin-top: 36px;">Wersja z dnia 7 grudnia 2026 r. — treść Organizatora uzupełniona o zasady Gry.</p>
 
 </main>
 
@@ -371,6 +365,19 @@
             window.history.back();
         }
     });
+
+    // W okienku w grze: pad przewija tekst wiadomościami z gry (js/rules-viewer.js),
+    // a Esc wciśnięty tutaj prosi grę o zamknięcie okienka.
+    if (location.hash === '#okno') {
+        window.addEventListener('message', (e) => {
+            if (e.source !== window.parent || !e.data) return;
+            if (typeof e.data.regulaminScrollBy === 'number') window.scrollBy(0, e.data.regulaminScrollBy);
+            if (e.data.regulaminScrollTop) window.scrollTo(0, 0);
+        });
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') window.parent.postMessage({ regulaminClose: true }, '*');
+        });
+    }
 </script>
 </body>
 </html>
