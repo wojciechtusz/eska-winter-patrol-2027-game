@@ -1,0 +1,1450 @@
+﻿<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DOLNY ŚLĄSK QUIZ × RADIO ESKA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            eskaYellow: '#FFD400',
+            eskaYellowBright: '#FFE600',
+            eskaBlack: '#0A0A0A',
+            eskaCharcoal: '#161616',
+            eskaOffWhite: '#F7F7F5',
+          },
+          boxShadow: {
+            hard: '4px 4px 0px #0A0A0A',
+            hardSm: '2px 2px 0px #0A0A0A',
+            hardLg: '6px 6px 0px #0A0A0A',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Styl bazowy i zabezpieczenie przed przewijaniem w poziomie */
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0A0A0A;
+      color: #0A0A0A;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+
+    /* Subtelny wzór siatki dla tła desktopowego i kart */
+    .grid-pattern-dark {
+      background-color: #0A0A0A;
+      background-image: radial-gradient(rgba(255, 212, 0, 0.16) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+
+    .stripe-yellow-black {
+      background: repeating-linear-gradient(
+        -45deg,
+        #FFD400,
+        #FFD400 10px,
+        #0A0A0A 10px,
+        #0A0A0A 20px
+      );
+    }
+
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: translateY(8px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+
+    .animate-pop {
+      animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="grid-pattern-dark min-h-screen flex items-center justify-center sm:p-4 md:p-6">
+  <!-- Główny kontener mobilny (pełna szerokość na telefonie, wyraźny ramowy moduł na większych ekranach) -->
+  <div id="app" class="w-full max-w-[460px] min-h-screen sm:min-h-[820px] bg-white sm:rounded-3xl sm:border-[3px] sm:border-eskaYellow shadow-hardLg flex flex-col justify-between overflow-hidden relative">
+
+
+    <!-- Górny pasek marki DOLNY ŚLĄSK × RADIO ESKA -->
+    <header class="bg-eskaBlack text-white px-4 py-3.5 border-b-[3px] border-eskaYellow flex items-center justify-between gap-2 select-none">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- Ikona fali / mikrofonu w stylu ESKA -->
+        <div class="w-9 h-9 rounded-xl bg-eskaYellow text-eskaBlack flex items-center justify-center font-black shrink-0 border-2 border-white">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] font-black tracking-wider uppercase bg-eskaYellow text-eskaBlack px-1.5 py-0.5 rounded">RADIO ESKA</span>
+            <span class="text-[10px] font-bold tracking-widest uppercase text-eskaYellow truncate">DOLNY ŚLĄSK</span>
+          </div>
+          <p class="text-xs font-extrabold tracking-tight text-white truncate mt-0.5">QUIZ WIEDZY • PRÓG 8/10</p>
+        </div>
+      </div>
+
+
+      <button
+        id="btn-home-top"
+        type="button"
+        title="Ekran główny"
+        class="px-2.5 py-1.5 rounded-xl bg-eskaCharcoal hover:bg-eskaYellow hover:text-eskaBlack text-white text-xs font-extrabold border border-white/20 transition active:translate-y-0.5 shrink-0"
+      >
+        START
+      </button>
+    </header>
+
+
+    <!-- Powiadomienie / komunikat (zamiast alert/confirm) -->
+    <div id="toast-banner" class="hidden mx-4 mt-3 px-3.5 py-2.5 rounded-2xl bg-eskaBlack text-eskaYellow border-2 border-eskaYellow text-xs font-bold flex items-center justify-between gap-2 shadow-hardSm z-20">
+      <span id="toast-text"></span>
+      <button id="toast-close" type="button" class="text-white hover:text-eskaYellow font-black px-1.5">✕</button>
+    </div>
+
+
+    <!-- Główna zawartość aplikacji -->
+    <main id="main-content" class="flex-1 flex flex-col justify-between p-4 sm:p-5">
+
+
+      <!-- EKRAN 1: STARTOWY -->
+      <section id="screen-start" class="flex-1 flex flex-col justify-between gap-5 animate-pop">
+        <div class="space-y-4">
+          <!-- Baner główny -->
+          <div class="rounded-3xl bg-eskaYellow border-[3px] border-eskaBlack p-5 shadow-hard relative overflow-hidden">
+            <div class="inline-flex items-center gap-1.5 bg-eskaBlack text-eskaYellow text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full mb-3">
+              <span>★</span> 40 PYTAŃ W PULI • LOSOWANIE 10
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black leading-[1.08] tracking-tight text-eskaBlack">
+              DOLNY ŚLĄSK QUIZ<br />
+              <span class="bg-eskaBlack text-eskaYellow px-2 py-0.5 inline-block mt-1 rounded-lg">× RADIO ESKA</span>
+            </h1>
+            <p class="mt-3 text-sm font-semibold text-eskaBlack leading-relaxed">
+              Sprawdź, jak dobrze znasz zamki, szczyty, miasta, zabytki i sekrety Dolnego Śląska! Odpowiedz poprawnie na co najmniej <strong class="underline decoration-2">8 z 10 pytań</strong> i zgarnij nagrodę od ekipy Radio ESKA.
+            </p>
+          </div>
+
+
+          <!-- Karty zasad -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="rounded-2xl bg-eskaOffWhite border-2 border-eskaBlack p-3 text-center">
+              <div class="text-xl font-black text-eskaBlack">10</div>
+              <div class="text-[11px] font-bold text-eskaCharcoal mt-0.5">pytań w rundzie</div>
+            </div>
+            <div class="rounded-2xl bg-eskaYellow/35 border-2 border-eskaBlack p-3 text-center">
+              <div class="text-xl font-black text-eskaBlack">8 / 10</div>
+              <div class="text-[11px] font-bold text-eskaCharcoal mt-0.5">wymagane zaliczenie</div>
+            </div>
+            <div class="rounded-2xl bg-eskaOffWhite border-2 border-eskaBlack p-3 text-center">
+              <div class="text-xl font-black text-eskaBlack">40</div>
+              <div class="text-[11px] font-bold text-eskaCharcoal mt-0.5">pytań w bazie</div>
+            </div>
+          </div>
+
+
+          <!-- Status puli pytań z localStorage -->
+          <div class="rounded-2xl bg-white border-2 border-eskaBlack p-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-[11px] font-black uppercase tracking-wider text-eskaCharcoal/70">Świeże pytania w puli</p>
+              <p id="pool-status-text" class="text-sm font-extrabold text-eskaBlack mt-0.5">40 z 40 dostępnych</p>
+            </div>
+            <button
+              id="btn-reset-pool"
+              type="button"
+              class="px-3 py-2 rounded-xl bg-eskaOffWhite hover:bg-eskaYellow text-eskaBlack border-2 border-eskaBlack text-xs font-extrabold transition active:translate-y-0.5 shrink-0"
+            >
+              Resetuj historię
+            </button>
+          </div>
+
+
+          <!-- Zajawka nagrody ESKA -->
+          <div class="rounded-2xl bg-eskaBlack text-white border-2 border-eskaBlack p-4 flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-eskaYellow text-eskaBlack flex items-center justify-center font-black text-lg shrink-0 border-2 border-white">
+              🎁
+            </div>
+            <div>
+              <p class="text-[11px] font-black uppercase tracking-wider text-eskaYellow">Nagroda za wynik ≥ 8/10</p>
+              <p class="text-xs sm:text-sm font-bold text-white leading-snug mt-0.5">
+                Specjalny pakiet / upominek od ekipy <span class="text-eskaYellow font-black">RADIO ESKA</span> po okazaniu ekranu zaliczenia!
+              </p>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- Przycisk startu -->
+        <div class="pt-2">
+          <button
+            id="btn-start-quiz"
+            type="button"
+            class="w-full py-4 px-5 rounded-2xl bg-eskaYellow hover:bg-eskaYellowBright text-eskaBlack font-black text-base tracking-wide border-[3px] border-eskaBlack shadow-hard transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-hardSm flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>ROZPOCZNIJ QUIZ (10 PYTAŃ)</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
+
+
+      <!-- EKRAN 2: ROZGRYWKA (10 PYTAŃ) -->
+      <section id="screen-quiz" class="hidden flex-1 flex flex-col justify-between gap-4 animate-pop">
+        <div class="space-y-3.5">
+          <!-- Postęp rundy i bieżący wynik -->
+          <div>
+            <div class="flex items-center justify-between text-xs font-black mb-1.5">
+              <span id="question-counter" class="bg-eskaBlack text-eskaYellow px-2.5 py-1 rounded-lg">PYTANIE 1 / 10</span>
+              <span id="current-score-badge" class="bg-eskaOffWhite text-eskaBlack border-2 border-eskaBlack px-2.5 py-0.5 rounded-lg">PUNKTY: 0</span>
+            </div>
+            <div class="w-full h-3 bg-eskaOffWhite rounded-full border-2 border-eskaBlack overflow-hidden">
+              <div id="progress-bar" class="h-full bg-eskaYellow transition-all duration-300" style="width: 10%;"></div>
+            </div>
+          </div>
+
+
+          <!-- Karta pytania + unikalna ilustracja SVG -->
+          <div class="rounded-3xl bg-white border-[3px] border-eskaBlack overflow-hidden shadow-hardSm">
+            <!-- Ramka na ilustrację powiązaną z pytaniem -->
+            <div id="question-image-box" class="w-full h-36 sm:h-40 bg-eskaOffWhite border-b-[3px] border-eskaBlack flex items-center justify-center overflow-hidden relative">
+              <!-- Wstrzykiwane dynamicznie SVG -->
+            </div>
+
+
+            <div class="p-4">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span id="question-category" class="text-[10px] font-black uppercase tracking-wider bg-eskaYellow text-eskaBlack px-2 py-0.5 rounded border border-eskaBlack">KATEGORIA</span>
+                <span class="text-[10px] font-extrabold text-eskaCharcoal/70">WYBIERZ A, B LUB C</span>
+              </div>
+              <h2 id="question-text" class="text-base sm:text-[17px] font-extrabold text-eskaBlack leading-snug">
+                Treść pytania...
+              </h2>
+            </div>
+          </div>
+
+
+          <!-- Przyciski odpowiedzi A, B, C -->
+          <div id="answers-container" class="space-y-2.5">
+            <!-- Generowane dynamicznie dla A, B, C -->
+          </div>
+
+
+          <!-- Natychmiastowy feedback po udzieleniu odpowiedzi -->
+          <div id="feedback-box" class="hidden rounded-2xl border-[3px] border-eskaBlack p-3.5 animate-pop">
+            <div class="flex items-center gap-2 font-black text-sm">
+              <span id="feedback-icon" class="text-base"></span>
+              <span id="feedback-title"></span>
+            </div>
+            <p id="feedback-explanation" class="text-xs font-semibold mt-1 leading-relaxed"></p>
+          </div>
+        </div>
+
+
+        <!-- Przycisk przejścia dalej / zobacz wynik -->
+        <div class="pt-1">
+          <button
+            id="btn-next-question"
+            type="button"
+            disabled
+            class="w-full py-3.5 px-5 rounded-2xl bg-eskaOffWhite text-eskaCharcoal/40 font-black text-sm tracking-wide border-2 border-eskaBlack/30 transition flex items-center justify-center gap-2 cursor-not-allowed"
+          >
+            <span id="btn-next-label">WYBIERZ ODPOWIEDŹ ABY PRZEJŚĆ DALEJ</span>
+          </button>
+        </div>
+      </section>
+
+
+      <!-- EKRAN 3: WYNIK KOŃCOWY + NAGRODA RADIO ESKA -->
+      <section id="screen-result" class="hidden flex-1 flex flex-col justify-between gap-4 animate-pop">
+        <div id="result-card-content" class="space-y-4">
+          <!-- Zawartość generowana dynamicznie dla ZALICZONE (>=8/10) lub NIE ZALICZONE (<8/10) -->
+        </div>
+
+
+        <div class="space-y-2.5 pt-2">
+          <button
+            id="btn-play-again"
+            type="button"
+            class="w-full py-4 px-5 rounded-2xl bg-eskaYellow hover:bg-eskaYellowBright text-eskaBlack font-black text-sm sm:text-base tracking-wide border-[3px] border-eskaBlack shadow-hard transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-hardSm flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>↻ ZAGRAJ PONOWNIE (NOWE PYTANIA)</span>
+          </button>
+          <button
+            id="btn-back-start"
+            type="button"
+            class="w-full py-3 px-4 rounded-2xl bg-white hover:bg-eskaOffWhite text-eskaBlack font-extrabold text-xs tracking-wide border-2 border-eskaBlack transition cursor-pointer"
+          >
+            POWRÓT DO EKRANU GŁÓWNEGO
+          </button>
+        </div>
+      </section>
+
+
+    </main>
+
+
+    <!-- Stopka -->
+    <footer class="bg-eskaOffWhite border-t-2 border-eskaBlack px-4 py-2.5 text-center">
+      <p class="text-[11px] font-bold text-eskaCharcoal">
+        DOLNY ŚLĄSK QUIZ × <span class="font-black text-eskaBlack bg-eskaYellow px-1.5 py-0.5 rounded border border-eskaBlack">RADIO ESKA</span> • Zaliczenie od 8/10 pkt
+      </p>
+    </footer>
+  </div>
+
+
+  <script>
+    /**
+     * =========================================================================
+     * GENERATOR UNIKALNYCH ILUSTRACJI SVG (40 MOTYWÓW POWIĄZANYCH Z PYTANIAMI)
+     * Kolorystyka: żółty (#FFD400 / #FFE600), biel (#FFFFFF / #F7F7F5),
+     * czerń (#0A0A0A / #161616) oraz subtelne akcenty regionalne.
+     * =========================================================================
+     */
+    function buildSceneSvg(theme, badgeText) {
+      const scenes = {
+        // 1. Zamek Książ
+        ksiaz: `
+          <rect x="30" y="92" width="260" height="22" fill="#0A0A0A"/>
+          <path d="M40 92 L95 56 L145 92 Z" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3"/>
+          <rect x="115" y="42" width="44" height="50" fill="#FFD400" stroke="#0A0A0A" stroke-width="3"/>
+          <polygon points="112,42 137,16 162,42" fill="#0A0A0A"/>
+          <rect x="160" y="54" width="90" height="38" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3"/>
+          <rect x="175" y="64" width="12" height="14" fill="#0A0A0A"/>
+          <rect x="198" y="64" width="12" height="14" fill="#0A0A0A"/>
+          <rect x="221" y="64" width="12" height="14" fill="#0A0A0A"/>
+          <circle cx="275" cy="30" r="14" fill="#FFD400" stroke="#0A0A0A" stroke-width="2.5"/>
+        `,
+        // 2. Śnieżka (Karkonosze)
+        sniezka: `
+          <path d="M15 102 L95 48 L155 86 L215 34 L305 102 Z" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3"/>
+          <path d="M215 34 L188 56 L242 56 Z" fill="#FFD400" stroke="#0A0A0A" stroke-width="2.5"/>
+          <circle cx="215" cy="24" r="9" fill="#0A0A0A"/>
+          <rect x="20" y="100" width="280" height="14" fill="#0A0A0A"/>
+        `,
+        // 3. Wrocław / Odra / Mosty
+        odra_most: `
+          <rect x="0" y="76" width="320" height="38" fill="#FFD400" stroke="#0A0A0A" stroke-width="2.5"/>
+          <path d="M0 88 Q40 80 80 88 T160 88 T240 88 T320 88" fill="none" stroke="#0A0A0A" stroke-width="2.5"/>
+          <path d="M35 76 Q160 22 285 76" fill="none" stroke="#0A0A0A" stroke-width="5"/>
+          <rect x="85" y="42" width="10" height="34" fill="#0A0A0A"/>
+          <rect x="225" y="42" width="10" height="34" fill="#0A0A0A"/>
+          <rect x="0" y="72" width="320" height="7" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="2"/>
+        `,
+        // 4. Hala Stulecia / Iglica
+        hala_stulecia: `
+          <ellipse cx="150" cy="84" rx="105" ry="22" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3"/>
+          <path d="M55 84 C55 36, 245 36, 245 84 Z" fill="#FFD400" stroke="#0A0A0A" stroke-width="3"/>
+          <line x1="150" y1="42" x1="150" y2="96" stroke="#0A0A0A" stroke-width="2.5"/>
+          <line x1="105" y1="48" x1="115" y2="96" stroke="#0A0A0A" stroke-width="2.5"/>
+          <line x1="195" y1="48" x1="185" y2="96" stroke="#0A0A0A" stroke-width="2.5"/>
+          <line x1="268" y1="96" x1="268" y2="18" stroke="#0A0A0A" stroke-width="4"/>
+          <circle cx="268" cy="18" r="5" fill="#FFD400" stroke="#0A0A0A" stroke-width="2"/>
+        `,
+        // 5. Ceramika bolesławiecka (kropki i pawie oczka)
+        ceramika: `
+          <path d="M95 34 H225 C225 68, 200 84, 185 94 H135 C120 84, 95 68, 95 34 Z" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3"/>
+          <rect x="122" y="94" width="76" height="10" rx="3" fill="#0A0A0A"/>
+          <circle cx="122" cy="48" r="6" fill="#FFD400" stroke="#0A0A0A" stroke-width="2"/>
+          <circle cx="160" cy="48" r="6" fill="#FFD400" stroke="#0A0A0A" stroke-width="2"/>
+          <circle cx="198" cy="48" r="6" fill="#FFD400" stroke="#0A0A0A" stroke-width="2"/>
+          <circle cx="141" cy="68" r="7" fill="#0A0A0A"/>
+          <circle cx="141" cy="68" r="3" fill="#FFD400"/>
+          <circle cx="179" cy="68" r="7" fill="#0A0A0A"/>
+          <circle cx="179" cy="68" r="3" fill="#FFD400"/>
+        `,
+        // 6. Twierdza Kłodzko / Baszty
+        twierdza: `
+          <rect x="45" y="64" width="230" height="42" fill="#0A0A0A"/>
+          <rect x="70" y="36" width="38" height="70" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3"/>
+          <rect x="140" y="24" width="44" height="82" fill="#FFD400" stroke="#0A0A0A" stroke-width="3"/>
+          <rect x="215" y="42" width="36" height="64" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3"/>
+          <path d="M70 36 L89 20 L108 36 Z" fill="#FFD400" stroke="#0A0A0A" stroke-width="2.5"/>
+          <path d="M140 24 L162 8 L184 24 Z" fill="#0A0A0A"/>
+          <path d="M215 42 L233 26 L251 42 Z" fill="#FFD400" stroke="#0A0A0A" stroke-width="2.5"/>
+        `,
+        // 7. Kościół Pokoju (Świdnica / Jawor - szachulec i wieża)
+        kosciol_pokoju: `
+          <rect x="65" y="54" width="150" height="50" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3"/>
+          <line x1="65" y1="79" x2="215" y2="79" stroke="#0A0A0A" stroke-width="2.5"/>
+          <line x1="115" y1="54" x2="115" y2="104" stroke="#0A0A0A" stroke-width="2.5"/>
+          <line x1="165" y1="54" x2="165" y2="104" stroke="#0A0A0A" stroke-width="2.5"/>
+          <polygon points="55,54 140,22 225,54" fill="#FFD400" stroke="#0A0A0A" stroke-width="3"/>
+          <rect x="225" y="34" width="32" height="70" fill="#0A0A0A"/>
+          <polygon points="222,34 241,12 260,34" fill="#FFD400" stroke="#0A0A0A" stroke-width="2.5"/>
+        `,
+        // 8. Kopalnia / Miedź / Srebro / Węgiel
+        kopalnia: `
+          <polygon points="160,16 112,72 208,72" fill="none" stroke="#0A0A0A" stroke-width="4"/>
+          <line x1="160" y1="16" x2="160" y2="102" stroke="#0A0A0A" stroke-width="3.5"/>
+          <line x1="128" y1="54" x2="192" y2="54" stroke="#0A0A0A" stroke-width="3"/>
+          <circle cx="196" cy="24" r="10" fill="#FFD400" stroke="#0A0A0A" stroke-width="2.5"/>
+          <rect x="40" y="98" width="240" height="10" fill="#FFD400" stroke="#0A0A0A" stroke-width="2.5"/>
+          <polygon points="62,74 78,56 94,74 78,92" fill="#0A0A0A"/>
+        `,
+        // 9. Uzdrowisko / Źródło / Woda mineralna
+        uzdrowisko: `
+          <path d="M160 22 C135 52, 118 68, 118 84 A42 42 0 0 0 202 84 C202 68, 185 52, 160 22 Z" fill="#FFD400" stroke="#0A0A0A" stroke-width="3"/>
+          <path d="M142 84 A18 18 0 0 0 160 102" fill="none" stroke="#0A0A0A" stroke-width="3" stroke-linecap="round"/>
+          <rect x="45" y="102" width="230" height="8" fill="#0A0A0A"/>
+        `,
+        // 10. Kolej / Górska linia kolejowa / Tunel / Wiadukt
+        kolej: `
+          <rect x="30" y="72" width="260" height="32" fill="#0A0A0A"/>
+          <path d="M70 104 A26 26 0 0 1 122 104" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="2.5"/>
+          <path d="M134 104 A26 26 0 0 1 186 104" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="2.5"/>
+          <path d="M198 104 A26 26 0 0 1 250 104" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="2.5"/>
+          <rect x="95" y="42" width="110" height="26" rx="6" fill="#FFD400" stroke="#0A0A0A" stroke-width="3"/>
+          <rect x="182" y="48" width="16" height="12" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="2"/>
+          <circle cx="115" cy="70" r="7" fill="#0A0A0A" stroke="#FFD400" stroke-width="2"/>
+          <circle cx="165" cy="70" r="7" fill="#0A0A0A" stroke="#FFD400" stroke-width="2"/>
+        `,
+        // 11. Krasnale wrocławskie
+        krasnal: `
+          <polygon points="160,18 134,54 186,54" fill="#FFD400" stroke="#0A0A0A" stroke-width="3"/>
+          <circle cx="160" cy="64" r="14" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3"/>
+          <circle cx="155" cy="62" r="2.2" fill="#0A0A0A"/>
+          <circle cx="165" cy="62" r="2.2" fill="#0A0A0A"/>
+          <path d="M154 70 Q160 75 166 70" fill="none" stroke="#0A0A0A" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="142" y="78" width="36" height="24" rx="6" fill="#0A0A0A"/>
+          <rect x="60" y="102" width="200" height="8" fill="#FFD400" stroke="#0A0A0A" stroke-width="2"/>
+        `,
+        // 12. Pałac / Dwór / Dolina Pałaców
+        palac: `
+          <rect x="65" y="52" width="190" height="46" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3"/>
+          <polygon points="130,52 160,26 190,52" fill="#FFD400" stroke="#0A0A0A" stroke-width="3"/>
+          <rect x="82" y="64" width="16" height="18" fill="#0A0A0A"/>
+          <rect x="112" y="64" width="16" height="18" fill="#0A0A0A"/>
+          <rect x="192" y="64" width="16" height="18" fill="#0A0A0A"/>
+          <rect x="222" y="64" width="16" height="18" fill="#0A0A0A"/>
+          <rect x="148" y="72" width="24" height="26" fill="#FFD400" stroke="#0A0A0A" stroke-width="2.5"/>
+          <rect x="40" y="98" width="240" height="10" fill="#0A0A0A"/>
+        `,
+        // 13. Kompas / Geografia / Region / Mapa
+        mapa: `
+          <circle cx="160" cy="62" r="38" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3"/>
+          <circle cx="160" cy="62" r="30" fill="none" stroke="#0A0A0A" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <polygon points="160,30 168,62 160,56 152,62" fill="#FFD400" stroke="#0A0A0A" stroke-width="2"/>
+          <polygon points="160,94 168,62 160,68 152,62" fill="#0A0A0A"/>
+          <circle cx="160" cy="62" r="4" fill="#FFD400" stroke="#0A0A0A" stroke-width="2"/>
+        `,
+        // 14. Historia / Księga / Herb / Korona
+        historia: `
+          <rect x="75" y="34" width="85" height="64" rx="6" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3"/>
+          <rect x="160" y="34" width="85" height="64" rx="6" fill="#FFD400" stroke="#0A0A0A" stroke-width="3"/>
+          <line x1="160" y1="32" x2="160" y2="100" stroke="#0A0A0A" stroke-width="3.5"/>
+          <line x1="92" y1="52" x2="142" y2="52" stroke="#0A0A0A" stroke-width="2.5"/>
+          <line x1="92" y1="66" x2="136" y2="66" stroke="#0A0A0A" stroke-width="2.5"/>
+          <line x1="178" y1="52" x2="228" y2="52" stroke="#0A0A0A" stroke-width="2.5"/>
+          <polygon points="203,64 212,78 194,78" fill="#0A0A0A"/>
+        `
+      };
+
+
+      const body = scenes[theme] || scenes.mapa;
+      return `
+        <svg viewBox="0 0 320 120" class="w-full h-full" role="img" aria-label="${badgeText}">
+          <rect x="0" y="0" width="320" height="120" fill="#F7F7F5"/>
+          ${body}
+          <g transform="translate(10, 10)">
+            <rect x="0" y="0" width="${Math.min(195, Math.max(82, badgeText.length * 6.8 + 16))}" height="20" rx="5" fill="#0A0A0A"/>
+            <text x="8" y="13.5" fill="#FFD400" font-family="Inter, sans-serif" font-size="9.5" font-weight="800" letter-spacing="0.4">${badgeText}</text>
+          </g>
+        </svg>
+      `;
+    }
+
+
+    /**
+     * =========================================================================
+     * BAZA 40 PYTAŃ O DOLNYM ŚLĄSKU (JĘZYK POLSKI, A / B / C, WYJAŚNIENIA)
+     * =========================================================================
+     */
+    const QUESTIONS_POOL = [
+      {
+        id: 1,
+        category: 'ZAMKI I TWIERDZE',
+        theme: 'ksiaz',
+        badge: 'ZAMEK KSIĄŻ',
+        question: 'W jakim mieście położony jest słynny Zamek Książ, jeden z największych zamków w Polsce?',
+        options: {
+          A: 'W Jeleniej Górze',
+          B: 'W Wałbrzychu',
+          C: 'W Legnicy'
+        },
+        correct: 'B',
+        explanation: 'Zamek Książ znajduje się w wałbrzyskiej dzielnicy Książ, na wysokim skalistym cyplu nad przełomem Pełcznicy.'
+      },
+      {
+        id: 2,
+        category: 'GÓRY I SZCZYTY',
+        theme: 'sniezka',
+        badge: 'KARKONOSZE',
+        question: 'Który szczyt jest najwyższym wzniesieniem Karkonoszy i całego Dolnego Śląska?',
+        options: {
+          A: 'Ślęża',
+          B: 'Szrenica',
+          C: 'Śnieżka'
+        },
+        correct: 'C',
+        explanation: 'Śnieżka (1603 m n.p.m.) to najwyższy szczyt Karkonoszy, Sudetów oraz województwa dolnośląskiego.'
+      },
+      {
+        id: 3,
+        category: 'WROCŁAW I RZEKI',
+        theme: 'odra_most',
+        badge: 'DOLINA ODRY',
+        question: 'Jaka największa rzeka przepływa przez Wrocław i cały Dolny Śląsk?',
+        options: {
+          A: 'Odra',
+          B: 'Bóbr',
+          C: 'Nysa Kłodzka'
+        },
+        correct: 'A',
+        explanation: 'Odra jest główną rzeką regionu, a we Wrocławiu tworzy liczne wyspy i odnogi, nad którymi przerzucono ponad sto mostów.'
+      },
+      {
+        id: 4,
+        category: 'ARCHITEKTURA UNESCO',
+        theme: 'hala_stulecia',
+        badge: 'WROCŁAW • UNESCO',
+        question: 'W którym roku oddano do użytku wrocławską Halę Stulecia, wpisaną na listę UNESCO?',
+        options: {
+          A: 'W 1895 roku',
+          B: 'W 1913 roku',
+          C: 'W 1948 roku'
+        },
+        correct: 'B',
+        explanation: 'Halę Stulecia zaprojektowaną przez Maxa Berga ukończono w 1913 roku z okazji stulecia bitwy pod Lipskiem.'
+      },
+      {
+        id: 5,
+        category: 'RZEMIOSŁO I SZTUKA',
+        theme: 'ceramika',
+        badge: 'CERAMIKA',
+        question: 'Które dolnośląskie miasto słynie na cały świat z ręcznie zdobionej ceramiki (m.in. z motywem „pawich oczek”)?',
+        options: {
+          A: 'Bolesławiec',
+          B: 'Złotoryja',
+          C: 'Oława'
+        },
+        correct: 'A',
+        explanation: 'Bolesławiec to stolica polskiej ceramiki kamionkowej, słynącej z charakterystycznych stempli i kobaltowo-żółto-rdzawych wzorów.'
+      },
+      {
+        id: 6,
+        category: 'FORTYFIKACJE',
+        theme: 'twierdza',
+        badge: 'ZIEMIA KŁODZKA',
+        question: 'W jakim mieście znajduje się potężna Twierdza z rozbudowanym systemem podziemnych chodników minerskich?',
+        options: {
+          A: 'W Kłodzku',
+          B: 'W Trzebnicy',
+          C: 'W Miliczu'
+        },
+        correct: 'A',
+        explanation: 'Twierdza Kłodzko góruje nad miastem i posiada imponujące kazamaty oraz wielokilometrowe podziemne chodniki kontrminerskie.'
+      },
+      {
+        id: 7,
+        category: 'ZABYTKI UNESCO',
+        theme: 'kosciol_pokoju',
+        badge: 'KOŚCIÓŁ POKOJU',
+        question: 'W jakich dwóch dolnośląskich miastach znajdują się wpisane na listę UNESCO Kościoły Pokoju?',
+        options: {
+          A: 'W Legnicy i Głogowie',
+          B: 'W Świdnicy i Jaworze',
+          C: 'W Oleśnicy i Bystrzycy Kłodzkiej'
+        },
+        correct: 'B',
+        explanation: 'Zabytkowe, szachulcowe Kościoły Pokoju w Świdnicy i Jaworze powstały po pokoju westfalskim w XVII wieku.'
+      },
+      {
+        id: 8,
+        category: 'GÓRNICTWO I SUROWCE',
+        theme: 'kopalnia',
+        badge: 'MIEDŹ • LGOM',
+        question: 'Z wydobycia jakiego surowca słynie Legnicko-Głogowski Okręg Miedziowy (m.in. Lubin, Polkowice, Głogów)?',
+        options: {
+          A: 'Rudy miedzi',
+          B: 'Bursztynu',
+          C: 'Soli kamiennej'
+        },
+        correct: 'A',
+        explanation: 'LGOM to jeden z najważniejszych na świecie ośrodków wydobycia i hutnictwa rud miedzi oraz srebra.'
+      },
+      {
+        id: 9,
+        category: 'UZDROWISKA',
+        theme: 'uzdrowisko',
+        badge: 'SUDETY • ZDROJE',
+        question: 'Które z wymienionych miejsc jest znanym dolnośląskim uzdrowiskiem w Sudetach?',
+        options: {
+          A: 'Kudowa-Zdrój',
+          B: 'Bierutów',
+          C: 'Twardogóra'
+        },
+        correct: 'A',
+        explanation: 'Kudowa-Zdrój to popularne uzdrowisko u podnóża Gór Stołowych, znane z wód leczniczych i Pijalni Wód Mineralnych.'
+      },
+      {
+        id: 10,
+        category: 'KOLEJ I TECHNIKA',
+        theme: 'kolej',
+        badge: 'GÓRY SOWIE',
+        question: 'Jak nazywa się słynna kręta górska trasa kolejowa biegnąca przez Góry Sowie między Kłodzkiem a Wałbrzychem?',
+        options: {
+          A: 'Kolej Nadodrzańska',
+          B: 'Kolej Sowiogórska',
+          C: 'Kolej Izerska'
+        },
+        correct: 'B',
+        explanation: 'Kolej Sowiogórska słynie z ostrych łuków, wiaduktów i tuneli, m.in. w okolicach Jedliny-Zdroju i Zagórza Śląskiego.'
+      },
+      {
+        id: 11,
+        category: 'MIEJSKIE IKONY',
+        theme: 'krasnal',
+        badge: 'WROCŁAW',
+        question: 'Jaki symbol stał się jedną z najbardziej rozpoznawalnych atrakcji ulicznych we Wrocławiu?',
+        options: {
+          A: 'Figurki krasnali',
+          B: 'Kamienne lwy',
+          C: 'Drewniane wiatraki'
+        },
+        correct: 'A',
+        explanation: 'Wrocławskie krasnale nawiązują do Pomarańczowej Alternatywy, a dziś liczą już kilkaset figurek rozsianych po mieście.'
+      },
+      {
+        id: 12,
+        category: 'GÓRY I PRZYRODA',
+        theme: 'sniezka',
+        badge: 'GÓRY STOŁOWE',
+        question: 'Który park narodowy na Dolnym Śląsku chroni unikatowe formy skalne, takie jak Szczeliniec Wielki i Błędne Skały?',
+        options: {
+          A: 'Karkonoski Park Narodowy',
+          B: 'Park Narodowy Gór Stołowych',
+          C: 'Bory Dolnośląskie'
+        },
+        correct: 'B',
+        explanation: 'Park Narodowy Gór Stołowych chroni płytowe góry z labiryntami skalnymi i malowniczymi wychodniami piaskowca.'
+      },
+      {
+        id: 13,
+        category: 'ZAMKI I PAŁACE',
+        theme: 'palac',
+        badge: 'KOTLINA JELENIOGÓRSKA',
+        question: 'Jak nazywa się słynny zespół rezydencji położony w Kotlinie Jeleniogórskiej u stóp Karkonoszy?',
+        options: {
+          A: 'Szlak Orlich Gniazd',
+          B: 'Dolina Pałaców i Ogrodów',
+          C: 'Trakt Piastowski'
+        },
+        correct: 'B',
+        explanation: 'Dolina Pałaców i Ogrodów obejmuje kilkadziesiąt zamków, pałaców i dworów, m.in. w Wojanowie, Łomnicy, Staniszowie czy Bukowcu.'
+      },
+      {
+        id: 14,
+        category: 'PRZYRODA I WODA',
+        theme: 'uzdrowisko',
+        badge: 'DOLINA BARYCZY',
+        question: 'Z jakich rozległych akwenów słynie Park Krajobrazowy Dolina Baryczy na północy Dolnego Śląska?',
+        options: {
+          A: 'Z fiordów morskich',
+          B: 'Ze Stawów Milickich',
+          C: 'Z jezior polodowcowych typu tatrzańskiego'
+        },
+        correct: 'B',
+        explanation: 'Stawy Milickie to jeden z największych w Europie kompleksów stawów hodowlanych i ważna ostoja ptactwa wodnego.'
+      },
+      {
+        id: 15,
+        category: 'GÓRY I LEGENDY',
+        theme: 'mapa',
+        badge: 'MASYW ŚLĘŻY',
+        question: 'Która góra położona na południe od Wrocławia nazywana jest często „śląskim Olimpem”?',
+        options: {
+          A: 'Ślęża',
+          B: 'Chełmiec',
+          C: 'Równica'
+        },
+        correct: 'A',
+        explanation: 'Ślęża (718 m n.p.m.) dominuje nad Równiną Wrocławską i była ważnym ośrodkiem dawnych kultów oraz pamiątek kamiennych.'
+      },
+      {
+        id: 16,
+        category: 'MIASTA DOLNEGO ŚLĄSKA',
+        theme: 'twierdza',
+        badge: 'GÓRY BYSTRZYCKIE',
+        question: 'W jakim mieście na Ziemi Kłodzkiej zachował się unikatowy średniowieczny układ urbanistyczny i barokowe kamienice?',
+        options: {
+          A: 'Bystrzyca Kłodzka',
+          B: 'Góra',
+          C: 'Syców'
+        },
+        correct: 'A',
+        explanation: 'Bystrzyca Kłodzka zachowała dawny charakter miasta warownego z zachowanymi fragmentami murów i basztami.'
+      },
+      {
+        id: 17,
+        category: 'KOLEJ I PODRÓŻE',
+        theme: 'kolej',
+        badge: 'GÓRY IZERSKIE',
+        question: 'Jak potocznie nazywa się malownicza trasa kolejowa łącząca Jelenią Górę przez Szklarską Porębę z Harrachovem?',
+        options: {
+          A: 'Kolej Izerska',
+          B: 'Błękitna Strzała',
+          C: 'Kolej Węglowa'
+        },
+        correct: 'A',
+        explanation: 'Kolej Izerska biegnie przez malownicze tereny Gór Izerskich i Karkonoszy, łącząc Dolny Śląsk z Czechami.'
+      },
+      {
+        id: 18,
+        category: 'ZAMKI I TAJEMNICE',
+        theme: 'ksiaz',
+        badge: 'GÓRY SOWIE',
+        question: 'Z jakim potężnym kompleksem podziemnych tuneli z okresu II wojny światowej wiąże się Zamek Książ i Góry Sowie?',
+        options: {
+          A: 'Z kompleksem „Riese”',
+          B: 'Z kopalnią soli „Wieliczka”',
+          C: 'Z twierdzą „Modlin”'
+        },
+        correct: 'A',
+        explanation: 'Kryptonim „Riese” (Olbrzym) to monumentalny projekt podziemnych budowli w Górach Sowich i pod Zamkiem Książ.'
+      },
+      {
+        id: 19,
+        category: 'HISTORIA REGIONU',
+        theme: 'historia',
+        badge: 'DZIEJE ŚLĄSKA',
+        question: 'Jaka dynastia królewska odegrała kluczową rolę w historii Śląska i posiadała w regionie liczne ośrodki władzy?',
+        options: {
+          A: 'Piastowie',
+          B: 'Wazowie',
+          C: 'Sobiescy'
+        },
+        correct: 'A',
+        explanation: 'Piastowie śląscy władali księstwami śląskimi przez stulecia, pozostawiając po sobie zamki, klasztory i miasta.'
+      },
+      {
+        id: 20,
+        category: 'WROCŁAW I ZABYTKI',
+        theme: 'odra_most',
+        badge: 'OSTRÓW TUMSKI',
+        question: 'Jak nazywa się najstarsza, wyspiarska część Wrocławia z katedrą św. Jana Chrzciciela?',
+        options: {
+          A: 'Ostrów Tumski',
+          B: 'Szczepin',
+          C: 'Psie Pole'
+        },
+        correct: 'A',
+        explanation: 'Ostrów Tumski to historyczne serce Wrocławia, gdzie do dziś wieczorami zapalane są tradycyjne gazowe latarnie.'
+      },
+      {
+        id: 21,
+        category: 'GÓRY I SPORTY ZIMOWE',
+        theme: 'sniezka',
+        badge: 'KARKONOSZE',
+        question: 'Który ośrodek w Karkonoszach jest jednym z głównych centrów narciarstwa biegowego i zjazdowego w Polsce?',
+        options: {
+          A: 'Szklarska Poręba (z Polaną Jakuszycką)',
+          B: 'Brzeg Dolny',
+          C: 'Wołów'
+        },
+        correct: 'A',
+        explanation: 'Szklarska Poręba oraz pobliska Polana Jakuszycka słyną ze znakomitych tras biegowych i górskich szlaków.'
+      },
+      {
+        id: 22,
+        category: 'MIASTA I KULTURA',
+        theme: 'historia',
+        badge: 'LEGNICA',
+        question: 'W którym dolnośląskim mieście odbywa się słynny na całą Polskę festiwal teatralny „Legnicki Conversatorium” / „Kontakt” / „Miasto”?',
+        options: {
+          A: 'W Legnicy działa słynny Teatr Modrzejewskiej',
+          B: 'W Legnicy znajduje się Morskie Oko',
+          C: 'Legnica leży nad Bałtykiem'
+        },
+        correct: 'A',
+        explanation: 'Teatr im. Heleny Modrzejewskiej w Legnicy jest ceniony w kraju i za granicą za odważne inscenizacje.'
+      },
+      {
+        id: 23,
+        category: 'ZAMKI NAD BOBREM',
+        theme: 'ksiaz',
+        badge: 'DOLINA BOBRU',
+        question: 'W której miejscowości nad rzeką Bóbr wznosi się malowniczy Zamek Grodziec na bazaltowym wzgórzu?',
+        options: {
+          A: 'W pobliżu Złotoryi i Bolesławca',
+          B: 'W Kłodzku',
+          C: 'W Międzylesiu'
+        },
+        correct: 'A',
+        explanation: 'Zamek Grodziec stoi na wygasłym wulkanie / bazaltowym wzgórzu pomiędzy Bolesławcem a Złotoryją.'
+      },
+      {
+        id: 24,
+        category: 'PRZYRODA I GEOLOGIA',
+        theme: 'mapa',
+        badge: 'KRAINA WYGASŁYCH WULKANÓW',
+        question: 'Jaki region na Dolnym Śląsku określany jest jako „Kraina Wygasłych Wulkanów”?',
+        options: {
+          A: 'Pogórze i Góry Kaczawskie',
+          B: 'Wzgórza Trzebnickie',
+          C: 'Równina Oleśnicka'
+        },
+        correct: 'A',
+        explanation: 'Pogórze i Góry Kaczawskie słyną z dawnej aktywności wulkanicznej, bazaltowych wzgórz i ciekawych form geologicznych.'
+      },
+      {
+        id: 25,
+        category: 'MIASTA GRANICZNE',
+        theme: 'odra_most',
+        badge: 'NYSA ŁUŻYCKA',
+        question: 'Które miasto na Dolnym Śląsku leży nad Nysą Łużycką tuż przy granicy z Niemcami?',
+        options: {
+          A: 'Zgorzelec',
+          B: 'Strzelin',
+          C: 'Góra Kalwaria'
+        },
+        correct: 'A',
+        explanation: 'Zgorzelec leży na prawym brzegu Nysy Łużyckiej, po drugiej stronie rzeki niż niemieckie Görlitz.'
+      },
+      {
+        id: 26,
+        category: 'WROCŁAW I NAUKA',
+        theme: 'historia',
+        badge: 'UNIWERSYTET WROCŁAWSKI',
+        question: 'Jak nazywa się słynna barokowa aula Uniwersytetu Wrocławskiego, zdobiona bogatym malarstwem iluzjonistycznym?',
+        options: {
+          A: 'Aula Leopoldina',
+          B: 'Aula Kopernikańska',
+          C: 'Aula Piastowska'
+        },
+        correct: 'A',
+        explanation: 'Aula Leopoldina to perła baroku w gmachu głównym Uniwersytetu Wrocławskiego nad Odrą.'
+      },
+      {
+        id: 27,
+        category: 'UZDROWISKA SUDECKIE',
+        theme: 'uzdrowisko',
+        badge: 'KOTLINA KŁODZKA',
+        question: 'Które uzdrowisko na Ziemi Kłodzkiej słynie z pijalni wód i Parku Zdrojowego z zabytkową architekturą?',
+        options: {
+          A: 'Polanica-Zdrój',
+          B: 'Prusice',
+          C: 'Wiązów'
+        },
+        correct: 'A',
+        explanation: 'Polanica-Zdrój to jedno z najbardziej znanych uzdrowisk w Kotlinie Kłodzkiej, z rozległym Parkiem Zdrojowym.'
+      },
+      {
+        id: 28,
+        category: 'ZAMKI I WAROWNIE',
+        theme: 'twierdza',
+        badge: 'POGÓRZE IZERSKIE',
+        question: 'Nad jakim zbiornikiem wodnym i rzeką Kwisą wznosi się okazały Zamek Czocha?',
+        options: {
+          A: 'Nad Jeziorem Leśniańskim',
+          B: 'Nad Zalewem Zegrzyńskim',
+          C: 'Nad Jeziorem Solińskim'
+        },
+        correct: 'A',
+        explanation: 'Zamek Czocha położony jest na granitowym cyplu nad Jeziorem Leśniańskim na rzece Kwisie.'
+      },
+      {
+        id: 29,
+        category: 'GÓRNICTWO I HISTORIA',
+        theme: 'kopalnia',
+        badge: 'NOWA RUDA',
+        question: 'W jakim dolnośląskim mieście działa podziemna trasa turystyczna dawnej kopalni węgla kamiennego?',
+        options: {
+          A: 'W Nowej Rudzie',
+          B: 'W Środzie Śląskiej',
+          C: 'W Obornikach Śląskich'
+        },
+        correct: 'A',
+        explanation: 'Podziemna Trasa Turystyczna Kopalni Węgla w Nowej Rudzie pozwala poznać historię górnictwa u podnóża Gór Sowich.'
+      },
+      {
+        id: 30,
+        category: 'WROCŁAW I KULTURA',
+        theme: 'odra_most',
+        badge: 'PANORAMA RACŁAWICKA',
+        question: 'Jakie monumentalne dzieło malarskie można podziwiać w specjalnej rotundzie we Wrocławiu?',
+        options: {
+          A: 'Panoramę Racławicką',
+          B: 'Bitwę pod Grunwaldem',
+          C: 'Stańczyka'
+        },
+        correct: 'A',
+        explanation: 'Panorama Racławicka (15 × 114 m) przedstawia bitwę pod Racławicami z 1794 roku i jest jedną z głównych atrakcji Wrocławia.'
+      },
+      {
+        id: 31,
+        category: 'MIASTA DOLNEGO ŚLĄSKA',
+        theme: 'palac',
+        badge: 'OLEŚNICA',
+        question: 'Które miasto na wschód od Wrocławia szczyci się imponującym Zamkiem Książęcym z renesansowymi krużgankami?',
+        options: {
+          A: 'Oleśnica',
+          B: 'Dzierżoniów',
+          C: 'Bielawa'
+        },
+        correct: 'A',
+        explanation: 'Zamek Książęcy w Oleśnicy to dawna rezydencja książęca z charakterystycznymi dziedzińcami i krużgankami.'
+      },
+      {
+        id: 32,
+        category: 'GÓRY I SZLAKI',
+        theme: 'sniezka',
+        badge: 'GÓRY BIALSKIE',
+        question: 'W jakim paśmie górskim na wschodzie Ziemi Kłodzkiej leży rezerwat przyrody „Puszcza Śnieżnej Białki”?',
+        options: {
+          A: 'W Górach Bialskich',
+          B: 'W Górach Wałbrzyskich',
+          C: 'W Wzgórzach Dalkowskich'
+        },
+        correct: 'A',
+        explanation: 'Góry Bialskie to dzika, zalesiona część Sudetów Wschodnich z rezerwatem Puszczy Śnieżnej Białki.'
+      },
+      {
+        id: 33,
+        category: 'ZABYTKI I ARCHITEKTURA',
+        theme: 'kosciol_pokoju',
+        badge: 'LUBĄŃ',
+        question: 'Jak nazywa się wysoka średniowieczna wieża w Lubaniu, będąca pozostałością dawnego kościoła?',
+        options: {
+          A: 'Wieża Brackiej',
+          B: 'Wieża Trynitarska',
+          C: 'Wieża Mariacka'
+        },
+        correct: 'C',
+        explanation: 'Wieża Mariacka w Lubaniu to wysoka, dominująca nad miastem wieża dawnego kościoła Najświętszej Maryi Panny.'
+      },
+      {
+        id: 34,
+        category: 'SKARBY I TRADYCJA',
+        theme: 'kopalnia',
+        badge: 'ZŁOTORYJA',
+        question: 'Z wydobycia jakiego kruszcu słynie najstarsze udokumentowane miasto w Polsce — Złotoryja?',
+        options: {
+          A: 'Złota',
+          B: 'Platyny',
+          C: 'Uranu'
+        },
+        correct: 'A',
+        explanation: 'Złotoryja słynie z tradycji płukania i wydobywania złota oraz corocznych Mistrzostw Polski w Płukaniu Złota.'
+      },
+      {
+        id: 35,
+        category: 'MIASTA I ZABYTKI',
+        theme: 'palac',
+        badge: 'JAWOR / ŚWIDNICA',
+        question: 'Które miasto na Dolnym Śląsku słynie z okazałego Ratusza w Rynku oraz Katedry św. Stanisława i św. Wacława?',
+        options: {
+          A: 'Świdnica',
+          B: 'Milicz',
+          C: 'Głogów'
+        },
+        correct: 'A',
+        explanation: 'Świdnica ma piękny Rynek z ratuszem oraz gotycką katedrę z jedną z najwyższych wież kościelnych na Śląsku.'
+      },
+      {
+        id: 36,
+        category: 'PRZYRODA I WZGÓRZA',
+        theme: 'mapa',
+        badge: 'WZGÓRZA TRZEBNICKIE',
+        question: 'Jak potocznie nazywane są Wzgórza Trzebnickie na północ od Wrocławia?',
+        options: {
+          A: 'Kocimi Górami',
+          B: 'Górami Diabelskimi',
+          C: 'Białymi Skałami'
+        },
+        correct: 'A',
+        explanation: 'Wzgórza Trzebnickie popularnie nazywa się Kocimi Górami — to morenowe wzgórza z licznymi sadami i lasami.'
+      },
+      {
+        id: 37,
+        category: 'KOLEJ I INŻYNIERIA',
+        theme: 'kolej',
+        badge: 'DOLINA BOBRU',
+        question: 'Jak nazywa się słynny wysoki kamienny most kolejowy nad rzeką Bóbr w Pilchowicach?',
+        options: {
+          A: 'Most Kolejowy w Pilchowicach',
+          B: 'Most Grunwaldzki',
+          C: 'Most Tumski'
+        },
+        correct: 'A',
+        explanation: 'Łukowy most kolejowy w Pilchowicach nad zaporą na Bobrze to jedna z najbardziej efektownych budowli inżynieryjnych regionu.'
+      },
+      {
+        id: 38,
+        category: 'UZDROWISKA KARKONOSKIE',
+        theme: 'uzdrowisko',
+        badge: 'KARKONOSZE',
+        question: 'Które miasto u podnóża Śnieżki słynie m.in. ze sprowadzonej ze Skandynawii drewnianej świątyni Wang?',
+        options: {
+          A: 'Karpacz',
+          B: 'Chojnów',
+          C: 'Węgliniec'
+        },
+        correct: 'A',
+        explanation: 'Karpacz to popularny kurort u stóp Śnieżki, gdzie znajduje się zabytkowa norweska świątynia Wang.'
+      },
+      {
+        id: 39,
+        category: 'MIASTA NAD ODRĄ',
+        theme: 'twierdza',
+        badge: 'GŁOGÓW',
+        question: 'Z jakiej słynnej historycznej obrony z 1109 roku znany jest Głogów?',
+        options: {
+          A: 'Z obrony Głogowa przed wojskami Henryka V',
+          B: 'Z bitwy pod Cedynią',
+          C: 'Z odsieczy wiedeńskiej'
+        },
+        correct: 'A',
+        explanation: 'Obrona Głogowa z 1109 roku to jedno z najsłynniejszych wydarzeń z czasów panowania Bolesława Krzywoustego.'
+      },
+      {
+        id: 40,
+        category: 'WROCŁAW I WODA',
+        theme: 'odra_most',
+        badge: 'WYSPY WROCŁAWIA',
+        question: 'Jak nazywa się zielona wyspa na Odrze we Wrocławiu, na której znajdują się m.in. Hala Stulecia i ogród zoologiczny?',
+        options: {
+          A: 'Wielka Wyspa (m.in. Biskupin, Sępolno, Zalesie)',
+          B: 'Wyspa Słodowa',
+          C: 'Wyspa Daliowa'
+        },
+        correct: 'A',
+        explanation: 'Wielka Wyspa we Wrocławiu obejmuje m.in. Sępolno, Biskupin, Dąbie i Zalesie, gdzie znajdują się m.in. Hala Stulecia i ZOO.'
+      }
+    ];
+
+
+    /**
+     * =========================================================================
+     * ZARZĄDZANIE STANEM APLIKACJI I LOCALSTORAGE
+     * =========================================================================
+     */
+    const STORAGE_KEY_USED_IDS = 'dolny_slask_eska_used_question_ids_v1';
+    const PASS_THRESHOLD = 8; // Wymagane min. 8 z 10 poprawnych odpowiedzi
+    const QUESTIONS_PER_ROUND = 10;
+
+
+    const state = {
+      roundQuestions: [],
+      currentIndex: 0,
+      score: 0,
+      selectedAnswer: null,
+      answered: false
+    };
+
+
+    // Elementy DOM
+    const elStartScreen = document.getElementById('screen-start');
+    const elQuizScreen = document.getElementById('screen-quiz');
+    const elResultScreen = document.getElementById('screen-result');
+    const elPoolStatus = document.getElementById('pool-status-text');
+    const elQuestionCounter = document.getElementById('question-counter');
+    const elCurrentScoreBadge = document.getElementById('current-score-badge');
+    const elProgressBar = document.getElementById('progress-bar');
+    const elQuestionImageBox = document.getElementById('question-image-box');
+    const elQuestionCategory = document.getElementById('question-category');
+    const elQuestionText = document.getElementById('question-text');
+    const elAnswersContainer = document.getElementById('answers-container');
+    const elFeedbackBox = document.getElementById('feedback-box');
+    const elFeedbackIcon = document.getElementById('feedback-icon');
+    const elFeedbackTitle = document.getElementById('feedback-title');
+    const elFeedbackExplanation = document.getElementById('feedback-explanation');
+    const elBtnNext = document.getElementById('btn-next-question');
+    const elBtnNextLabel = document.getElementById('btn-next-label');
+    const elResultCardContent = document.getElementById('result-card-content');
+    const elToastBanner = document.getElementById('toast-banner');
+    const elToastText = document.getElementById('toast-text');
+
+
+    function showToast(message) {
+      elToastText.textContent = message;
+      elToastBanner.classList.remove('hidden');
+    }
+
+
+    function hideToast() {
+      elToastBanner.classList.add('hidden');
+    }
+
+
+    function getUsedQuestionIds() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_USED_IDS);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+
+    function saveUsedQuestionIds(ids) {
+      try {
+        localStorage.setItem(STORAGE_KEY_USED_IDS, JSON.stringify(ids));
+      } catch (err) {
+        // Ignorujemy błędy pamięci w ograniczonych środowiskach
+      }
+    }
+
+
+    function updatePoolStatusUI() {
+      const used = getUsedQuestionIds();
+      const validUsed = used.filter((id) => QUESTIONS_POOL.some((q) => q.id === id));
+      const availableCount = Math.max(0, QUESTIONS_POOL.length - validUsed.length);
+      elPoolStatus.textContent = `${availableCount} z ${QUESTIONS_POOL.length} świeżych pytań w puli`;
+    }
+
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+
+    /**
+     * Losuje 10 pytań z puli 40 pytań, preferując pytania jeszcze niewykorzystane
+     * w poprzednich rundach (zapisanych w localStorage).
+     */
+    function drawRoundQuestions() {
+      let usedIds = getUsedQuestionIds().filter((id) => QUESTIONS_POOL.some((q) => q.id === id));
+      let unusedPool = QUESTIONS_POOL.filter((q) => !usedIds.includes(q.id));
+
+
+      // Jeśli brakuje świeżych pytań do skompletowania 10, dobieramy z pozostałych
+      // i czyścimy historię na kolejną rundę
+      let selected = [];
+      let historyResetNotice = false;
+
+
+      if (unusedPool.length >= QUESTIONS_PER_ROUND) {
+        selected = shuffleArray(unusedPool).slice(0, QUESTIONS_PER_ROUND);
+        const updatedUsed = [...usedIds, ...selected.map((q) => q.id)];
+        saveUsedQuestionIds(updatedUsed);
+      } else {
+        historyResetNotice = true;
+        const part1 = shuffleArray(unusedPool);
+        const remainingNeed = QUESTIONS_PER_ROUND - part1.length;
+        const usedPool = shuffleArray(QUESTIONS_POOL.filter((q) => usedIds.includes(q.id)));
+        const part2 = usedPool.slice(0, remainingNeed);
+        selected = shuffleArray([...part1, ...part2]);
+        // Po wykorzystaniu całej puli zapisujemy tylko pytania z bieżącej rundy
+        saveUsedQuestionIds(selected.map((q) => q.id));
+      }
+
+
+      updatePoolStatusUI();
+      if (historyResetNotice) {
+        showToast('Wykorzystano całą pulę 40 pytań — pula odświeżona na nowe rundy!');
+      }
+      return selected;
+    }
+
+
+    function switchScreen(screenName) {
+      elStartScreen.classList.add('hidden');
+      elQuizScreen.classList.add('hidden');
+      elResultScreen.classList.add('hidden');
+
+
+      if (screenName === 'start') {
+        updatePoolStatusUI();
+        elStartScreen.classList.remove('hidden');
+      } else if (screenName === 'quiz') {
+        elQuizScreen.classList.remove('hidden');
+      } else if (screenName === 'result') {
+        elResultScreen.classList.remove('hidden');
+      }
+    }
+
+
+    function startNewQuiz() {
+      hideToast();
+      state.roundQuestions = drawRoundQuestions();
+      state.currentIndex = 0;
+      state.score = 0;
+      state.selectedAnswer = null;
+      state.answered = false;
+      switchScreen('quiz');
+      renderQuestion();
+    }
+
+
+    function renderQuestion() {
+      const q = state.roundQuestions[state.currentIndex];
+      const qNum = state.currentIndex + 1;
+
+
+      state.selectedAnswer = null;
+      state.answered = false;
+
+
+      elQuestionCounter.textContent = `PYTANIE ${qNum} / ${QUESTIONS_PER_ROUND}`;
+      elCurrentScoreBadge.textContent = `PUNKTY: ${state.score}`;
+      elProgressBar.style.width = `${(qNum / QUESTIONS_PER_ROUND) * 100}%`;
+
+
+      // Unikalna ilustracja SVG powiązana z pytaniem
+      elQuestionImageBox.innerHTML = buildSceneSvg(q.theme, q.badge);
+
+
+      elQuestionCategory.textContent = q.category;
+      elQuestionText.textContent = q.question;
+
+
+      // Ukrycie feedbacku i zablokowanie przycisku "Dalej"
+      elFeedbackBox.classList.add('hidden');
+      elFeedbackBox.className = 'hidden rounded-2xl border-[3px] border-eskaBlack p-3.5 animate-pop';
+
+
+      elBtnNext.disabled = true;
+      elBtnNext.className = 'w-full py-3.5 px-5 rounded-2xl bg-eskaOffWhite text-eskaCharcoal/40 font-black text-sm tracking-wide border-2 border-eskaBlack/30 transition flex items-center justify-center gap-2 cursor-not-allowed';
+      elBtnNextLabel.textContent = 'WYBIERZ A, B LUB C';
+
+
+      // Render przycisków odpowiedzi A, B, C
+      elAnswersContainer.innerHTML = '';
+      ['A', 'B', 'C'].forEach((letter) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.letter = letter;
+        btn.className = 'answer-btn w-full text-left p-3.5 rounded-2xl bg-white hover:bg-eskaYellow/25 text-eskaBlack border-[2.5px] border-eskaBlack shadow-hardSm transition active:translate-y-0.5 flex items-center gap-3 cursor-pointer';
+        btn.innerHTML = `
+          <span class="option-badge w-8 h-8 rounded-xl bg-eskaBlack text-eskaYellow font-black text-sm flex items-center justify-center shrink-0 border border-eskaBlack">
+            ${letter}
+          </span>
+          <span class="option-text text-sm font-bold leading-snug flex-1">${q.options[letter]}</span>
+        `;
+        btn.addEventListener('click', () => handleAnswerSelect(letter));
+        elAnswersContainer.appendChild(btn);
+      });
+    }
+
+
+    function handleAnswerSelect(letter) {
+      if (state.answered) return;
+      state.answered = true;
+      state.selectedAnswer = letter;
+
+
+      const q = state.roundQuestions[state.currentIndex];
+      const isCorrect = letter === q.correct;
+
+
+      if (isCorrect) {
+        state.score += 1;
+        elCurrentScoreBadge.textContent = `PUNKTY: ${state.score}`;
+      }
+
+
+      // Stylizacja przycisków A, B, C
+      const buttons = elAnswersContainer.querySelectorAll('.answer-btn');
+      buttons.forEach((btn) => {
+        const btnLetter = btn.dataset.letter;
+        const badge = btn.querySelector('.option-badge');
+        btn.disabled = true;
+        btn.classList.remove('hover:bg-eskaYellow/25', 'cursor-pointer', 'shadow-hardSm');
+
+
+        if (btnLetter === q.correct) {
+          // Poprawna odpowiedź: mocny żółty + czarne obramowanie i znacznik
+          btn.classList.add('bg-eskaYellow', 'border-[3px]', 'border-eskaBlack', 'shadow-hardSm');
+          badge.classList.remove('bg-eskaBlack', 'text-eskaYellow');
+          badge.classList.add('bg-eskaBlack', 'text-eskaYellowBright');
+          badge.textContent = '✓';
+        } else if (btnLetter === letter && !isCorrect) {
+          // Błędnie wybrana odpowiedź przez użytkownika: czarne tło z białym tekstem i żółtą ramką
+          btn.classList.add('bg-eskaBlack', 'text-white', 'border-[3px]', 'border-eskaBlack');
+          badge.classList.remove('bg-eskaBlack', 'text-eskaYellow');
+          badge.classList.add('bg-white', 'text-eskaBlack');
+          badge.textContent = '✕';
+        } else {
+          btn.classList.add('bg-eskaOffWhite', 'opacity-65');
+        }
+      });
+
+
+      // Wyświetlenie krótkiego wyjaśnienia pod odpowiedzią
+      elFeedbackBox.classList.remove('hidden');
+      if (isCorrect) {
+        elFeedbackBox.classList.add('bg-eskaYellow', 'text-eskaBlack');
+        elFeedbackIcon.textContent = '★';
+        elFeedbackTitle.textContent = 'ŚWIETNIE! POPRAWNA ODPOWIEDŹ (+1 PKT)';
+      } else {
+        elFeedbackBox.classList.add('bg-eskaBlack', 'text-white');
+        elFeedbackIcon.textContent = '!';
+        elFeedbackTitle.textContent = `NIE TYM RAZEM — POPRAWNA TO: ${q.correct}`;
+      }
+      elFeedbackExplanation.textContent = q.explanation;
+
+
+      // Aktywacja przycisku przejścia dalej
+      const isLast = state.currentIndex === QUESTIONS_PER_ROUND - 1;
+      elBtnNext.disabled = false;
+      elBtnNext.className = 'w-full py-4 px-5 rounded-2xl bg-eskaYellow hover:bg-eskaYellowBright text-eskaBlack font-black text-sm tracking-wide border-[3px] border-eskaBlack shadow-hard transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-hardSm flex items-center justify-center gap-2 cursor-pointer';
+      elBtnNextLabel.textContent = isLast ? 'ZOBACZ WYNIK KOŃCOWY →' : 'NASTĘPNE PYTANIE →';
+    }
+
+
+    function handleNextStep() {
+      if (!state.answered) return;
+      if (state.currentIndex < QUESTIONS_PER_ROUND - 1) {
+        state.currentIndex += 1;
+        renderQuestion();
+      } else {
+        renderFinalResult();
+      }
+    }
+
+
+    function generateVoucherCode(score) {
+      const codeNum = (1000 + ((score * 97 + state.roundQuestions.reduce((acc, q) => acc + q.id, 0)) % 8999));
+      return `ESKA-DSL-${score}10-${codeNum}`;
+    }
+
+
+    function renderFinalResult() {
+      switchScreen('result');
+      const passed = state.score >= PASS_THRESHOLD;
+      const voucherCode = generateVoucherCode(state.score);
+
+
+      if (passed) {
+        elResultCardContent.innerHTML = `
+          <!-- Nagłówek zaliczenia -->
+          <div class="rounded-3xl bg-eskaYellow border-[3px] border-eskaBlack p-5 shadow-hard text-center">
+            <div class="inline-block bg-eskaBlack text-eskaYellow text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full mb-2">
+              ZALICZONE • PRÓG OSIĄGNIĘTY
+            </div>
+            <h2 class="text-2xl font-black text-eskaBlack leading-tight">
+              ZALICZONE! JESTEŚ MISTRZEM DOLNEGO ŚLĄSKA!
+            </h2>
+            <div class="mt-3 inline-flex items-baseline gap-1.5 bg-white border-[3px] border-eskaBlack px-5 py-2 rounded-2xl shadow-hardSm">
+              <span class="text-4xl font-black text-eskaBlack">${state.score}</span>
+              <span class="text-lg font-black text-eskaCharcoal">/ ${QUESTIONS_PER_ROUND} PKT</span>
+            </div>
+            <p class="mt-3 text-xs font-bold text-eskaBlack">
+              Wymagane minimum to ${PASS_THRESHOLD}/${QUESTIONS_PER_ROUND} punktów — brawo za świetną znajomość regionu!
+            </p>
+          </div>
+
+
+          <!-- Kupon / karta nagrody od ekipy RADIO ESKA -->
+          <div class="rounded-3xl bg-eskaBlack text-white border-[3px] border-eskaBlack overflow-hidden shadow-hard">
+            <div class="h-3 w-full stripe-yellow-black border-b-2 border-eskaBlack"></div>
+            <div class="p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="bg-eskaYellow text-eskaBlack text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg">
+                  NAGRODA OD EKIPY RADIO ESKA
+                </span>
+                <span class="text-lg" aria-hidden="true">🎁</span>
+              </div>
+
+
+              <h3 class="text-lg font-black text-white leading-snug">
+                Oficjalny certyfikat odbioru nagrody od <span class="text-eskaYellow">RADIO ESKA</span>!
+              </h3>
+
+
+              <p class="text-xs font-semibold text-white/90 leading-relaxed">
+                Pokaż ten ekran ekipie <strong class="text-eskaYellow">Radio ESKA</strong> na stanowisku / wydarzeniu, aby odebrać swoją nagrodę za zaliczenie quizu o Dolnym Śląsku.
+              </p>
+
+
+              <div class="rounded-2xl bg-white text-eskaBlack border-2 border-eskaYellow p-3 flex items-center justify-between gap-2">
+                <div>
+                  <p class="text-[10px] font-black uppercase tracking-wider text-eskaCharcoal/70">KOD POTWIERDZENIA</p>
+                  <p class="text-sm sm:text-base font-black tracking-wide text-eskaBlack">${voucherCode}</p>
+                </div>
+                <span class="bg-eskaYellow text-eskaBlack text-[10px] font-black px-2.5 py-1 rounded-lg border border-eskaBlack shrink-0">
+                  WYNIK ${state.score}/10
+                </span>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        const missing = PASS_THRESHOLD - state.score;
+        elResultCardContent.innerHTML = `
+          <div class="rounded-3xl bg-white border-[3px] border-eskaBlack p-5 shadow-hard text-center">
+            <div class="inline-block bg-eskaBlack text-eskaYellow text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full mb-2">
+              NIE ZALICZONE • BRAKOWAŁO ${missing} ${missing === 1 ? 'PUNKTU' : 'PUNKTÓW'}
+            </div>
+            <h2 class="text-2xl font-black text-eskaBlack leading-tight">
+              NIE ZALICZONE — PRAWIE SIĘ UDAŁO!
+            </h2>
+            <div class="mt-3 inline-flex items-baseline gap-1.5 bg-eskaOffWhite border-[3px] border-eskaBlack px-5 py-2 rounded-2xl shadow-hardSm">
+              <span class="text-4xl font-black text-eskaBlack">${state.score}</span>
+              <span class="text-lg font-black text-eskaCharcoal">/ ${QUESTIONS_PER_ROUND} PKT</span>
+            </div>
+            <p class="mt-3 text-xs sm:text-sm font-semibold text-eskaCharcoal leading-relaxed">
+              Aby zaliczyć quiz i otrzymać nagrodę od ekipy <strong class="text-eskaBlack font-black">Radio ESKA</strong>, musisz zdobyć co najmniej <strong class="text-eskaBlack font-black">${PASS_THRESHOLD} z ${QUESTIONS_PER_ROUND}</strong> poprawnych odpowiedzi.
+            </p>
+          </div>
+
+
+          <div class="rounded-2xl bg-eskaYellow/30 border-2 border-eskaBlack p-4 text-xs font-bold text-eskaBlack">
+            Wskazówka: kliknij przycisk poniżej, aby wylosować <strong>10 nowych pytań</strong> z 40-pytaniowej bazy i spróbować ponownie!
+          </div>
+        `;
+      }
+    }
+
+
+    function resetPoolHistory() {
+      saveUsedQuestionIds([]);
+      updatePoolStatusUI();
+      showToast('Historia pytań została wyczyszczona — wszystkie 40 pytań znów czeka na wylosowanie!');
+    }
+
+
+    // Podpięcie zdarzeń
+    document.getElementById('btn-start-quiz').addEventListener('click', startNewQuiz);
+    document.getElementById('btn-play-again').addEventListener('click', startNewQuiz);
+    document.getElementById('btn-back-start').addEventListener('click', () => {
+      hideToast();
+      switchScreen('start');
+    });
+    document.getElementById('btn-home-top').addEventListener('click', () => {
+      hideToast();
+      switchScreen('start');
+    });
+    document.getElementById('btn-reset-pool').addEventListener('click', resetPoolHistory);
+    document.getElementById('toast-close').addEventListener('click', hideToast);
+    elBtnNext.addEventListener('click', handleNextStep);
+
+
+    // Inicjalizacja początkowa
+    updatePoolStatusUI();
+  </script>
+</body>
+</html>
