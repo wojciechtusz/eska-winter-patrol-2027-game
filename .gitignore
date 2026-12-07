@@ -2,3 +2,15 @@
 .superpowers/
 # kopie wyników z numerami telefonów — nigdy do repozytorium
 *.csv
+
+# klucze do podpisu aplikacji — tylko w sekretach GitHub, nigdy w repozytorium
+*.p12
+*.jks
+*.keystore
+*.pem
+
+# złożona strona i pliki budowy aplikacji
+_site/
+android/app/src/main/assets/www/
+android/**/build/
+android/.gradle/
