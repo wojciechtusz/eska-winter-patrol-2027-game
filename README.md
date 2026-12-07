@@ -1,4 +1,4 @@
-# Retro Snowboard Arcade
+# ESKA Winter Patrol
 
 Gra zręcznościowa na imprezy. Laptop jest podłączony do telewizora, gracz wpisuje imię
 i numer komórki (obowiązkowy, polski numer komórkowy), zaznacza **AKCEPTUJĘ REGULAMIN**, a wynik każdego zjazdu sam zapisuje się w arkuszu Google.
@@ -54,7 +54,7 @@ Sterowanie: strzałki `←` `→`, skok `Spacja`, przyspieszenie `↓`.
 > Jeśli robi to ktoś inny, potem udostępni arkusz właścicielowi (też krok 7).
 
 - [ ] Otwórz w Chrome stronę **https://sheets.new** (zaloguj się na konto Google, jeśli trzeba).
-- [ ] Kliknij u góry **„Arkusz bez nazwy”** i wpisz nazwę, np. **Wyniki snowboard**.
+- [ ] Kliknij u góry **„Arkusz bez nazwy”** i wpisz nazwę, np. **Wyniki ESKA Winter Patrol**.
 - [ ] Z menu wybierz **Rozszerzenia → Apps Script**. Otworzy się nowa karta z edytorem kodu.
 - [ ] Kliknij w okno z kodem, zaznacz wszystko (`Ctrl + A` / `⌘ Cmd + A`) i usuń (`Delete`).
 - [ ] Skopiuj kod skryptu — **jednym z dwóch sposobów**:
@@ -128,7 +128,7 @@ w razie potrzeby wyłącz to w menu **Edycja → Podstawienia → Inteligentne c
 - **Nie czyść** danych przeglądarki, **nie używaj** trybu incognito i **nie przenoś** folderu gry —
   tam są niewysłane wyniki i kopia zapasowa.
 - **Kopia zapasowa:** naciśnij w grze `Ctrl + Shift + E` (na Macu też `⌘ Cmd + Shift + E`) —
-  w folderze Pobrane pojawi się plik `snowboard_wyniki_DATA.csv`.
+  w folderze Pobrane pojawi się plik `eska_winter_patrol_wyniki_DATA.csv`.
   Skrót jest celowo ukryty: w pliku są numery telefonów, więc nie zdradzaj go graczom.
 - W zakładce **Wyniki** nie wstawiaj, nie przesuwaj i nie usuwaj kolumn A–F.
   Usuwanie pojedynczych wierszy jest w porządku. Własne obliczenia rób w osobnej zakładce.
@@ -136,7 +136,7 @@ w razie potrzeby wyłącz to w menu **Edycja → Podstawienia → Inteligentne c
 **Po imprezie — usuń dane graczy z laptopa**
 
 - [ ] Sprawdź, że status pokazuje `SHEETS: POŁĄCZONO ✓` i że wyniki są w arkuszu.
-- [ ] Usuń pliki `snowboard_wyniki_….csv` z folderu Pobrane (i z Kosza).
+- [ ] Usuń pliki `eska_winter_patrol_wyniki_….csv` z folderu Pobrane (i z Kosza).
 - [ ] W Chrome naciśnij `Ctrl + Shift + Delete` (Mac: `⌘ Cmd + Shift + Delete`) → zakres **Od początku** →
       zaznacz tylko **Pliki cookie i inne dane witryn** → **Usuń dane**.
       (To wyloguje Cię też z innych stron na tym laptopie. W arkuszu Google nic się nie zmienia.)
@@ -148,7 +148,7 @@ w razie potrzeby wyłącz to w menu **Edycja → Podstawienia → Inteligentne c
 Nowy wiersz pojawia się w arkuszu kilka sekund po zakończeniu zjazdu — wyniki można oglądać na żywo z dowolnego miejsca.
 
 - **Komputer:** wejdź na **https://sheets.google.com**, zaloguj się kontem, na którym jest arkusz →
-  **Wyniki snowboard** → zakładka **Wyniki**.
+  **Wyniki ESKA Winter Patrol** → zakładka **Wyniki**.
 - **Telefon:** zainstaluj aplikację **Arkusze Google** (Google Play / App Store), zaloguj się tym samym kontem i otwórz arkusz.
 - **Udostępnienie innej osobie** (np. właścicielowi gry): w arkuszu **Udostępnij** (prawy górny róg) →
   adres e-mail tej osoby → **Przeglądający** (tylko podgląd) albo **Edytujący** → **Wyślij**.

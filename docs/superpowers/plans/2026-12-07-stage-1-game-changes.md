@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Rename the game to ESKA WINTER PATROL in ESKA yellow/black, remove effortless play (edges, standing still, jump-mashing), add levels that speed up every 20 s, require a Polish mobile number and a rules tick box.
+**Goal:** Rename the game to ESKA WINTER PATROL (colours unchanged), remove effortless play (edges, standing still, jump-mashing), add levels that speed up every 20 s, require a Polish mobile number and a rules tick box.
 
 **Architecture:** Game rules that can be tested without a browser move into a new pure file `js/rules.js` (levels, row spawning, jump/trick rules, collision, score ceiling). `js/game.js` keeps the run state and calls those rules. Tests run the real `rules.js` + `scores.js` + `game.js` in a Node `vm` sandbox with a fake DOM and a seeded random, and drive "bots" through whole runs to prove the acceptance times.
 
@@ -14,7 +14,7 @@
 
 - The game still opens by double-clicking `index.html` (`file://`): classic `<script src>` files only, no ES modules, no build step.
 - Keep browser storage keys exactly: `retro_snowboard_players_registry_pl`, `retro_snowboard_outbox_pl`.
-- Colours: ESKA yellow `#FFD400`, ESKA black `#0A0A0A`; keep the pixel fonts (Press Start 2P, VT323), the CRT overlay and the 16-bit drawing style.
+- Colours stay exactly as they are (Wojciech, 2026-12-07 — replaces the planned yellow/black); keep the pixel fonts (Press Start 2P, VT323), the CRT overlay and the 16-bit drawing style.
 - Name everywhere players or operators see it: `ESKA WINTER PATROL`.
 - All player-facing text in Polish capitals, matching the current style.
 - `apps-script/Code.gs` behaviour does not change in stage 1 (only its header comment), so no redeploy is needed; `INSTRUKCJA.html` must still embed the exact current `Code.gs` (smoke test).
@@ -420,7 +420,7 @@ test('the next player starts with an empty form and an unticked box', () => {
 
 ---
 
-### Task 7: ESKA WINTER PATROL name and yellow/black look
+### Task 7: ESKA WINTER PATROL name
 
 **Files:**
 - Modify: `index.html` (`<title>ESKA WINTER PATROL</title>`, `<h1>ESKA WINTER PATROL</h1>`, subtitle `★ RADIO ESKA ★`), `css/style.css` (palette), `js/render.js` (colours), `js/scores.js` (CSV name `eska_winter_patrol_wyniki_<date>.csv`), `apps-script/Code.gs` (header line 2: `ESKA WINTER PATROL — zapis wyników do arkusza Google.`), `INSTRUKCJA.html` (title, `<h1>`, menu "see" line, embedded `Code.gs` copy, the "Kod zaczyna się od komentarza…" line, CSV names, suggested sheet name `Wyniki ESKA Winter Patrol`), `README.md` (title, CSV names, suggested sheet name), `tests/smoke.test.js`
@@ -443,10 +443,10 @@ test('the game is called ESKA WINTER PATROL', () => {
 
 - [ ] **Step 2: Run** `node --test tests/smoke.test.js` — Expected: FAIL.
 - [ ] **Step 3: Rename** in all files listed; paste the new `Code.gs` into the guide's `<textarea id="code-gs">` (HTML-escaped, as today).
-- [ ] **Step 4: Restyle:** `:root` palette to ESKA yellow `#FFD400` / black `#0A0A0A` (+ white), replacing orange/blue accents in `css/style.css` and `js/render.js` (rider, gates, ramps, stars, HUD, menu panels, buttons, focus rings). Every text drawn over snow (`floatingTexts`, `levelBanner`) gets a black outline (`strokeText`, 4 px) so yellow stays readable on white.
+- [ ] **Step 4: DROPPED — colours stay exactly as they are (Wojciech, 2026-12-07).** Was: Restyle: `:root` palette to ESKA yellow `#FFD400` / black `#0A0A0A` (+ white), replacing orange/blue accents in `css/style.css` and `js/render.js` (rider, gates, ramps, stars, HUD, menu panels, buttons, focus rings). Every text drawn over snow (`floatingTexts`, `levelBanner`) gets a black outline (`strokeText`, 4 px) so yellow stays readable on white.
 - [ ] **Step 5: Run** `node --test "tests/*.test.js"` — Expected: PASS.
 - [ ] **Step 6: Browser check** (`preview_start` name `game`): screenshot the menu and a run at 1280×720 and at 390×844; yellow text readable on snow; no console errors.
-- [ ] **Step 7: Commit** — `feat: ESKA WINTER PATROL name and ESKA yellow/black look`
+- [ ] **Step 7: Commit** — `feat: rename the game to ESKA WINTER PATROL`
 
 ---
 

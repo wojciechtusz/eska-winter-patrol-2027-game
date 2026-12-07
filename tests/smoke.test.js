@@ -54,3 +54,13 @@ test('guide embeds the current Code.gs', () => {
 test('Code.gs asks only for access to its own spreadsheet', () => {
     assert.match(read('apps-script/Code.gs'), /@OnlyCurrentDoc/);
 });
+
+test('the game is called ESKA WINTER PATROL', () => {
+    const html = read('index.html');
+    assert.match(html, /<title>ESKA WINTER PATROL<\/title>/);
+    assert.match(html, /<h1>ESKA WINTER PATROL<\/h1>/);
+    for (const f of ['index.html', 'INSTRUKCJA.html', 'README.md', 'apps-script/Code.gs', 'js/scores.js']) {
+        assert.doesNotMatch(read(f), /retro snowboard arcade/i, f);
+    }
+    assert.match(read('js/scores.js'), /eska_winter_patrol_wyniki_/);
+});

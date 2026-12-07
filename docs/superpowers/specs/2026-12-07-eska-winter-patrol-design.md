@@ -28,7 +28,7 @@ must be doable from the admin panel or a Polish step-by-step guide.
 | Q8 a | The admin panel opens only for **Google accounts Hubert adds**. Yesterday's setup-screen/Panel-tab design is dropped. |
 | Q9 (rec accepted) | A typical run: **~60–90 s for an average player, 3 min+ for a good one**. Levels every ~20 s: faster, denser, narrower gates, then moving hazards, with a `POZIOM N!` banner. |
 | Q10 a (rec accepted) | The quiz becomes part of this project: same site and sheet, name + phone + try limit, questions edited in the panel, reward codes the panel can check. |
-| Q11 (rec accepted) | Switch to **ESKA yellow/black**, keep the pixel look. |
+| Q11 (changed 2026-12-07) | **Colours stay exactly as they are** (Wojciech, during stage 1 — replaces the accepted yellow/black restyle). Only the name changes. |
 | Q12 a | Backend stays **Google Sheet + Apps Script**, hardened for load (cache for TOP 5, little work per save). |
 | Q13 a | **This repo becomes public**; the website is hosted on **GitHub Pages**. |
 | Q14 a | The APK has **the game inside** (works when Wi-Fi drops), is **built by GitHub in the cloud** and downloaded from the repo's Releases page. Pad buttons are passed to the game by the app itself. |
@@ -149,9 +149,8 @@ the tablet/laptop can run stage 2 at a staffed stand (staff watch who plays).
 
 **Name and look.** `ESKA WINTER PATROL` everywhere players or operators see the name: `<title>`, menu title,
 game-over screen, Code.gs header comment, guide, README, CSV file name. Subtitle under the title: builder's call
-(e.g. `★ RADIO ESKA ★`). Colours switch to ESKA yellow `#FFD400` / black `#0A0A0A` (from the quiz), keeping the
-pixel fonts, CRT overlay and 16-bit drawing. Text drawn over snow (floating score texts, banners) keeps a dark
-outline so yellow stays readable on white. Storage keys keep their old names.
+(e.g. `★ RADIO ESKA ★`). **Colours stay exactly as they are** — no palette change, no restyle (Q11). Storage
+keys keep their old names.
 
 **No safe lane (corners).** Today obstacles never spawn within 75 px of an edge while the rider can ride 34 px
 from it. Fix:
@@ -325,7 +324,7 @@ account must be the owner or an editor of the spreadsheet. So "who can use the p
 sheet with as Edytor" (Q8). Anyone else, and anyone reaching the panel through deployment 1, gets
 `Brak dostępu — poproś właściciela arkusza o udostępnienie`.
 
-Polish, ESKA yellow/black, works on a phone. Sections:
+Polish, in the game's own colours (Q11: colours stay as they are), works on a phone. Sections:
 - **Pulpit:** last contact per stand device and from the website, runs today / total, quiz rounds today / passed,
   TOP 10 with phone numbers (this is where Hubert sees who to call), flagged results count. Each TOP 10 row has
   `UKRYJ` (Q19: cheats, rude names) — sets `UKRYTY` on that result; the TOP 5 updates within a minute.
