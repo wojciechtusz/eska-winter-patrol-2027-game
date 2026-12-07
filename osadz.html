@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Osadzanie gry — ESKA WINTER PATROL</title>
+<style>
+    :root {
+        --ink: #0f1e33;
+        --muted: #4b5d75;
+        --line: #d6e2f0;
+        --bg: #f4f8fc;
+        --card: #ffffff;
+        --orange: #e05e00;
+        --red-soft: #fdecec;
+        --red: #b42318;
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 18px/1.6 -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    main { max-width: 1140px; margin: 0 auto; padding: 32px 20px 80px; }
+    h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; }
+    h2 { font-size: 24px; margin: 40px 0 12px; padding-top: 12px; border-top: 3px solid var(--orange); }
+    .lead { color: var(--muted); margin: 0 0 24px; }
+    .warn {
+        background: var(--red-soft);
+        border: 2px solid var(--red);
+        border-radius: 12px;
+        padding: 14px 18px;
+        font-weight: 600;
+    }
+    .warn small { display: block; font-weight: 400; color: var(--ink); margin-top: 4px; }
+    textarea {
+        width: 100%;
+        min-height: 150px;
+        font: 15px/1.5 ui-monospace, Menlo, Consolas, monospace;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--card);
+        color: var(--ink);
+        resize: vertical;
+    }
+    button {
+        margin-top: 10px;
+        font: inherit;
+        font-weight: 700;
+        color: #fff;
+        background: var(--orange);
+        border: 0;
+        border-radius: 10px;
+        padding: 10px 22px;
+        cursor: pointer;
+    }
+    #copied { margin-left: 12px; color: var(--muted); }
+    ul { padding-left: 22px; }
+    .preview { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+</style>
+</head>
+<body>
+<main>
+    <h1>Osadzanie gry na stronie</h1>
+    <p class="lead">Kod do wklejenia na stronę ESKI. Gra pokazuje się w ramce, a wyniki trafiają do tego samego arkusza co na imprezach.</p>
+
+    <p class="warn">Nie przekazuj tego kodu ESCE przed uruchomieniem etapu 3
+        <small>(limit prób i sprawdzanie wyników w arkuszu muszą działać, zanim gra trafi na stronę z konkursem).</small></p>
+
+    <h2>Kod gry</h2>
+    <textarea id="snippet" readonly spellcheck="false">&lt;div style=&quot;max-width:1100px;margin:0 auto&quot;&gt;&lt;iframe src=&quot;https://wojciechtusz.github.io/eska-gra-hubert/gra.html?embed=1&quot; style=&quot;width:100%;aspect-ratio:16/10;min-height:520px;border:0&quot; allow=&quot;fullscreen; gamepad; autoplay&quot; allowfullscreen title=&quot;ESKA WINTER PATROL&quot;&gt;&lt;/iframe&gt;&lt;/div&gt;</textarea>
+    <button type="button" id="copy">KOPIUJ KOD</button><span id="copied" aria-live="polite"></span>
+
+    <h2>Jak działa gra w ramce</h2>
+    <ul>
+        <li>Najpierw widać kartę z tytułem i przyciskiem <b>ZAGRAJ ▶</b>. Dopóki nikt jej nie naciśnie, gra nie łączy się z arkuszem.</li>
+        <li>Na komputerze i tablecie gra działa w ramce; przycisk <b>PEŁNY EKRAN</b> powiększa ją na cały ekran.</li>
+        <li>Na telefonie <b>ZAGRAJ</b> otwiera grę w nowej karcie, na całym ekranie.</li>
+        <li>W ramce nie ma przycisku <b>◀ MENU</b> (wyboru gra/quiz) — quiz dostanie własny kod.</li>
+    </ul>
+
+    <h2>Podgląd</h2>
+    <div class="preview">
+        <div style="max-width:1100px;margin:0 auto"><iframe src="gra.html?embed=1" style="width:100%;aspect-ratio:16/10;min-height:520px;border:0" allow="fullscreen; gamepad; autoplay" allowfullscreen title="ESKA WINTER PATROL"></iframe></div>
+    </div>
+</main>
+<script>
+    document.getElementById('copy').addEventListener('click', function () {
+        const box = document.getElementById('snippet');
+        const done = function () { document.getElementById('copied').textContent = 'Skopiowano.'; };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(box.value).then(done, function () { box.select(); });
+        } else {
+            box.select();
+            document.execCommand('copy');
+            done();
+        }
+    });
+</script>
+</body>
+</html>

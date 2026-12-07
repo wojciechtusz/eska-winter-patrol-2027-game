@@ -678,6 +678,38 @@ canvas {
     .gamepad-badge { display: none; }
 }
 
+/* Karta startowa gry osadzonej na stronie (gra.html?embed=1) */
+.embed-panel {
+    width: 100%;
+    max-width: 560px;
+    gap: 18px;
+}
+
+.embed-rules {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-family: 'VT323', monospace;
+    font-size: 20px;
+    line-height: 1.15;
+    color: #bae6fd;
+}
+
+.embed-rules li::before {
+    content: '★ ';
+    color: var(--accent-orange-bright);
+}
+
+.embed-rules a {
+    color: var(--accent-orange-bright);
+}
+
+/* W ramce na stronie ESKI nie ma ekranu wyboru gra/quiz — quiz ma własną ramkę. */
+body.embed .top-controls a[href="index.html"] {
+    display: none;
+}
+
 /* Telefon w pionie: jedna kolumna, START bez przewijania (przewija się dopiero TOP 5 pod nim).
    Przyciski u góry w jednym zwartym rzędzie, tytuł w jednej linii pod nimi. */
 @media (max-width: 600px) {

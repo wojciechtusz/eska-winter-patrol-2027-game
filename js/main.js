@@ -41,8 +41,46 @@ document.getElementById('btnFullscreen').addEventListener('click', () => {
     }
 });
 
+// ---------- Gra osadzona na stronie (gra.html?embed=1) ----------
+
+// Jak zaczyna się strona: zwykłe menu, albo — w ramce na stronie ESKI — karta
+// z przyciskiem ZAGRAJ. Na urządzeniu wielkości telefonu ZAGRAJ otwiera grę
+// w nowej karcie (w małej ramce źle się pisze, a iPhone nie da jej pełnego ekranu).
+function pageStart(search, screenW, screenH) {
+    if (!/[?&]embed=1(&|$)/.test(String(search || ''))) return 'menu';
+    return Math.min(screenW, screenH) < 600 ? 'card-newtab' : 'card-inline';
+}
+
+let embedStart = null; // 'card-inline' | 'card-newtab', dopóki widać kartę
+
+function showEmbedCard(mode) {
+    embedStart = mode;
+    document.body.classList.add('embed');
+    document.getElementById('mainMenu').classList.add('hidden');
+    document.getElementById('embedCard').classList.remove('hidden');
+}
+
+// ZAGRAJ: dopiero teraz strona łączy się z arkuszem (TOP 5, wysyłka wyników).
+function embedPlay() {
+    if (embedStart === 'card-newtab') {
+        window.open('gra.html', '_blank', 'noopener');
+        return;
+    }
+    embedStart = null;
+    document.getElementById('embedCard').classList.add('hidden');
+    document.getElementById('mainMenu').classList.remove('hidden');
+    initScores();
+}
+
+document.getElementById('btnEmbedPlay').addEventListener('click', embedPlay);
+
 window.onload = function () {
     initVirtualKeyboard();
-    initScores();
+    const start = pageStart(location.search, screen.width, screen.height);
+    if (start === 'menu') {
+        initScores();
+    } else {
+        showEmbedCard(start);
+    }
     requestAnimationFrame(mainLoop);
 };

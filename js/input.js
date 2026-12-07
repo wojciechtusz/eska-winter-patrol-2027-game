@@ -90,7 +90,11 @@ function pollGamepad(dt) {
     const dpadRight = pad.buttons[15] && pad.buttons[15].pressed;
     const btnRT = pad.buttons[7] && pad.buttons[7].pressed;
 
-    if (gameState === 'MENU') {
+    // Karta „ZAGRAJ” gry osadzonej na stronie (js/main.js): [A] albo START ją naciska.
+    const embedCard = typeof embedStart !== 'undefined' && embedStart;
+    if (embedCard) {
+        if (justPressed(0) || justPressed(9)) embedPlay();
+    } else if (gameState === 'MENU') {
         if (padNavCooldown <= 0) {
             if (dpadLeft || axisX < -0.5) {
                 navigateMenuGrid(-1, 0);
@@ -151,6 +155,14 @@ window.addEventListener('keydown', (e) => {
     if (e.code === 'KeyE' && e.shiftKey && (e.ctrlKey || e.metaKey)) {
         e.preventDefault();
         exportBackupCsv();
+        return;
+    }
+
+    if (typeof embedStart !== 'undefined' && embedStart) {
+        if (e.code === 'Enter' || e.code === 'Space') {
+            e.preventDefault();
+            embedPlay();
+        }
         return;
     }
 
