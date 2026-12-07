@@ -40,6 +40,7 @@ must be doable from the admin panel or a Polish step-by-step guide.
 | Q20 | **One TOP 5 place per phone number.** Quiz: **only the first passing round per phone gets a reward code.** Website winners are **called by ESKA** on their number; the code is the proof. |
 | Q21 | A required **"Akceptuję regulamin" tick box**, saved with each try; ESKA provides the rules link and privacy text (editable in the panel). |
 | Q22 | Tablet and pad models unknown yet; **test on the real devices as soon as stage 2 produces an APK**. |
+| Q23 (2026-12-07, after stage 1 review) | **Same slope on every device**: the playable slope has one fixed size, scaled to fit the screen; spare space shows forest (landscape sides) or holds the HUD and touch buttons (portrait). Makes the shared TOP 5 fair — a bot scored ~108k on a phone, ~42k on a laptop and ~22k on a wide TV with full-width slopes. |
 
 ## Goals
 
@@ -228,8 +229,9 @@ opens the game full-page in a new tab — iPhones can't make an iframe full scre
 a small iframe is clumsy. On larger screens the game plays inside the iframe, with the `PEŁNY EKRAN` button.
 
 **Phone and desktop layout.** The menu works in portrait (fields, TOP 5 and rules stacked, start button
-reachable without scrolling on a ~390 × 700 screen). The game canvas fills the screen; the rider sits higher
-in portrait so there is time to react. On touch devices with no pad, the system keyboard is used for name and
+reachable without scrolling on a ~390 × 700 screen). The slope has one fixed size on every device (Q23), scaled
+to fit: on landscape screens forest fills the sides, in portrait the HUD sits above the slope and the touch
+buttons below it, so every player gets the same reaction distance. On touch devices with no pad, the system keyboard is used for name and
 phone (`type="tel"` gives a number pad) and the pad-style on-screen keyboard is hidden. Sound starts on the
 first tap (browser rule).
 
