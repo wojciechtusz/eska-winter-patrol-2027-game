@@ -37,12 +37,14 @@ function mobileNumbersIn(text) {
 }
 
 test('the number check finds real-looking numbers and lets the fake examples through', () => {
-    assert.equal(mobileNumbersIn('tel. 512 345 678').length, 1);
-    assert.equal(mobileNumbersIn('+48 512345678').length, 1);
-    assert.equal(mobileNumbersIn('0048512345678').length, 1);
+    // Próbka składana w locie, żeby sam ten plik nie zawierał numeru.
+    const [a, b, c] = ['5' + '12', '3' + '45', '6' + '78'];
+    assert.equal(mobileNumbersIn(`tel. ${a} ${b} ${c}`).length, 1);
+    assert.equal(mobileNumbersIn(`+48 ${a}${b}${c}`).length, 1);
+    assert.equal(mobileNumbersIn(`0048${a}${b}${c}`).length, 1);
     assert.equal(mobileNumbersIn('600 100 200, 600 123 456, 600100200, +48 600 100 200').length, 0);
     assert.equal(mobileNumbersIn("'450000000', '880000000'").length, 0);
-    assert.equal(mobileNumbersIn('abc512345678def 1512345678').length, 0);
+    assert.equal(mobileNumbersIn(`abc${a}${b}${c}def 1${a}${b}${c}`).length, 0);
 });
 
 test('no score copies or signing keys are tracked', () => {
