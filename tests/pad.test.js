@@ -108,3 +108,17 @@ test('the touch buttons leave with the end of the run', () => {
     assert.equal(g.run('inputState.touchLeft'), false);
     assert.ok(g.document.body.classList.contains('touch-mode'), 'still a touch screen');
 });
+
+test('the pad badge goes back to "connect a pad" when the app pad disconnects', () => {
+    const g = loadInput();
+    g.run("gameState = 'MENU';");
+    const badge = g.document.getElementById('gamepadBadge');
+    const text = g.document.getElementById('gamepadText');
+    g.ctx.nativePad = { connected: true, id: 'Tablet pad', buttons: Array(17).fill(false), axes: [0, 0, 0, 0] };
+    g.run('pollGamepad(0.016)');
+    assert.ok(badge.classList.contains('connected'));
+    g.ctx.nativePad = { connected: false, id: '', buttons: Array(17).fill(false), axes: [0, 0, 0, 0] };
+    g.run('pollGamepad(0.016)');
+    assert.ok(!badge.classList.contains('connected'));
+    assert.equal(text.textContent, 'PODŁĄCZ PAD LUB UŻYJ KLAWIATURY');
+});

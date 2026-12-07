@@ -59,6 +59,12 @@ function pollGamepad(dt) {
 
     if (!pad) {
         prevPadButtons = [];
+        // Pad z aplikacji na tablet nie wysyła zdarzenia „gamepaddisconnected”.
+        const badge = document.getElementById('gamepadBadge');
+        if (badge.classList.contains('connected')) {
+            badge.classList.remove('connected');
+            document.getElementById('gamepadText').textContent = 'PODŁĄCZ PAD LUB UŻYJ KLAWIATURY';
+        }
         return;
     }
 
