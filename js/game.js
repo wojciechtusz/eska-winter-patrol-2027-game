@@ -34,6 +34,14 @@ let invulnTimer = 0;
 let goTimerInterval = null;
 let emptyNameAttempts = 0;
 
+// Poziomy i pilnowanie, żeby nie dało się jechać bez wysiłku (zasady: js/rules.js)
+let playTime = 0;        // sekundy bieżącego zjazdu
+let level = 1;
+let sinceLanding = 99;   // sekundy od ostatniego lądowania
+let campX = 0;           // gdzie zawodnik „stoi”, jeśli prawie się nie rusza
+let campTime = 0;
+let levelBanner = null;  // { text, life } — napis „POZIOM N!”
+
 // Obiekt snowboardzisty
 const player = {
     x: width / 2,
@@ -45,7 +53,8 @@ const player = {
     spinAngle: 0,
     isAirborne: false,
     trickCount: 0,
-    grabActive: false
+    grabActive: false,
+    launch: 'hop' // 'hop' = podskok z płaskiego, 'ramp' = wybicie ze skoczni
 };
 
 // Tablice obiektów na stoku
@@ -95,79 +104,37 @@ function spawnSnowBurst(x, y, count = 12, color = '#ffffff') {
     }
 }
 
+// Dokłada na dół stoku nowy rząd obiektów (zasady w js/rules.js).
 function spawnRowObjects(spawnY) {
-    const safeMinX = 75;
-    const safeMaxX = Math.max(220, width - 75);
-    const randX = () => safeMinX + Math.random() * (safeMaxX - safeMinX);
-
-    const roll = Math.random();
-    if (roll < 0.22) {
-        // Bramka slalomowa
-        const gateWidth = Math.min(180, width * 0.24);
-        const gx = safeMinX + Math.random() * Math.max(40, safeMaxX - safeMinX - gateWidth);
-        gates.push({
-            x: gx,
-            y: spawnY,
-            width: gateWidth,
-            color: Math.random() < 0.5 ? '#ff6b00' : '#0284c7',
-            passed: false
-        });
-    } else if (roll < 0.38) {
-        // Skocznia + opcjonalna gwiazdka nad nią
-        const rx = randX();
-        ramps.push({
-            x: rx,
-            y: spawnY,
-            w: 76,
-            h: 34,
-            used: false
-        });
-        if (Math.random() < 0.7) {
-            pickups.push({
-                x: rx,
-                y: spawnY - 95,
-                bob: Math.random() * Math.PI * 2,
-                collected: false
-            });
-        }
-    } else {
-        // Przeszkody (drzewa, skały, bałwany)
-        const count = width > 900 ? (Math.random() < 0.45 ? 2 : 1) : 1;
-        for (let i = 0; i < count; i++) {
-            const ox = randX();
-            const types = ['tree', 'tree', 'rock', 'snowman'];
-            const type = types[Math.floor(Math.random() * types.length)];
-            obstacles.push({
-                x: ox,
-                y: spawnY + i * 25,
-                type,
-                hit: false
-            });
-        }
-        if (Math.random() < 0.32) {
-            pickups.push({
-                x: randX(),
-                y: spawnY - 40,
-                bob: Math.random() * Math.PI * 2,
-                collected: false
-            });
-        }
-    }
+    const row = spawnRow({
+        width,
+        level,
+        playerX: player.x,
+        y: spawnY,
+        rng: Math.random,
+        camping: campTime >= CAMP_SECONDS,
+    });
+    obstacles.push(...row.obstacles);
+    ramps.push(...row.ramps);
+    gates.push(...row.gates);
+    pickups.push(...row.pickups);
 }
 
 function triggerJumpOrTrick() {
     if (gameState !== 'PLAYING') return;
 
-    if (!player.isAirborne) {
+    if (canHop({ isAirborne: player.isAirborne, sinceLanding })) {
         player.isAirborne = true;
-        player.vz = 430;
+        player.launch = 'hop';
+        player.trickCount = 0;
+        player.vz = HOP_VZ;
         audio.playJump();
         spawnSnowBurst(player.x, player.y + 8, 10, '#ffffff');
-    } else if (player.z > 18 && player.trickCount < 3) {
+    } else if (canTrick({ isAirborne: player.isAirborne, z: player.z, launch: player.launch, trickCount: player.trickCount })) {
         player.trickCount++;
         player.spinAngle = Math.PI * 2;
         player.grabActive = true;
-        const trickPts = 250 * combo * player.trickCount;
+        const trickPts = trickPoints(player.launch, player.trickCount, combo);
         score += trickPts;
         audio.playTrick();
         addFloatingText(player.x, player.y - player.z - 22, `TRIK 360°! +${trickPts}`, '#ff6b00');
@@ -248,6 +215,11 @@ function startGame() {
     screenShake = 0;
     invulnTimer = 1.0;
     spawnAccumulator = 0;
+    playTime = 0;
+    level = 1;
+    sinceLanding = 99;
+    campTime = 0;
+    levelBanner = null;
 
     player.x = width / 2;
     player.y = height * 0.28;
@@ -259,6 +231,8 @@ function startGame() {
     player.isAirborne = false;
     player.trickCount = 0;
     player.grabActive = false;
+    player.launch = 'hop';
+    campX = player.x;
 
     obstacles = [];
     ramps = [];
@@ -354,12 +328,24 @@ function updateGame(dt) {
 
     if (screenShake > 0) screenShake -= dt;
     if (invulnTimer > 0) invulnTimer -= dt;
+    if (levelBanner) {
+        levelBanner.life -= dt;
+        if (levelBanner.life <= 0) levelBanner = null;
+    }
+
+    playTime += dt;
+    const newLevel = levelForTime(playTime);
+    if (newLevel > level) {
+        level = newLevel;
+        levelBanner = { text: `POZIOM ${level}!`, life: 1.6 };
+        audio.playLevelUp();
+    }
 
     const moveLeft = keysDown['ArrowLeft'] || keysDown['KeyA'] || inputState.padLeft || inputState.touchLeft;
     const moveRight = keysDown['ArrowRight'] || keysDown['KeyD'] || inputState.padRight || inputState.touchRight;
     const tuckDown = keysDown['ArrowDown'] || keysDown['KeyS'] || inputState.padDown || inputState.touchDown;
 
-    baseSpeed = Math.min(520, 250 + distanceTraveled * 0.008);
+    baseSpeed = levelParams(level).speed;
     const targetSpeed = tuckDown ? baseSpeed * 1.28 : baseSpeed;
     currentSpeed += (targetSpeed - currentSpeed) * 4.5 * dt;
 
@@ -380,13 +366,20 @@ function updateGame(dt) {
     player.vx = Math.max(-maxVx, Math.min(maxVx, player.vx));
     player.x += player.vx * dt;
 
-    const edgeMargin = 34;
-    if (player.x < edgeMargin) {
-        player.x = edgeMargin;
+    if (player.x < EDGE_MARGIN) {
+        player.x = EDGE_MARGIN;
         player.vx = 0;
-    } else if (player.x > width - edgeMargin) {
-        player.x = width - edgeMargin;
+    } else if (player.x > width - EDGE_MARGIN) {
+        player.x = width - EDGE_MARGIN;
         player.vx = 0;
+    }
+
+    // Kto prawie się nie rusza, dostaje przeszkody prosto w swój tor (js/rules.js).
+    if (Math.abs(player.x - campX) > CAMP_RADIUS) {
+        campX = player.x;
+        campTime = 0;
+    } else {
+        campTime += dt;
     }
 
     if (player.isAirborne) {
@@ -402,9 +395,11 @@ function updateGame(dt) {
             player.isAirborne = false;
             player.spinAngle = 0;
             player.grabActive = false;
+            sinceLanding = 0;
 
-            if (player.trickCount > 0) {
-                combo = Math.min(10, combo + player.trickCount);
+            const newCombo = comboAfterLanding(combo, player.launch, player.trickCount);
+            if (newCombo > combo) {
+                combo = newCombo;
                 maxCombo = Math.max(maxCombo, combo);
                 addFloatingText(player.x, player.y - 20, `CZYSTE LĄDOWANIE! KOMBO x${combo}`, '#0077b6');
             }
@@ -412,6 +407,7 @@ function updateGame(dt) {
             spawnSnowBurst(player.x, player.y, 10, '#ffffff');
         }
     } else {
+        sinceLanding += dt;
         snowTracks.push({
             x: player.x,
             y: player.y + 10,
@@ -436,7 +432,7 @@ function updateGame(dt) {
     score += (dy * 0.11) * (tuckDown ? 1.5 : 1) * (1 + (combo - 1) * 0.2);
 
     spawnAccumulator += dy;
-    if (spawnAccumulator >= 165) {
+    if (spawnAccumulator >= levelParams(level).rowGap) {
         spawnAccumulator = 0;
         spawnRowObjects(height + 60);
     }
@@ -458,7 +454,9 @@ function updateGame(dt) {
             Math.abs(player.y - r.y) < r.h * 0.65) {
             r.used = true;
             player.isAirborne = true;
-            player.vz = 580;
+            player.launch = 'ramp';
+            player.trickCount = 0;
+            player.vz = RAMP_VZ;
             score += 150 * combo;
             audio.playJump();
             addFloatingText(player.x, player.y - 25, `WYBICIE! +${150 * combo}`, '#ff6b00');
@@ -514,17 +512,17 @@ function updateGame(dt) {
 
     for (let i = obstacles.length - 1; i >= 0; i--) {
         const ob = obstacles[i];
+        const yBefore = ob.y;
         ob.y -= dy;
+        if (ob.vx) ob.x += ob.vx * dt; // narciarz przecina stok
 
-        const hitRadius = ob.type === 'rock' ? 22 : 24;
-        if (!ob.hit && player.z < 34 &&
-            Math.abs(player.x - ob.x) < hitRadius &&
-            Math.abs(player.y - ob.y) < 18) {
+        if (!ob.hit && player.z < CLEAR_HEIGHT &&
+            overlapsRider({ obX: ob.x, obYBefore: yBefore, obYAfter: ob.y, riderX: player.x, riderY: player.y, radius: HIT_RADIUS[ob.type] })) {
             ob.hit = true;
             handlePlayerCrash();
         }
 
-        if (ob.y < -100) obstacles.splice(i, 1);
+        if (ob.y < -100 || ob.x < -60 || ob.x > width + 60) obstacles.splice(i, 1);
     }
 
     for (let i = particles.length - 1; i >= 0; i--) {

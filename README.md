@@ -2,7 +2,8 @@
 
 Gra zręcznościowa na imprezy. Laptop jest podłączony do telewizora, gracz wpisuje imię
 i (nieobowiązkowo) numer telefonu, a wynik każdego zjazdu sam zapisuje się w arkuszu Google.
-Niczego nie trzeba instalować — wystarczy przeglądarka **Google Chrome**.
+Co 20 sekund zjazd przyspiesza (napis **POZIOM** na ekranie), a jazda przy samej krawędzi stoku
+kończy się zderzeniem z drzewami. Niczego nie trzeba instalować — wystarczy przeglądarka **Google Chrome**.
 
 > **Nie trzeba umieć programować.** Przejdź kroki poniżej po kolei i odhaczaj kolejne punkty.
 > Pełna wersja z opisem tego, co powinno pojawić się na ekranie po każdym kroku, jest w pliku
