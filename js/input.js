@@ -120,7 +120,17 @@ function pollGamepad(dt) {
                 handleVirtualKeyPress(KB_KEYS[menuFocusIndex]);
             }
         }
-        if (justPressed(1) || justPressed(2)) {
+        // [B] kasuje znak; przy pustym imieniu i numerze wraca do ekranu startowego
+        // (nie w ramce na stronie ESKI — tam ekranu startowego nie ma). [X] tylko kasuje.
+        if (justPressed(1)) {
+            const empty = !nameInput.value && !phoneInput.value;
+            if (empty && !document.body.classList.contains('embed')) {
+                window.location.href = 'index.html';
+            } else {
+                handleVirtualKeyPress('USUŃ');
+            }
+        }
+        if (justPressed(2)) {
             handleVirtualKeyPress('USUŃ');
         }
         if (justPressed(3)) {
@@ -138,7 +148,7 @@ function pollGamepad(dt) {
             triggerJumpOrTrick();
         }
     } else if (gameState === 'GAMEOVER') {
-        if (justPressed(0) || justPressed(9)) {
+        if (justPressed(0) || justPressed(1) || justPressed(9)) {
             returnToMainMenu();
         }
     }

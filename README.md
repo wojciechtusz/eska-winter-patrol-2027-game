@@ -54,6 +54,7 @@ Coś poszło nie tak? Przejdź na dół do [Coś nie działa?](#coś-nie-działa
 - [ ] Kliknij w grze **PEŁNY EKRAN** (prawy górny róg). Jeśli na imprezie będą i gra, i quiz, naciśnij zamiast tego
       `F11` (Mac: `⌃ Ctrl + ⌘ Cmd + F`) — pełny ekran całej przeglądarki nie wyłącza się przy przejściu do menu lub quizu.
 - [ ] Pad (opcjonalnie): podłącz go do laptopa i naciśnij na nim dowolny przycisk — dopiero wtedy przeglądarka go „zauważy”.
+      W menu gry `[B]` kasuje znak, a przy pustym imieniu i numerze wraca do ekranu startowego; po zjeździe `[B]` (jak `[A]`) wraca do menu.
 - [ ] Kliknij raz w dowolnym miejscu gry, żeby włączyć dźwięk.
 
 Sterowanie: strzałki `←` `→`, skok `Spacja`, przyspieszenie `↓`.
@@ -207,6 +208,7 @@ dlatego skrypty to zwykłe `<script src>` (nie moduły ES), ładowane w tej kole
 | `js/rules.js` | zasady gry: poziomy, rozmieszczanie przeszkód, skoki |
 | `js/game.js` | stan gry, logika zjazdu, start i koniec gry |
 | `js/render.js` | rysowanie na canvas |
+| `js/app.js` | czy strona działa w aplikacji na tablet (wersja z nazwy przeglądarki); w aplikacji ekran startowy pokazuje wersję i tylko kafelek gry |
 | `js/pad.js` | jeden odczyt pada: z przeglądarki (Gamepad API) albo z aplikacji na tablet (`window.nativePad`); ekran dotykowy bez pada → przyciski dotykowe i klawiatura telefonu |
 | `js/input.js` | pad, klawiatura (w tym Ctrl+Shift+E), dotyk |
 | `js/main.js` | pętla gry i start |
