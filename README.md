@@ -4,6 +4,9 @@ Gra zręcznościowa na imprezy. Laptop jest podłączony do telewizora, gracz wp
 i (nieobowiązkowo) numer telefonu, a wynik każdego zjazdu sam zapisuje się w arkuszu Google.
 Niczego nie trzeba instalować — wystarczy przeglądarka **Google Chrome**.
 
+Po otwarciu `index.html` pojawia się ekran startowy: **A — gra** albo **B — DOLNY ŚLĄSK QUIZ × RADIO ESKA**.
+Na dole jest link do **projektu regulaminu** (`regulamin.html`) — pola zaznaczone na żółto uzupełnia organizator.
+
 > **Nie trzeba umieć programować.** Przejdź kroki poniżej po kolei i odhaczaj kolejne punkty.
 > Pełna wersja z opisem tego, co powinno pojawić się na ekranie po każdym kroku, jest w pliku
 > **`INSTRUKCJA.html`** w pobranym folderze (otwórz go dwuklikiem — otworzy się w przeglądarce).
@@ -29,19 +32,24 @@ Coś poszło nie tak? Przejdź na dół do [Coś nie działa?](#coś-nie-działa
   - **Mac:** kliknij plik dwa razy — obok pojawi się rozpakowany folder.
 - [ ] Przenieś **cały rozpakowany folder** na Pulpit laptopa, na którym będzie gra.
 
-✅ W folderze są pliki `index.html` i `INSTRUKCJA.html` oraz podfoldery `css`, `js` i `apps-script`.
+✅ W folderze są pliki `index.html`, `gra.html`, `regulamin.html` i `INSTRUKCJA.html` oraz podfoldery `css`, `js`, `quiz` i `apps-script`.
 
 ⚠️ Nie uruchamiaj gry z wnętrza pliku `.zip` i nie kopiuj samego `index.html` — potrzebny jest cały folder.
 
 ## Krok 2 — Uruchom grę
 
 - [ ] Otwórz `index.html` w Chrome: prawy przycisk → **Otwórz za pomocą** → **Google Chrome**.
+      Pojawi się ekran startowy **WYBIERZ ZABAWĘ**: **A — GRA** i **B — QUIZ**.
+- [ ] Kliknij **A — GRA** (albo naciśnij klawisz `A`; padem: krzyżak i `[A]`).
+      **B** (klawisz `B`) otwiera quiz o Dolnym Śląsku — **quiz potrzebuje internetu**.
+      W grze i quizie przycisk **◀ MENU** (prawy górny róg) wraca do ekranu startowego.
 - [ ] Pod pomarańczowym przyciskiem **▶ START ZJAZDU** widać
       `SHEETS: BRAK ADRESU W config.js (ZAPIS LOKALNY)` — **na tym etapie to normalne**, arkusz podłączysz w krokach 3–4.
 - [ ] Podłącz telewizor kablem HDMI i ustaw ten sam obraz na laptopie i TV:
   - **Windows:** naciśnij `Win + P` → **Duplikuj**.
   - **Mac:** Ustawienia systemowe → **Monitory** → przy telewizorze wybierz **Odbij lustrzanie**.
-- [ ] Kliknij w grze **PEŁNY EKRAN** (prawy górny róg).
+- [ ] Kliknij w grze **PEŁNY EKRAN** (prawy górny róg). Jeśli na imprezie będą i gra, i quiz, naciśnij zamiast tego
+      `F11` (Mac: `⌃ Ctrl + ⌘ Cmd + F`) — pełny ekran całej przeglądarki nie wyłącza się przy przejściu do menu lub quizu.
 - [ ] Pad (opcjonalnie): podłącz go do laptopa i naciśnij na nim dowolny przycisk — dopiero wtedy przeglądarka go „zauważy”.
 - [ ] Kliknij raz w dowolnym miejscu gry, żeby włączyć dźwięk.
 
@@ -177,7 +185,11 @@ Więcej przypadków jest w `INSTRUKCJA.html` (sekcja „Coś nie działa?”).
 
 ## Dla programistów
 
-Gra działa bez serwera i bez budowania — `index.html` otwierany prosto z dysku (`file://`),
+Pliki stron: `index.html` — ekran startowy (A — gra, B — quiz), `gra.html` — gra, `quiz/index.html` — quiz
+(jeden plik, na razie w takiej postaci, w jakiej przyszedł; wygląd z Tailwind CDN, więc potrzebuje internetu),
+`regulamin.html` — projekt regulaminu, do uzupełnienia przez organizatora.
+
+Gra działa bez serwera i bez budowania — `gra.html` otwierany prosto z dysku (`file://`),
 dlatego skrypty to zwykłe `<script src>` (nie moduły ES), ładowane w tej kolejności:
 
 | Plik | Co robi |

@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RADIO ESKA — GRA I QUIZ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --yellow: #ffd400;
+            --black: #0a0a0a;
+            --charcoal: #161616;
+            --white: #ffffff;
+            --off-white: #f7f7f5;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body { height: 100%; }
+
+        body {
+            min-height: 100%;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--black);
+            background-image: radial-gradient(rgba(255, 212, 0, 0.16) 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--white);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px clamp(16px, 4vw, 40px);
+            border-bottom: 3px solid var(--yellow);
+            background: var(--black);
+        }
+
+        .badge {
+            font-weight: 900;
+            font-size: 13px;
+            letter-spacing: 0.08em;
+            background: var(--yellow);
+            color: var(--black);
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .topbar span:last-child {
+            font-weight: 800;
+            font-size: 12px;
+            letter-spacing: 0.12em;
+            color: var(--yellow);
+        }
+
+        main {
+            flex: 1;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: clamp(18px, 4vh, 44px) clamp(16px, 4vw, 40px);
+            display: flex;
+            flex-direction: column;
+            gap: clamp(16px, 3vh, 32px);
+        }
+
+        h1 {
+            font-family: 'Press Start 2P', monospace;
+            font-weight: 400;
+            font-size: clamp(18px, 3.2vw, 34px);
+            line-height: 1.3;
+            color: var(--yellow);
+            text-align: center;
+            text-shadow: 3px 3px 0 var(--charcoal);
+        }
+
+        .tiles {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: clamp(16px, 3vw, 36px);
+        }
+
+        .tile {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            border: 4px solid var(--yellow);
+            border-radius: 24px;
+            overflow: hidden;
+            text-decoration: none;
+            box-shadow: 6px 6px 0 var(--yellow);
+            transition: transform 0.12s, box-shadow 0.12s, outline-color 0.12s;
+            outline: 5px solid transparent;
+            outline-offset: 5px;
+        }
+
+        .tile-game { background: var(--black); color: var(--white); }
+        .tile-quiz { background: var(--yellow); color: var(--black); border-color: var(--black); box-shadow: 6px 6px 0 var(--white); }
+
+        .tile.is-selected, .tile:focus-visible {
+            outline-color: var(--white);
+            transform: translate(-3px, -3px);
+            box-shadow: 9px 9px 0 var(--yellow);
+        }
+
+        .tile-quiz.is-selected, .tile-quiz:focus-visible { box-shadow: 9px 9px 0 var(--white); }
+
+        .tile:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--yellow); }
+
+        .art {
+            flex: 1;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 4px solid var(--yellow);
+        }
+
+        .tile-quiz .art { border-bottom-color: var(--black); background: var(--off-white); }
+
+        .art svg { width: 100%; height: 100%; max-height: 260px; display: block; }
+
+        .text { padding: clamp(14px, 2.4vh, 24px) clamp(16px, 2vw, 26px); }
+
+        .kicker {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 900;
+            font-size: clamp(13px, 1.4vw, 16px);
+            letter-spacing: 0.14em;
+        }
+
+        .letter {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(20px, 2.4vw, 30px);
+            line-height: 1;
+            padding: 10px 11px 9px 13px;
+            border-radius: 10px;
+            border: 3px solid currentColor;
+        }
+
+        .tile-game .letter { background: var(--yellow); color: var(--black); border-color: var(--yellow); }
+        .tile-quiz .letter { background: var(--black); color: var(--yellow); border-color: var(--black); }
+
+        .title {
+            margin-top: 12px;
+            font-weight: 900;
+            font-size: clamp(22px, 2.8vw, 36px);
+            line-height: 1.05;
+            letter-spacing: -0.01em;
+        }
+
+        .tile-game .title { color: var(--yellow); }
+
+        .desc {
+            margin-top: 8px;
+            font-weight: 600;
+            font-size: clamp(14px, 1.4vw, 17px);
+            line-height: 1.4;
+        }
+
+        .tile-game .desc { color: #e5e5e5; }
+
+        .cta {
+            display: inline-block;
+            margin-top: 14px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(11px, 1.1vw, 14px);
+            padding: 12px 16px;
+            border-radius: 10px;
+        }
+
+        .tile-game .cta { background: var(--yellow); color: var(--black); }
+        .tile-quiz .cta { background: var(--black); color: var(--yellow); }
+
+        footer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px 24px;
+            padding: 14px clamp(16px, 4vw, 40px);
+            border-top: 2px solid var(--charcoal);
+            background: var(--black);
+            font-size: 13px;
+            font-weight: 600;
+            color: #bdbdbd;
+        }
+
+        footer a { color: var(--yellow); font-weight: 800; }
+        footer a:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+
+        kbd {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            color: var(--white);
+            border: 2px solid #555;
+            border-radius: 5px;
+            padding: 3px 5px;
+        }
+
+        /* Telefon w pionie i wąskie okna: kafelki jeden pod drugim */
+        @media (max-width: 720px) {
+            .tiles { grid-template-columns: 1fr; }
+            .art { flex: none; height: 130px; min-height: 0; }
+            .hint { display: none; }
+            .tile { outline-width: 3px; outline-offset: 3px; }
+            .tile.is-selected, .tile:focus-visible { transform: none; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .tile { transition: none; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="topbar">
+    <span class="badge">RADIO ESKA</span>
+    <span>GRA · QUIZ</span>
+</header>
+
+<main>
+    <h1>WYBIERZ ZABAWĘ</h1>
+
+    <div class="tiles">
+        <a id="tileGame" class="tile tile-game is-selected" href="gra.html" aria-label="A — gra ESKA WINTER PATROL">
+            <div class="art" aria-hidden="true">
+                <!-- Stok: śnieg, choinki, bramka i snowboardzista w barwach ESKA -->
+                <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">
+                    <rect width="320" height="180" fill="#0a0a0a"/>
+                    <g fill="#ffd400" opacity="0.5">
+                        <rect x="30" y="22" width="3" height="3"/><rect x="96" y="40" width="3" height="3"/>
+                        <rect x="170" y="16" width="3" height="3"/><rect x="250" y="34" width="3" height="3"/>
+                        <rect x="292" y="12" width="3" height="3"/><rect x="132" y="62" width="3" height="3"/>
+                    </g>
+                    <polygon points="0,180 0,120 120,70 200,96 320,52 320,180" fill="#ffffff"/>
+                    <polygon points="0,180 0,150 140,104 320,120 320,180" fill="#f0f7ff"/>
+                    <g fill="#0a0a0a">
+                        <polygon points="40,128 54,96 68,128"/><rect x="51" y="128" width="6" height="8"/>
+                        <polygon points="70,120 82,92 94,120"/><rect x="79" y="120" width="6" height="7"/>
+                        <polygon points="262,96 276,64 290,96"/><rect x="273" y="96" width="6" height="8"/>
+                    </g>
+                    <rect x="196" y="100" width="3" height="26" fill="#0a0a0a"/><rect x="199" y="100" width="14" height="9" fill="#ffd400" stroke="#0a0a0a" stroke-width="1.5"/>
+                    <rect x="236" y="104" width="3" height="26" fill="#0a0a0a"/><rect x="239" y="104" width="14" height="9" fill="#0a0a0a"/>
+                    <g transform="translate(150 116) rotate(-14)">
+                        <rect x="-26" y="18" width="52" height="7" rx="3.5" fill="#0a0a0a"/>
+                        <rect x="-8" y="-14" width="16" height="32" rx="6" fill="#ffd400" stroke="#0a0a0a" stroke-width="2.5"/>
+                        <rect x="-7" y="-6" width="14" height="9" fill="#0a0a0a"/>
+                        <rect x="-9" y="-28" width="18" height="15" rx="4" fill="#ffd400" stroke="#0a0a0a" stroke-width="2"/>
+                        <rect x="-6" y="-24" width="12" height="5" fill="#0a0a0a"/>
+                    </g>
+                    <path d="M112 150 Q 132 140 150 140" stroke="#cfe3f5" stroke-width="4" fill="none" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div class="text">
+                <div class="kicker"><span class="letter">A</span><span>GRA</span></div>
+                <div class="title">ESKA WINTER PATROL</div>
+                <p class="desc">Zjedź jak najdalej: omijaj przeszkody, przejeżdżaj bramki, skacz z ramp i zbieraj gwiazdki.</p>
+                <span class="cta">ZAGRAJ ▶</span>
+            </div>
+        </a>
+
+        <a id="tileQuiz" class="tile tile-quiz" href="quiz/index.html" aria-label="B — DOLNY ŚLĄSK QUIZ">
+            <div class="art" aria-hidden="true">
+                <!-- Karta quizu: pytanie i trzy odpowiedzi -->
+                <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet">
+                    <rect x="62" y="18" width="196" height="146" rx="16" fill="#ffffff" stroke="#0a0a0a" stroke-width="4"/>
+                    <rect x="62" y="18" width="196" height="40" rx="16" fill="#0a0a0a"/>
+                    <rect x="62" y="42" width="196" height="16" fill="#0a0a0a"/>
+                    <text x="160" y="47" text-anchor="middle" font-family="'Press Start 2P', monospace" font-size="20" fill="#ffd400">?</text>
+                    <g font-family="'Press Start 2P', monospace" font-size="10">
+                        <rect x="78" y="70" width="164" height="22" rx="7" fill="#f7f7f5" stroke="#0a0a0a" stroke-width="2.5"/>
+                        <text x="92" y="86" fill="#0a0a0a">A</text><rect x="110" y="79" width="90" height="5" rx="2.5" fill="#0a0a0a" opacity="0.35"/>
+                        <rect x="78" y="99" width="164" height="22" rx="7" fill="#ffd400" stroke="#0a0a0a" stroke-width="2.5"/>
+                        <text x="92" y="115" fill="#0a0a0a">B</text><rect x="110" y="108" width="74" height="5" rx="2.5" fill="#0a0a0a"/>
+                        <text x="224" y="115" fill="#0a0a0a">✓</text>
+                        <rect x="78" y="128" width="164" height="22" rx="7" fill="#f7f7f5" stroke="#0a0a0a" stroke-width="2.5"/>
+                        <text x="92" y="144" fill="#0a0a0a">C</text><rect x="110" y="137" width="100" height="5" rx="2.5" fill="#0a0a0a" opacity="0.35"/>
+                    </g>
+                </svg>
+            </div>
+            <div class="text">
+                <div class="kicker"><span class="letter">B</span><span>QUIZ</span></div>
+                <div class="title">DOLNY ŚLĄSK QUIZ</div>
+                <p class="desc">10 pytań o zamki, szczyty, miasta i zabytki Dolnego Śląska. Zalicz 8 z 10 i odbierz nagrodę od Radia ESKA.</p>
+                <span class="cta">ROZPOCZNIJ ▶</span>
+            </div>
+        </a>
+    </div>
+</main>
+
+<footer>
+    <a href="regulamin.html">Regulamin konkursu</a>
+    <span class="hint">Wybór: <kbd>A</kbd> / <kbd>B</kbd> lub strzałki i <kbd>ENTER</kbd> · Pad: krzyżak i <kbd>[A]</kbd></span>
+</footer>
+
+<script>
+    // Wybór kafelka klawiaturą, padem i myszą. Linki działają też bez tego skryptu.
+    (function () {
+        const tiles = [document.getElementById('tileGame'), document.getElementById('tileQuiz')];
+        let selected = 0;
+
+        function select(index) {
+            selected = (index + tiles.length) % tiles.length;
+            tiles.forEach((t, i) => t.classList.toggle('is-selected', i === selected));
+        }
+
+        function open(index) {
+            window.location.href = tiles[index].getAttribute('href');
+        }
+
+        tiles.forEach((tile, i) => {
+            tile.addEventListener('mouseenter', () => select(i));
+            tile.addEventListener('focus', () => select(i));
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.altKey || e.ctrlKey || e.metaKey) return;
+            if (e.code === 'KeyA') { e.preventDefault(); open(0); }
+            else if (e.code === 'KeyB') { e.preventDefault(); open(1); }
+            else if (['ArrowLeft', 'ArrowUp'].includes(e.code)) { e.preventDefault(); select(selected - 1); }
+            else if (['ArrowRight', 'ArrowDown'].includes(e.code)) { e.preventDefault(); select(selected + 1); }
+            else if (e.code === 'Enter' || e.code === 'Space') {
+                const el = document.activeElement;
+                if (el && el.tagName === 'A' && !tiles.includes(el)) return; // np. link do regulaminu
+                e.preventDefault();
+                open(selected);
+            }
+        });
+
+        // Pad: krzyżak lub lewa gałka zmienia wybór, [A] albo START otwiera.
+        // Po wejściu na stronę czekamy, aż wszystkie przyciski zostaną puszczone,
+        // żeby przycisk wciśnięty jeszcze w grze nie otworzył od razu kafelka.
+        let armed = false;
+        let previous = {};
+
+        function padState(pad) {
+            const b = (i) => !!(pad.buttons[i] && pad.buttons[i].pressed);
+            const x = pad.axes[0] || 0;
+            const y = pad.axes[1] || 0;
+            return {
+                prev: b(14) || b(12) || x < -0.6 || y < -0.6,
+                next: b(15) || b(13) || x > 0.6 || y > 0.6,
+                go: b(0) || b(9),
+                any: pad.buttons.some((btn) => btn.pressed),
+            };
+        }
+
+        function pollPads() {
+            const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+            for (const pad of pads) {
+                if (!pad) continue;
+                const now = padState(pad);
+                const before = previous[pad.index] || {};
+                if (!armed) {
+                    if (!now.any) armed = true;
+                } else {
+                    if (now.prev && !before.prev) select(selected - 1);
+                    if (now.next && !before.next) select(selected + 1);
+                    if (now.go && !before.go) open(selected);
+                }
+                previous[pad.index] = now;
+            }
+            requestAnimationFrame(pollPads);
+        }
+
+        requestAnimationFrame(pollPads);
+    })();
+</script>
+</body>
+</html>

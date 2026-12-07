@@ -1,5 +1,5 @@
 // Szybkie testy struktury projektu: czy każdy plik JS da się wczytać
-// i czy index.html ładuje skrypty i style w dobrej kolejności.
+// i czy gra.html ładuje skrypty i style w dobrej kolejności.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -30,14 +30,14 @@ test('every js file parses', () => {
     }
 });
 
-test('index.html loads scripts in order', () => {
-    const html = read('index.html');
+test('gra.html loads scripts in order', () => {
+    const html = read('gra.html');
     const srcs = [...html.matchAll(/<script\s+src="([^"]+)"/g)].map((m) => m[1]);
     assert.deepEqual(srcs, SCRIPT_ORDER);
 });
 
-test('index.html links the stylesheet', () => {
-    assert.match(read('index.html'), /<link rel="stylesheet" href="css\/style\.css">/);
+test('gra.html links the stylesheet', () => {
+    assert.match(read('gra.html'), /<link rel="stylesheet" href="css\/style\.css">/);
 });
 
 test('guide embeds the current Code.gs', () => {

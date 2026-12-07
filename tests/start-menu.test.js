@@ -1,0 +1,47 @@
+// Ekran startowy (A — gra, B — quiz), quiz i regulamin: czy wszystko jest
+// na miejscu i czy linki prowadzą do istniejących plików.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT = path.join(__dirname, '..');
+const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+const exists = (rel) => fs.existsSync(path.join(ROOT, rel));
+const hrefs = (html) => [...html.matchAll(/href="([^"#]+)"/g)].map((m) => m[1]).filter((h) => !/^https?:/.test(h));
+
+test('start screen offers A — game and B — quiz', () => {
+    const html = read('index.html');
+    assert.match(html, /<a[^>]+id="tileGame"[^>]+href="gra\.html"/);
+    assert.match(html, /<a[^>]+id="tileQuiz"[^>]+href="quiz\/index\.html"/);
+    assert.ok(exists('gra.html'), 'gra.html is missing');
+    assert.ok(exists('quiz/index.html'), 'quiz/index.html is missing');
+});
+
+test('the game lives in gra.html and still loads its own files', () => {
+    const html = read('gra.html');
+    assert.match(html, /<canvas id="gameCanvas">/);
+    assert.match(html, /<link rel="stylesheet" href="css\/style\.css">/);
+});
+
+test('game and quiz lead back to the start screen', () => {
+    assert.ok(hrefs(read('gra.html')).includes('index.html'), 'gra.html has no link to index.html');
+    assert.ok(hrefs(read('quiz/index.html')).includes('../index.html'), 'quiz has no link to ../index.html');
+});
+
+test('regulamin exists and is linked from the start screen and the quiz', () => {
+    assert.ok(exists('regulamin.html'), 'regulamin.html is missing');
+    assert.match(read('regulamin.html'), /<h1>[^<]*Regulamin/i);
+    assert.ok(hrefs(read('index.html')).includes('regulamin.html'));
+    assert.ok(hrefs(read('quiz/index.html')).includes('../regulamin.html'));
+});
+
+test('every local link on the new pages points to a file that exists', () => {
+    for (const page of ['index.html', 'quiz/index.html', 'regulamin.html']) {
+        const dir = path.dirname(page);
+        for (const href of hrefs(read(page))) {
+            const target = path.normalize(path.join(dir, href.split('?')[0]));
+            assert.ok(exists(target), `${page} → ${href} (no ${target})`);
+        }
+    }
+});
