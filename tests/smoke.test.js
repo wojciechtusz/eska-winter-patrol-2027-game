@@ -66,3 +66,44 @@ test('the game is called ESKA WINTER PATROL', () => {
     }
     assert.match(read('js/scores.js'), /eska_winter_patrol_wyniki_/);
 });
+
+// Sekcja przewodnika od nagłówka do następnego nagłówka tego samego poziomu.
+const htmlSection = (html, id) => (html.match(new RegExp(`<h2 id="${id}"[\\s\\S]*?(?=<h2 |</main>|$)`)) || [''])[0];
+const mdSection = (md, re) => (md.match(new RegExp(`^## [^\\n]*${re.source}[\\s\\S]*?(?=^## |(?![\\s\\S]))`, 'm')) || [''])[0];
+
+test('both guides cover the website, the tablet app and embedding', () => {
+    const guide = read('INSTRUKCJA.html');
+    const readme = read('README.md');
+    for (const id of ['strona', 'tablet', 'osadzanie']) {
+        assert.ok(htmlSection(guide, id), `INSTRUKCJA.html has no #${id} section`);
+        assert.match(guide, new RegExp(`<a href="#${id}">`), `INSTRUKCJA.html contents do not link #${id}`);
+    }
+    for (const re of [/Strona internetowa/, /Tablet/, /Osadzanie/]) {
+        assert.ok(mdSection(readme, re), `README.md has no "## …${re.source}…" section`);
+    }
+});
+
+test('the tablet guides say to wait for unsent results and never to uninstall', () => {
+    const sections = {
+        'INSTRUKCJA.html #tablet': htmlSection(read('INSTRUKCJA.html'), 'tablet'),
+        'README.md ## Tablet': mdSection(read('README.md'), /Tablet/),
+    };
+    for (const [name, text] of Object.entries(sections)) {
+        assert.ok(text.includes('NIEWYSŁANE'), `${name}: no word about unsent results`);
+        assert.ok(text.includes('SHEETS: POŁĄCZONO ✓'), `${name}: no "SHEETS: POŁĄCZONO ✓" check before the update`);
+        assert.match(text, /nie odinstalowuj/i, `${name}: no "nie odinstalowuj"`);
+        assert.ok(text.includes('eska-winter-patrol-'), `${name}: no APK file name`);
+    }
+});
+
+test('the website guides keep config.js when the folder is replaced, and the embed waits for stage 3', () => {
+    const guide = read('INSTRUKCJA.html');
+    const readme = read('README.md');
+    assert.match(htmlSection(guide, 'strona'), /config\.js/);
+    assert.match(mdSection(readme, /Strona internetowa/), /config\.js/);
+    assert.ok(htmlSection(guide, 'strona').includes('https://wojciechtusz.github.io/eska-gra-hubert/'));
+    assert.ok(mdSection(readme, /Strona internetowa/).includes('https://wojciechtusz.github.io/eska-gra-hubert/'));
+    assert.match(htmlSection(guide, 'osadzanie'), /etap(u|ie) 3/);
+    assert.match(mdSection(readme, /Osadzanie/), /etap(u|ie) 3/);
+    assert.match(htmlSection(guide, 'osadzanie'), /osadz\.html/);
+});

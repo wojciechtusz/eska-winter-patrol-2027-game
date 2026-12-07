@@ -22,6 +22,9 @@ Na dole jest link do **projektu regulaminu** (`regulamin.html`) — pola zaznacz
 | **Raz, przed pierwszą imprezą** (ok. 15–20 minut) | **1 → 2 → 3 → 4 → 5** |
 | **Na każdej imprezie** (przed, w trakcie i po) | **6** |
 | **Kiedy chcesz zobaczyć wyniki** (komputer lub telefon) | **7** |
+| **Gra ze strony internetowej** zamiast z folderu | [Strona internetowa](#strona-internetowa--gra-bez-kopiowania-folderu) |
+| **Tablet z aplikacją** (instalacja i aktualizacja) | [Tablet z aplikacją](#tablet-z-aplikacją) |
+| **Gra na stronie ESKI** (dopiero po etapie 3) | [Osadzanie](#osadzanie--gra-na-stronie-eski) |
 
 Coś poszło nie tak? Przejdź na dół do [Coś nie działa?](#coś-nie-działa)
 
@@ -35,7 +38,7 @@ Coś poszło nie tak? Przejdź na dół do [Coś nie działa?](#coś-nie-działa
   - **Mac:** kliknij plik dwa razy — obok pojawi się rozpakowany folder.
 - [ ] Przenieś **cały rozpakowany folder** na Pulpit laptopa, na którym będzie gra.
 
-✅ W folderze są pliki `index.html`, `gra.html`, `regulamin.html` i `INSTRUKCJA.html` oraz podfoldery `css`, `js`, `quiz` i `apps-script`.
+✅ W folderze są pliki `index.html`, `gra.html`, `regulamin.html`, `osadz.html` i `INSTRUKCJA.html` oraz podfoldery `css`, `js`, `quiz` i `apps-script`.
 
 ⚠️ Nie uruchamiaj gry z wnętrza pliku `.zip` i nie kopiuj samego `index.html` — potrzebny jest cały folder.
 
@@ -170,6 +173,65 @@ Ustawienie „Kto ma dostęp: Każdy” z kroku 3 dotyczy tylko skryptu (umie do
 sam arkusz zostaje prywatny.
 
 ---
+
+## Strona internetowa — gra bez kopiowania folderu
+
+Ta sama gra (z ekranem startowym, quizem i regulaminem) jest stroną internetową:
+`https://wojciechtusz.github.io/eska-gra-hubert/`. Adres zacznie działać, gdy strona zostanie włączona.
+**Nie podawaj go ESCE przed uruchomieniem etapu 3.**
+
+- [ ] **Laptop i telewizor:** podłącz telewizor jak w kroku 2, otwórz adres w Chrome → **A — GRA** → **PEŁNY EKRAN**
+      (albo `F11` / `⌃ Ctrl + ⌘ Cmd + F`, jeśli będzie też quiz).
+- [ ] Sprawdź status pod **▶ START ZJAZDU**: `SHEETS: POŁĄCZONO ✓` — wyniki ze strony trafiają do arkusza.
+      ⚠️ Jeśli widać `SHEETS: BRAK ADRESU W config.js (ZAPIS LOKALNY)`, na imprezie z konkursem używaj folderu z wpisanym adresem (kroki 1–5).
+
+**Folder zostaje jako zapas** (działa bez internetu). Gdy wymieniasz go na nowszą wersję, zachowaj adres arkusza:
+
+- [ ] Status pokazuje `SHEETS: POŁĄCZONO ✓` (nic nie czeka na wysłanie); zrób kopię wyników `Ctrl + Shift + E` (krok 6).
+- [ ] Skopiuj `js/config.js` ze starego folderu na Pulpit.
+- [ ] Pobierz i rozpakuj nową wersję (krok 1), usuń stary folder.
+- [ ] Wklej `config.js` z Pulpitu do folderu `js` nowej wersji i zgódź się zastąpić plik.
+
+✅ Nowa wersja znów pokazuje `SHEETS: POŁĄCZONO ✓`. Bez tego ma pusty adres i zapisuje wyniki tylko na laptopie.
+
+## Tablet z aplikacją
+
+Aplikacja **ESKA Winter Patrol** na tablet z Androidem ma grę w środku — działa też bez internetu, a wyniki wysyła,
+gdy internet wróci. Pliki: `eska-winter-patrol-<wersja>.apk`, np. `eska-winter-patrol-1.0.0.apk`.
+
+**Pierwsza instalacja**
+
+- [ ] Na tablecie w Chrome otwórz `https://github.com/wojciechtusz/eska-gra-hubert/releases` i przy najnowszej wersji
+      dotknij pliku `eska-winter-patrol-….apk`.
+- [ ] **Otwórz** pobrany plik (albo **Pliki → Pobrane**). Na pytanie o zgodę: **Ustawienia** → **Zezwalaj z tego źródła** → wróć → **Zainstaluj**.
+      Ostrzeżenie Play Protect: **Więcej szczegółów → Zainstaluj mimo to**.
+- [ ] Otwórz aplikację. ✅ Ekran startowy z kafelkiem gry i wersją w prawym dolnym rogu (np. **v1.0.0**); quiz dojdzie w etapie 4.
+- [ ] Pad: **Ustawienia → Połączone urządzenia → Sparuj nowe urządzenie** (pad w trybie parowania) albo kabel przez przejściówkę USB‑C.
+      W aplikacji naciśnij dowolny przycisk na padzie.
+- [ ] Status pod **▶ START ZJAZDU**: `SHEETS: POŁĄCZONO ✓`. ⚠️ `BRAK ADRESU W config.js` = ta wersja nie ma adresu arkusza
+      i zapisuje wyniki tylko na tablecie — daj znać osobie, która przygotowuje aplikację.
+- [ ] **Przypnij aplikację:** w Ustawieniach wyszukaj **przypinanie** i włącz **Przypinanie aplikacji**; potem
+      **Ostatnie aplikacje** → ikona aplikacji nad oknem → **Przypnij**. Odpinanie: przytrzymaj **Wstecz** i **Ostatnie aplikacje**.
+
+**Aktualizacja do nowej wersji**
+
+- [ ] Otwórz grę na tablecie. Dopóki status pokazuje `SHEETS: NIEWYSŁANE: … (PONOWIĘ AUTOMATYCZNIE)`, nie aktualizuj —
+      połącz tablet z internetem i poczekaj na `SHEETS: POŁĄCZONO ✓`.
+- [ ] Pobierz nowy `eska-winter-patrol-….apk` jak wyżej, otwórz go → **Zainstaluj** (aktualizacja).
+
+⚠️ **Nie odinstalowuj starej wersji** przed instalacją nowej — odinstalowanie kasuje z tabletu niewysłane wyniki
+i kopię zapasową. Nowa wersja instaluje się na starej.
+
+## Osadzanie — gra na stronie ESKI
+
+Kod do wstawienia gry w ramce, przycisk **KOPIUJ KOD** i podgląd są w `osadz.html` (w folderze gry i pod adresem
+`https://wojciechtusz.github.io/eska-gra-hubert/osadz.html`).
+
+- **Na komputerze** gra działa w ramce: karta z zasadami i **ZAGRAJ ▶**, potem zwykłe menu. Z arkuszem łączy się dopiero po **ZAGRAJ ▶**.
+- **Na telefonie** **ZAGRAJ ▶** otwiera grę w nowej karcie, na całym ekranie.
+- W ramce nie ma **◀ MENU** — quiz dostanie własny kod w etapie 4.
+
+⚠️ Kod i adres strony trafiają do ESKI dopiero po uruchomieniu etapu 3.
 
 ## Coś nie działa?
 
