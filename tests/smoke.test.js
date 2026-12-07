@@ -15,6 +15,7 @@ const SCRIPT_ORDER = [
     'js/ui.js',
     'js/scores.js',
     'js/keyboard.js',
+    'js/rules.js',
     'js/game.js',
     'js/render.js',
     'js/input.js',

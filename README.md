@@ -187,6 +187,7 @@ dlatego skrypty to zwykłe `<script src>` (nie moduły ES), ładowane w tej kole
 | `js/ui.js` | toast, tabela TOP 5, linia statusu Sheets |
 | `js/scores.js` | wyniki: kopia lokalna, kolejka wysyłki z ponawianiem, TOP 5, eksport CSV |
 | `js/keyboard.js` | klawiatura ekranowa i pola imię/telefon |
+| `js/rules.js` | zasady gry: poziomy, rozmieszczanie przeszkód, skoki |
 | `js/game.js` | stan gry, logika zjazdu, start i koniec gry |
 | `js/render.js` | rysowanie na canvas |
 | `js/input.js` | pad, klawiatura (w tym Ctrl+Shift+E), dotyk |
