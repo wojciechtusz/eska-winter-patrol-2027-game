@@ -152,8 +152,17 @@ canvas {
     justify-content: center;
     align-items: center;
     background: radial-gradient(circle at center, rgba(16, 42, 67, 0.86) 0%, rgba(10, 25, 47, 0.96) 100%);
-    padding: 20px;
+    /* Górne 64 px zostają dla paska z przyciskami (◀ MENU, DŹWIĘK, CRT, PEŁNY EKRAN) i plakietki pada,
+       żeby tytuł nigdy nie wchodził pod przyciski. */
+    padding: 64px 20px 16px;
+    /* Wyśrodkowanie przez marginesy „auto”, a nie justify-content: center — gdy menu jest wyższe
+       niż ekran, zaczyna się pod paskiem i da się je przewinąć, zamiast uciekać górą za krawędź. */
+    justify-content: flex-start;
+    overflow-y: auto;
 }
+
+.screen-overlay > :first-child { margin-top: auto; }
+.screen-overlay > :last-child { margin-bottom: auto; }
 
 .hidden {
     display: none !important;
@@ -634,4 +643,38 @@ canvas {
     z-index: 100;
     box-shadow: 0 4px 15px rgba(0,0,0,0.6);
     transition: opacity 0.25s;
+}
+
+/* Na końcu pliku, żeby wygrywały z regułami bazowymi powyżej.
+   Niskie ekrany (laptop 1366×768, 1280×720): ciaśniejsze odstępy, żeby całe menu
+   zmieściło się pod paskiem przycisków bez przewijania. Duże ekrany (TV 1080p) bez zmian. */
+@media (max-height: 860px) and (min-width: 901px) {
+    .arcade-title { margin-bottom: 10px; }
+    .arcade-title h1 { font-size: clamp(20px, min(4vw, 4.2vh), 44px); }
+    .arcade-title p { margin-top: 4px; }
+    .menu-grid { gap: 18px; }
+    .retro-panel { padding: 12px 18px; }
+    .panel-header { margin-bottom: 8px; padding-bottom: 6px; }
+    .name-input-box { gap: 6px; margin-bottom: 8px; }
+    .retro-text-input { padding: 7px 14px; }
+    .rules-box { margin-top: 5px; padding: 4px 10px; }
+    .virtual-kb-label { margin-bottom: 6px; }
+    .rules-box input { width: 16px; height: 16px; }
+    .virtual-keyboard { gap: 4px; margin-bottom: 10px; }
+    .vkey { padding: 5px 2px; line-height: 1.2; }
+    .start-btn { padding: 10px 20px; }
+    .sync-bar { margin-top: 6px; padding-top: 5px; }
+    .leaderboard-list { gap: 6px; }
+    .leaderboard-item { padding: 8px 12px; }
+}
+
+/* Wąskie ekrany (tablet w pionie, telefon): mniejsze przyciski, żeby nie wchodziły na plakietkę pada;
+   na telefonie bez plakietki, żeby pasek mieścił się w jednym rzędzie nad tytułem. */
+@media (max-width: 900px) {
+    .top-controls { gap: 6px; right: 10px; top: 12px; }
+    .tv-btn { font-size: 8px; padding: 7px 7px; }
+}
+
+@media (max-width: 700px) {
+    .gamepad-badge { display: none; }
 }
