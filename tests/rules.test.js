@@ -157,3 +157,52 @@ test('moving skiers appear only from level 3', () => {
     assert.ok(s3.length > 0);
     for (const s of s3) assert.ok(Math.abs(s.vx) >= 80 && Math.abs(s.vx) <= 140, `vx ${s.vx}`);
 });
+
+// ---------- Skoki, triki, zderzenia ----------
+
+test('a hop needs 0.6 s on the ground after landing', () => {
+    assert.equal(get('JUMP_COOLDOWN'), 0.6);
+    assert.equal(r.canHop({ isAirborne: false, sinceLanding: 0.59 }), false);
+    assert.equal(r.canHop({ isAirborne: false, sinceLanding: 0.6 }), true);
+    assert.equal(r.canHop({ isAirborne: true, sinceLanding: 5 }), false);
+});
+
+test('a hop allows one trick, a ramp jump three', () => {
+    assert.equal(r.canTrick({ isAirborne: true, z: 30, launch: 'hop', trickCount: 0 }), true);
+    assert.equal(r.canTrick({ isAirborne: true, z: 30, launch: 'hop', trickCount: 1 }), false);
+    assert.equal(r.canTrick({ isAirborne: true, z: 30, launch: 'ramp', trickCount: 2 }), true);
+    assert.equal(r.canTrick({ isAirborne: true, z: 30, launch: 'ramp', trickCount: 3 }), false);
+    assert.equal(r.canTrick({ isAirborne: true, z: 10, launch: 'ramp', trickCount: 0 }), false);
+    assert.equal(r.canTrick({ isAirborne: false, z: 30, launch: 'ramp', trickCount: 0 }), false);
+});
+
+test('trick points and combo', () => {
+    assert.equal(r.trickPoints('hop', 1, 1), 100);
+    assert.equal(r.trickPoints('ramp', 3, 2), 1500);
+    assert.equal(r.comboAfterLanding(4, 'hop', 1), 4);
+    assert.equal(r.comboAfterLanding(4, 'ramp', 3), 7);
+    assert.equal(r.comboAfterLanding(9, 'ramp', 3), 10);
+});
+
+test('a hop never clears obstacles, a ramp jump does', () => {
+    const [HOP_VZ, RAMP_VZ, GRAVITY, CLEAR_HEIGHT] = ['HOP_VZ', 'RAMP_VZ', 'GRAVITY', 'CLEAR_HEIGHT'].map(get);
+    assert.ok(HOP_VZ ** 2 / (2 * GRAVITY) < CLEAR_HEIGHT);
+    assert.ok(RAMP_VZ ** 2 / (2 * GRAVITY) > CLEAR_HEIGHT * 2);
+});
+
+test('overlapsRider catches an obstacle that jumps past the rider in one slow frame', () => {
+    assert.equal(r.overlapsRider({ obX: 100, obYBefore: 230, obYAfter: 190, riderX: 100, riderY: 210, radius: 24 }), true);
+    assert.equal(r.overlapsRider({ obX: 100, obYBefore: 300, obYAfter: 260, riderX: 100, riderY: 210, radius: 24 }), false);
+    assert.equal(r.overlapsRider({ obX: 130, obYBefore: 230, obYAfter: 190, riderX: 100, riderY: 210, radius: 24 }), false);
+    // przeszkoda przeskoczyła cały pas zawodnika (z dołu nad niego) w jednej klatce
+    assert.equal(r.overlapsRider({ obX: 100, obYBefore: 240, obYAfter: 180, riderX: 100, riderY: 210, radius: 24 }), true);
+});
+
+test('score ceiling grows with time and level', () => {
+    assert.ok(r.maxPointsPerSecond(8) > r.maxPointsPerSecond(1));
+    assert.ok(r.maxScoreForSeconds(60) > r.maxScoreForSeconds(30));
+    assert.equal(r.maxScoreForSeconds(0), 0);
+    // 30 s = 20 s na poziomie 1 + 10 s na poziomie 2
+    const expected = 20 * r.maxPointsPerSecond(1) + 10 * r.maxPointsPerSecond(2);
+    assert.ok(Math.abs(r.maxScoreForSeconds(30) - expected) < 1e-6);
+});

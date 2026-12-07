@@ -134,3 +134,74 @@ function spawnRow({ width, level, playerX, y, rng, camping = false }) {
     }
     return row;
 }
+
+// ---------- Skoki, triki, zderzenia ----------
+
+const GRAVITY = 1150;
+const HOP_VZ = 300;          // podskok z płaskiego (najwyżej ok. 39 px — za nisko, żeby minąć przeszkodę)
+const RAMP_VZ = 580;         // wybicie ze skoczni
+const JUMP_COOLDOWN = 0.6;   // tyle sekund po lądowaniu, zanim znów da się podskoczyć
+const CLEAR_HEIGHT = 50;     // przeszkody mijają tylko zawodnika wyżej niż to
+const MAX_TRICKS = { hop: 1, ramp: 3 };
+const TRICK_POINTS = { hop: 100, ramp: 250 };
+const RIDER_HALF_DEPTH = 18; // pionowy zasięg trafienia wokół zawodnika
+
+function canHop({ isAirborne, sinceLanding }) {
+    return !isAirborne && sinceLanding >= JUMP_COOLDOWN;
+}
+
+function canTrick({ isAirborne, z, launch, trickCount }) {
+    return Boolean(isAirborne) && z > 18 && trickCount < (MAX_TRICKS[launch] || 0);
+}
+
+function trickPoints(launch, trickNumber, combo) {
+    return (TRICK_POINTS[launch] || 0) * trickNumber * combo;
+}
+
+// Kombo rośnie tylko po trikach ze skoczni (podskoki z płaskiego go nie nabijają).
+function comboAfterLanding(combo, launch, tricks) {
+    return launch === 'ramp' ? Math.min(10, combo + tricks) : combo;
+}
+
+// Czy przeszkoda w tej klatce przejechała przez zawodnika? Sprawdzamy cały odcinek
+// jej ruchu (od yBefore do yAfter), więc przy dużej prędkości nie „przeskoczy” go.
+function overlapsRider({ obX, obYBefore, obYAfter, riderX, riderY, radius }) {
+    if (Math.abs(obX - riderX) >= radius) return false;
+    const top = Math.min(obYBefore, obYAfter);
+    const bottom = Math.max(obYBefore, obYAfter);
+    return top < riderY + RIDER_HALF_DEPTH && bottom > riderY - RIDER_HALF_DEPTH;
+}
+
+// ---------- Górna granica wyniku (do sprawdzania wyników w arkuszu, etap 3) ----------
+
+// Teoretycznie najlepszy gracz na danym poziomie, na sekundę jazdy, przy kombo x10:
+//   jazda w przysiadzie:  prędkość × 1,28 × 0,11 pkt/px × 1,5 × 2,8
+//   skocznie (16% rzędów, najwyżej jedna na czas lotu): 150×10 + 250×(1+2+3)×10 każda
+//   bramki (22% rzędów): 300×10 każda
+//   gwiazdki (70% skoczni + 32% rzędów z przeszkodami): 200×10 każda
+//   podskoki z płaskiego: 100×10 co (czas lotu + przerwa)
+// Suma to granica z zapasem — prawdziwy zjazd nie zbierze wszystkiego naraz.
+function maxPointsPerSecond(level) {
+    const p = levelParams(level);
+    const speed = p.speed * 1.28;
+    const rowsPerSecond = speed / p.rowGap;
+    const rampAirtime = (2 * RAMP_VZ) / GRAVITY;
+    const hopCycle = (2 * HOP_VZ) / GRAVITY + JUMP_COOLDOWN;
+    const distance = speed * 0.11 * 1.5 * 2.8;
+    const ramps = Math.min(rowsPerSecond * 0.16, 1 / rampAirtime) * (150 * 10 + trickPoints('ramp', 1 + 2 + 3, 10));
+    const gates = rowsPerSecond * 0.22 * 300 * 10;
+    const stars = rowsPerSecond * (0.16 * 0.7 + 0.62 * 0.32) * 200 * 10;
+    const hops = (1 / hopCycle) * trickPoints('hop', 1, 10);
+    return distance + ramps + gates + stars + hops;
+}
+
+function maxScoreForSeconds(seconds) {
+    let left = Math.max(0, Number(seconds) || 0);
+    let total = 0;
+    for (let level = 1; left > 0; level++) {
+        const span = level < LEVELS.length ? Math.min(left, LEVEL_SECONDS) : left;
+        total += span * maxPointsPerSecond(level);
+        left -= span;
+    }
+    return total;
+}
