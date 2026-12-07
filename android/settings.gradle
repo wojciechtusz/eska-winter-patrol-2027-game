@@ -1,0 +1,18 @@
+// Aplikacja ESKA Winter Patrol na tablet: okno przeglądarki (WebView) z grą
+// i ekranem startowym w środku. Budowana w GitHub Actions (.github/workflows/android.yml).
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = 'EskaWinterPatrol'
+include ':app'

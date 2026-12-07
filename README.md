@@ -205,6 +205,7 @@ dlatego skrypty to zwykłe `<script src>` (nie moduły ES), ładowane w tej kole
 | `js/rules.js` | zasady gry: poziomy, rozmieszczanie przeszkód, skoki |
 | `js/game.js` | stan gry, logika zjazdu, start i koniec gry |
 | `js/render.js` | rysowanie na canvas |
+| `js/pad.js` | jeden odczyt pada: z przeglądarki (Gamepad API) albo z aplikacji na tablet (`window.nativePad`) |
 | `js/input.js` | pad, klawiatura (w tym Ctrl+Shift+E), dotyk |
 | `js/main.js` | pętla gry i start |
 | `css/style.css` | wygląd |
@@ -218,6 +219,61 @@ Ponawianie: przy końcu gry, przy starcie, po zdarzeniu `online` i co 60 s.
 Po zmianie `apps-script/Code.gs` wklej nowy kod do edytora Apps Script i zaktualizuj istniejące wdrożenie
 (**Wdróż → Zarządzaj wdrożeniami → Edytuj → Wersja: Nowa wersja**), a nie „Nowe wdrożenie” — adres `/exec` zostaje ten sam.
 Kod jest też osadzony w `INSTRUKCJA.html` (test `guide embeds the current Code.gs` pilnuje, żeby był aktualny).
+
+### Strona i aplikacja: które pliki są publiczne
+
+`tools/public-files.js` wylicza pliki, które trafiają na stronę i do aplikacji
+(`index.html`, `gra.html`, `regulamin.html`, `osadz.html`, `css/`, `js/`, `fonts/`, `quiz/`).
+`node tools/build-site.js <folder>` czyści folder i kopiuje do niego tylko te pliki.
+Testy `tests/public-*.test.js` pilnują, żeby w repozytorium nie było kluczy, plików CSV,
+prawdziwych numerów telefonów ani pełnego adresu arkusza poza `js/config.js`.
+
+### Aplikacja na tablet (APK)
+
+Projekt w `android/` (Java, jedno okno WebView). Strony są wbudowane w aplikację
+(`assets/www`, składane przez `tools/build-site.js`) i otwierane spod
+`https://appassets.androidplatform.net/assets/www/index.html`. `PadBridge.java` czyta pad
+i wpisuje jego stan do `window.nativePad` (WebView nie ma Gamepad API). Ikona:
+`node tools/make-icon.js`.
+
+APK buduje GitHub Actions (`.github/workflows/android.yml`):
+
+- ręcznie (**Actions → Aplikacja na tablet (APK) → Run workflow**) — plik testowy
+  `eska-winter-patrol-0.0.<numer>-test.apk` w wynikach budowy;
+- po wypchnięciu tagu `v1.2.3` — wydanie na GitHubie z plikiem `eska-winter-patrol-1.2.3.apk`.
+
+Każda budowa ma większy numer wersji (`versionCode` = numer uruchomienia), więc nowy plik
+instaluje się na starym bez odinstalowania (i bez utraty niewysłanych wyników).
+
+**Klucz do podpisu — raz, na swoim Macu.** Klucz i hasło trzymaj poza GitHubem
+(np. w menedżerze haseł); bez nich nie da się zainstalować nowej wersji na starej.
+Do repozytorium nie trafia nigdy (`.gitignore` blokuje `*.p12`, `*.jks`, `*.keystore`, `*.pem`).
+
+```bash
+openssl req -x509 -newkey rsa:4096 -sha256 -days 10950 -nodes -subj "/CN=ESKA Winter Patrol" -keyout eska-key.pem -out eska-cert.pem
+```
+
+```bash
+openssl pkcs12 -export -inkey eska-key.pem -in eska-cert.pem -name eska -out eska-release.p12
+```
+
+```bash
+base64 -i eska-release.p12 | gh secret set ANDROID_KEYSTORE_BASE64
+```
+
+```bash
+gh secret set ANDROID_KEYSTORE_PASSWORD
+```
+
+```bash
+gh secret set ANDROID_KEY_ALIAS --body eska
+```
+
+```bash
+rm eska-key.pem eska-cert.pem
+```
+
+Drugie polecenie pyta o hasło do pliku; `gh secret set ANDROID_KEYSTORE_PASSWORD` pyta o to samo hasło.
 
 ### Testy (Node 22, bez zależności)
 
