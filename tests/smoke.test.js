@@ -18,6 +18,7 @@ const SCRIPT_ORDER = [
     'js/rules.js',
     'js/game.js',
     'js/render.js',
+    'js/pad.js',
     'js/input.js',
     'js/main.js',
 ];

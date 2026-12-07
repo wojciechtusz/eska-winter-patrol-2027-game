@@ -303,6 +303,7 @@
     <span class="hint">Wybór: <kbd>A</kbd> / <kbd>B</kbd> lub strzałki i <kbd>ENTER</kbd> · Pad: krzyżak i <kbd>[A]</kbd></span>
 </footer>
 
+<script src="js/pad.js"></script>
 <script>
     // Wybór kafelka klawiaturą, padem i myszą. Linki działają też bez tego skryptu.
     (function () {
@@ -356,11 +357,11 @@
         }
 
         function pollPads() {
-            const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-            for (const pad of pads) {
-                if (!pad) continue;
+            // Pad z przeglądarki albo z aplikacji na tablet (js/pad.js).
+            const pad = window.readPad ? readPad() : null;
+            if (pad) {
                 const now = padState(pad);
-                const before = previous[pad.index] || {};
+                const before = previous[pad.id] || {};
                 if (!armed) {
                     if (!now.any) armed = true;
                 } else {
@@ -368,7 +369,7 @@
                     if (now.next && !before.next) select(selected + 1);
                     if (now.go && !before.go) open(selected);
                 }
-                previous[pad.index] = now;
+                previous[pad.id] = now;
             }
             requestAnimationFrame(pollPads);
         }

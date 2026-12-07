@@ -38,17 +38,10 @@ function pollGamepad(dt) {
     inputState.padRight = false;
     inputState.padDown = false;
 
-    if (!navigator.getGamepads) return;
-    const gamepads = navigator.getGamepads();
-    let activePad = null;
-    for (let i = 0; i < gamepads.length; i++) {
-        if (gamepads[i] && gamepads[i].connected) {
-            activePad = gamepads[i];
-            break;
-        }
-    }
+    // Pad z przeglądarki albo z aplikacji na tablet (js/pad.js).
+    const pad = readPad();
 
-    if (!activePad) {
+    if (!pad) {
         prevPadButtons = [];
         return;
     }
@@ -60,20 +53,20 @@ function pollGamepad(dt) {
     }
 
     const justPressed = (idx) => {
-        const curr = activePad.buttons[idx] && activePad.buttons[idx].pressed;
+        const curr = pad.buttons[idx] && pad.buttons[idx].pressed;
         const prev = prevPadButtons[idx];
         return curr && !prev;
     };
 
     const deadzone = 0.25;
-    const axisX = activePad.axes[0] || 0;
-    const axisY = activePad.axes[1] || 0;
+    const axisX = pad.axes[0] || 0;
+    const axisY = pad.axes[1] || 0;
 
-    const dpadUp = activePad.buttons[12] && activePad.buttons[12].pressed;
-    const dpadDown = activePad.buttons[13] && activePad.buttons[13].pressed;
-    const dpadLeft = activePad.buttons[14] && activePad.buttons[14].pressed;
-    const dpadRight = activePad.buttons[15] && activePad.buttons[15].pressed;
-    const btnRT = activePad.buttons[7] && activePad.buttons[7].pressed;
+    const dpadUp = pad.buttons[12] && pad.buttons[12].pressed;
+    const dpadDown = pad.buttons[13] && pad.buttons[13].pressed;
+    const dpadLeft = pad.buttons[14] && pad.buttons[14].pressed;
+    const dpadRight = pad.buttons[15] && pad.buttons[15].pressed;
+    const btnRT = pad.buttons[7] && pad.buttons[7].pressed;
 
     if (gameState === 'MENU') {
         if (padNavCooldown <= 0) {
@@ -124,7 +117,7 @@ function pollGamepad(dt) {
         }
     }
 
-    prevPadButtons = activePad.buttons.map(b => b.pressed);
+    prevPadButtons = pad.buttons.map(b => b.pressed);
 }
 
 // Obsługa klawiatury
