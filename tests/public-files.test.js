@@ -1,4 +1,4 @@
-// Które pliki trafiają na stronę (GitHub Pages) i do aplikacji na tablet.
+// Które pliki trafiają na stronę internetową i do aplikacji na tablet.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -65,18 +65,4 @@ test('build-site refuses to empty the project folder or a folder above it', () =
         assert.throws(() => execFileSync(process.execPath, [path.join(ROOT, 'tools', 'build-site.js'), target], { stdio: 'pipe' }));
     }
     assert.ok(fs.existsSync(path.join(ROOT, 'gra.html')));
-});
-
-test('the Pages workflow publishes only the public files, from main', () => {
-    const wf = fs.readFileSync(path.join(ROOT, '.github/workflows/pages.yml'), 'utf8');
-    assert.match(wf, /push:\s*\n\s*branches:\s*\[\s*main\s*\]/);
-    assert.match(wf, /workflow_dispatch/);
-    assert.match(wf, /pages:\s*write/);
-    assert.match(wf, /id-token:\s*write/);
-    assert.match(wf, /contents:\s*read/);
-    assert.match(wf, /concurrency:[\s\S]*?group:\s*pages/);
-    assert.match(wf, /node tools\/build-site\.js _site/);
-    assert.match(wf, /actions\/upload-pages-artifact@v3[\s\S]*?path:\s*_site/);
-    assert.match(wf, /actions\/deploy-pages@v4/);
-    assert.ok(!/path:\s*\.\s*$/m.test(wf), 'the whole repository must never be uploaded');
 });
