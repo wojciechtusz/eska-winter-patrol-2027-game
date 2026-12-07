@@ -83,6 +83,12 @@ function updateMenuFocusVisuals() {
     });
     rulesBox.classList.toggle('focused', menuFocusIndex === MENU_FOCUS_RULES);
     btnStartGame.classList.toggle('focused', menuFocusIndex === MENU_FOCUS_START);
+
+    // Na małym ekranie menu się przewija: zaznaczony padem element ma być widać.
+    const focused = menuFocusIndex === MENU_FOCUS_START ? btnStartGame
+        : menuFocusIndex === MENU_FOCUS_RULES ? rulesBox
+        : keyButtons[menuFocusIndex];
+    if (focused && focused.scrollIntoView) focused.scrollIntoView({ block: 'nearest' });
 }
 
 // Zaznacza / odznacza „AKCEPTUJĘ REGULAMIN” (pad: najedź i [A]).

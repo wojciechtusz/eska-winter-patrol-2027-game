@@ -678,6 +678,27 @@ canvas {
     .gamepad-badge { display: none; }
 }
 
+/* Telefon w pionie: jedna kolumna, START bez przewijania (przewija się dopiero TOP 5 pod nim).
+   Przyciski u góry w jednym zwartym rzędzie, tytuł w jednej linii pod nimi. */
+@media (max-width: 600px) {
+    .screen-overlay { padding: 48px 12px 12px; }
+    .top-controls { top: 8px; right: 8px; gap: 4px; }
+    .tv-btn { font-size: 7px; padding: 6px 6px; white-space: nowrap; }
+    .arcade-title { margin-bottom: 10px; }
+    .arcade-title h1 { font-size: 16px; }
+    .arcade-title p { font-size: 9px; margin-top: 4px; }
+    .menu-grid { max-height: none; overflow: visible; gap: 14px; }
+    .retro-panel { padding: 12px; }
+    .panel-header { margin-bottom: 8px; padding-bottom: 6px; }
+    .name-input-box { gap: 6px; margin-bottom: 6px; }
+    .retro-text-input { padding: 7px 10px; }
+    .rules-box { margin-top: 4px; padding: 4px 8px; }
+    .virtual-kb-label { font-size: 7px; line-height: 1.4; margin-bottom: 6px; }
+    .virtual-keyboard { gap: 4px; margin-bottom: 10px; }
+    .vkey { padding: 5px 1px; }
+    .start-btn { padding: 12px 16px; }
+}
+
 /* Tablet: większe przyciski dotykowe. */
 @media (min-width: 768px) {
     .touch-btn { width: 96px; height: 96px; font-size: 20px; }

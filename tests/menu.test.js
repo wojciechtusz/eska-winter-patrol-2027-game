@@ -75,3 +75,15 @@ test('the focus ring shows on the tick box when it is selected', () => {
     assert.equal(document.getElementById('btnStartGame').classList.contains('focused'), true);
     assert.equal(get('menuFocusIndex'), 48);
 });
+
+test('moving the pad focus brings START or the tick box into view on a small screen', () => {
+    const { document, get } = loadKeyboard();
+    const scrolled = [];
+    const start = document.getElementById('btnStartGame');
+    const rules = document.getElementById('rulesBox');
+    start.scrollIntoView = (opts) => scrolled.push(['START', opts && opts.block]);
+    rules.scrollIntoView = (opts) => scrolled.push(['RULES', opts && opts.block]);
+    get('menuFocusIndex = MENU_FOCUS_START; updateMenuFocusVisuals()');
+    get('menuFocusIndex = MENU_FOCUS_RULES; updateMenuFocusVisuals()');
+    assert.deepEqual(scrolled, [['START', 'nearest'], ['RULES', 'nearest']]);
+});
