@@ -27,8 +27,11 @@ test('a rider with no input loses all lives within 25 s', () => {
     }
 });
 
-test('jump-mashing loses all lives within 25 s and scores less than a steering run of the same length', () => {
-    for (const seed of SEEDS) {
+test('jump-mashing loses all lives within 25 s and scores well below steering on average', () => {
+    // Porównanie średnich z 20 ziaren: pojedyncze ziarno bywa szczęśliwe dla „skakacza”.
+    let mashTotal = 0;
+    let steerTotal = 0;
+    for (let seed = 1; seed <= 20; seed++) {
         const g = createGameSandbox({ seed });
         g.start();
         const mash = g.runBot((c) => c.triggerJumpOrTrick(), 60);
@@ -38,8 +41,10 @@ test('jump-mashing loses all lives within 25 s and scores less than a steering r
         const s = createGameSandbox({ seed });
         s.start();
         const steer = s.runBot(steeringBot(s), mash.seconds);
-        assert.ok(mash.score < steer.score, `seed ${seed}: mashing ${Math.round(mash.score)} vs steering ${Math.round(steer.score)}`);
+        mashTotal += mash.score;
+        steerTotal += steer.score;
     }
+    assert.ok(mashTotal < 0.75 * steerTotal, `mashing ${Math.round(mashTotal / 20)} vs steering ${Math.round(steerTotal / 20)} on average`);
 });
 
 test('levels advance every 20 s and the slope speeds up', () => {
@@ -113,4 +118,26 @@ test('the next player starts with an empty form and an unticked box', () => {
     assert.equal(g.c.nameInput.value, '');
     assert.equal(g.c.phoneInput.value, '');
     assert.equal(g.c.rulesCheckbox.checked, false);
+});
+
+test('a well-timed hop from flat snow clears a rock in the lane', () => {
+    const g = createGameSandbox({ seed: 1 });
+    g.start();
+    g.set('spawnAccumulator', -1e9); // bez nowych rzędów — tylko jeden kamień
+    for (const name of ['obstacles', 'ramps', 'gates', 'pickups']) g.set(name, []);
+    for (let i = 0; i < 60; i++) g.step(); // 1 s na ziemi, żeby podskok był dostępny
+    const px = g.get('player.x');
+    const py = g.get('player.y');
+    g.get('obstacles').push({ x: px, y: py + 400, type: 'rock', hit: false });
+    let hopped = false;
+    for (let i = 0; i < 240; i++) {
+        const rock = g.get('obstacles')[0];
+        if (!hopped && rock && rock.y - py <= g.get('currentSpeed') * 0.33) {
+            g.c.triggerJumpOrTrick();
+            hopped = true;
+        }
+        g.step();
+    }
+    assert.ok(hopped, 'never hopped');
+    assert.equal(g.get('lives'), 3, 'the hop did not clear the rock');
 });
