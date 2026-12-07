@@ -596,10 +596,9 @@ canvas {
     pointer-events: none;
 }
 
-@media (pointer: coarse) {
-    .touch-controls.active-in-game {
-        display: flex;
-    }
+/* Widoczne tylko w trakcie zjazdu na ekranie dotykowym bez pada (js/input.js, applyPadState). */
+.touch-controls.visible {
+    display: flex;
 }
 
 .touch-group {
@@ -677,4 +676,16 @@ canvas {
 
 @media (max-width: 700px) {
     .gamepad-badge { display: none; }
+}
+
+/* Tablet: większe przyciski dotykowe. */
+@media (min-width: 768px) {
+    .touch-btn { width: 96px; height: 96px; font-size: 20px; }
+}
+
+/* Ekran dotykowy bez pada: imię i telefon wpisuje się klawiaturą telefonu,
+   więc klawiatura ekranowa gry i podpowiedź dla pada się chowają. */
+body.touch-mode .virtual-keyboard,
+body.touch-mode .virtual-kb-label {
+    display: none;
 }

@@ -270,12 +270,10 @@ function startGame() {
 
     document.getElementById('mainMenu').classList.add('hidden');
     document.getElementById('gameOverScreen').classList.add('hidden');
-    document.getElementById('touchControls').classList.add('active-in-game');
 }
 
 function endGame() {
     gameState = 'GAMEOVER';
-    document.getElementById('touchControls').classList.remove('active-in-game');
     audio.playGameOver();
 
     // Zapis wyniku: kopia lokalna + wysyłka do Google Sheets (z ponawianiem).

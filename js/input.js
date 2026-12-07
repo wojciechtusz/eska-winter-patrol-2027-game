@@ -31,6 +31,21 @@ window.addEventListener('gamepaddisconnected', () => {
     text.textContent = 'PODŁĄCZ PAD LUB UŻYJ KLAWIATURY';
 });
 
+// Ekran dotykowy bez pada: klawiatura telefonu zamiast ekranowej, a w trakcie
+// zjazdu przyciski dotykowe. Pad podłączony w trakcie zjazdu chowa przyciski
+// i puszcza wciśnięte nimi kierunki. Wołane co klatkę z pollGamepad.
+function applyPadState({ padConnected, coarsePointer }) {
+    const show = touchButtonsVisible({ coarsePointer, padConnected, playing: gameState === 'PLAYING' });
+    document.body.classList.toggle('touch-mode', touchMode({ coarsePointer, padConnected }));
+    document.getElementById('touchControls').classList.toggle('visible', show);
+    if (!show) {
+        inputState.touchLeft = false;
+        inputState.touchRight = false;
+        inputState.touchDown = false;
+    }
+    touchButtonsShown = show;
+}
+
 function pollGamepad(dt) {
     if (padNavCooldown > 0) padNavCooldown -= dt;
 
@@ -40,6 +55,7 @@ function pollGamepad(dt) {
 
     // Pad z przeglądarki albo z aplikacji na tablet (js/pad.js).
     const pad = readPad();
+    applyPadState({ padConnected: Boolean(pad), coarsePointer: isCoarsePointer() });
 
     if (!pad) {
         prevPadButtons = [];

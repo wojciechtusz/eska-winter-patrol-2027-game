@@ -179,7 +179,7 @@ sam arkusz zostaje prywatny.
 | `SHEETS: BŁĄD W PLIKU config.js` | Plik jest uszkodzony — zwykle zniknął cudzysłów albo pojawiły się „ozdobne” `“ ”`. Popraw linijkę jak w **kroku 4**. Gra działa dalej, wyniki czekają na laptopie. |
 | `SHEETS: NIEWYSŁANE: …` | Brak internetu — sprawdź Wi-Fi. Wyniki wyślą się same. Jeśli internet działa, a licznik rośnie ponad 5 minut — patrz wiersz niżej. |
 | `SHEETS: ŁĄCZENIE...` (ponad minutę) albo `SHEETS: BRAK POŁĄCZENIA` | Wklej adres z `config.js` do paska adresu Chrome i naciśnij Enter. Powinien pokazać się krótki tekst w nawiasach, np. `[]`. Jeśli widać logowanie Google albo błąd dostępu — w kroku 3 nie ustawiono **Kto ma dostęp: Każdy**. Popraw w **Wdróż → Zarządzaj wdrożeniami → Edytuj**. |
-| Pusty ekran, brak klawiatury ekranowej | Skopiuj **cały** folder (z `css` i `js`) i nie otwieraj gry z wnętrza `.zip`. |
+| Pusty ekran, brak klawiatury ekranowej | Skopiuj **cały** folder (z `css` i `js`) i nie otwieraj gry z wnętrza `.zip`. Na telefonie i tablecie bez pada klawiatury ekranowej nie ma celowo: wpisuje się klawiaturą telefonu, a w trakcie zjazdu są przyciski ◀ ▶ ▼ SKOK (znikają po podłączeniu pada). |
 | Pad nie reaguje | Naciśnij dowolny przycisk na padzie przy otwartej grze. Nie pomaga? Podłącz ponownie i odśwież (`F5` / `⌘ Cmd + R`). |
 | `PODAJ NUMER TELEFONU` albo `PODAJ POLSKI NUMER KOMÓRKOWY (9 CYFR)` | Numer jest obowiązkowy: polska komórka, 9 cyfr, np. **600 100 200** (można dopisać +48). Stacjonarne i zagraniczne nie przejdą. |
 | `ZAAKCEPTUJ REGULAMIN, ABY ZAGRAĆ` | Gracz zaznacza pole **AKCEPTUJĘ REGULAMIN** (kliknięciem lub dotykiem). Na padzie: strzałką w górę nad klawiaturę do pola i `A`. Pole czyści się po każdym zjeździe. |
@@ -207,7 +207,7 @@ dlatego skrypty to zwykłe `<script src>` (nie moduły ES), ładowane w tej kole
 | `js/rules.js` | zasady gry: poziomy, rozmieszczanie przeszkód, skoki |
 | `js/game.js` | stan gry, logika zjazdu, start i koniec gry |
 | `js/render.js` | rysowanie na canvas |
-| `js/pad.js` | jeden odczyt pada: z przeglądarki (Gamepad API) albo z aplikacji na tablet (`window.nativePad`) |
+| `js/pad.js` | jeden odczyt pada: z przeglądarki (Gamepad API) albo z aplikacji na tablet (`window.nativePad`); ekran dotykowy bez pada → przyciski dotykowe i klawiatura telefonu |
 | `js/input.js` | pad, klawiatura (w tym Ctrl+Shift+E), dotyk |
 | `js/main.js` | pętla gry i start |
 | `css/style.css` | wygląd |

@@ -27,3 +27,20 @@ function readPad() {
     const browserPads = navigator.getGamepads ? navigator.getGamepads() : [];
     return activePad(browserPads, window.nativePad);
 }
+
+// ---------- Ekran dotykowy czy pad ----------
+
+// Ekran dotykowy bez pada: imię i telefon wpisuje się klawiaturą telefonu
+// (klawiatura ekranowa gry się chowa), a w trakcie zjazdu są przyciski dotykowe.
+function touchMode({ coarsePointer, padConnected }) {
+    return Boolean(coarsePointer) && !padConnected;
+}
+
+function touchButtonsVisible({ coarsePointer, padConnected, playing }) {
+    return touchMode({ coarsePointer, padConnected }) && Boolean(playing);
+}
+
+// Czy główne „wskazywanie” to palec (telefon, tablet), a nie mysz.
+function isCoarsePointer() {
+    return Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+}
