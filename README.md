@@ -6,7 +6,7 @@ Co 20 sekund zjazd przyspiesza (napis **POZIOM** na ekranie), a jazda przy samej
 kończy się zderzeniem z drzewami. Niczego nie trzeba instalować — wystarczy przeglądarka **Google Chrome**.
 
 Po otwarciu `index.html` pojawia się ekran startowy: **A — gra** albo **B — DOLNY ŚLĄSK QUIZ × RADIO ESKA**.
-Na dole jest link do **projektu regulaminu** (`regulamin.html`) — pola zaznaczone na żółto uzupełnia organizator.
+Na dole jest link do **regulaminu** (`regulamin.html`) — treść od organizatora (Time S.A.), uzupełniona o zasady gry i quizu; fragmenty zaznaczone na żółto organizator jeszcze potwierdza.
 
 > **Nie trzeba umieć programować.** Przejdź kroki poniżej po kolei i odhaczaj kolejne punkty.
 > Pełna wersja z opisem tego, co powinno pojawić się na ekranie po każdym kroku, jest w pliku
@@ -190,7 +190,7 @@ Więcej przypadków jest w `INSTRUKCJA.html` (sekcja „Coś nie działa?”).
 
 Pliki stron: `index.html` — ekran startowy (A — gra, B — quiz), `gra.html` — gra, `quiz/index.html` — quiz
 (jeden plik, na razie w takiej postaci, w jakiej przyszedł; wygląd z Tailwind CDN, więc potrzebuje internetu),
-`regulamin.html` — projekt regulaminu, do uzupełnienia przez organizatora.
+`regulamin.html` — regulamin od organizatora z zasadami gry i quizu (żółte fragmenty do potwierdzenia). Tekst źródłowy: `static-files-info/quiz-regulamin-od-huberta.txt`.
 
 Gra działa bez serwera i bez budowania — `gra.html` otwierany prosto z dysku (`file://`),
 dlatego skrypty to zwykłe `<script src>` (nie moduły ES), ładowane w tej kolejności:

@@ -52,3 +52,19 @@ test('the tick box in the game links the regulamin in a new tab', () => {
     assert.match(box[0], /<input type="checkbox" id="rules-checkbox">/);
     assert.match(box[0], /<a[^>]+href="regulamin\.html"[^>]+target="_blank"[^>]*>REGULAMIN<\/a>/);
 });
+
+test('regulamin carries the organiser details from Hubert and the quiz rules', () => {
+    const text = read('regulamin.html').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    for (const needle of [
+        'Time S.A.', 'Jubilerskiej 10', '0000295857', '526-10-04-620',   // organizator
+        'eskawinter.eska.pl', '11.01.2027', '21.02.2027',                 // gdzie i kiedy
+        '1000 zł brutto', 'imię i nazwisko', '5 prób',                     // nagroda, dane, próby
+        'konkursy@eska.pl', 'iod@grupazpr.pl',                            // reklamacje, IOD
+        'Załącznik nr 1', 'Załącznik nr 2',                               // informacje RODO
+        'DOLNY ŚLĄSK QUIZ', '8 z 10', '40 pytań',                         // quiz
+    ]) {
+        assert.ok(text.includes(needle), `regulamin.html is missing: ${needle}`);
+    }
+    assert.doesNotMatch(text, /Flash/, 'no Flash requirement — the game does not use it');
+});
+
