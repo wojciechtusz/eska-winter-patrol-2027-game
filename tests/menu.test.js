@@ -23,28 +23,33 @@ function loadKeyboard() {
     return { c: context, document, sounds, get: (expr) => vm.runInContext(expr, context) };
 }
 
-test('pad navigation reaches the tick box between the keys and START', () => {
+test('pad navigation follows the screen: tick box above the keys, START below them', () => {
     const { c, get } = loadKeyboard();
     const R = get('MENU_FOCUS_RULES');
     const S = get('MENU_FOCUS_START');
     assert.equal(R, 47);
     assert.equal(S, 48);
-    assert.equal(c.nextMenuFocus(46, 0, 1), R);   // ostatni rząd, w dół → regulamin
-    assert.equal(c.nextMenuFocus(40, 0, 1), R);
+    // Pole regulaminu jest nad klawiaturą: w górę z pierwszego rzędu → regulamin.
+    assert.equal(c.nextMenuFocus(0, 0, -1), R);
+    assert.equal(c.nextMenuFocus(7, 0, -1), R);
+    assert.equal(c.nextMenuFocus(0, -1, 0), R);   // pierwszy klawisz, w lewo → regulamin
+    // Z regulaminu w dół lub w prawo → pierwszy klawisz; wyżej nic nie ma.
+    assert.equal(c.nextMenuFocus(R, 0, 1), 0);
+    assert.equal(c.nextMenuFocus(R, 1, 0), 0);
+    assert.equal(c.nextMenuFocus(R, 0, -1), R);
+    assert.equal(c.nextMenuFocus(R, -1, 0), R);
+    // START jest pod klawiaturą: w dół z ostatniego rzędu → START.
+    assert.equal(c.nextMenuFocus(40, 0, 1), S);
+    assert.equal(c.nextMenuFocus(46, 0, 1), S);
+    assert.equal(c.nextMenuFocus(46, 1, 0), S);   // ostatni klawisz, w prawo → START
+    assert.equal(c.nextMenuFocus(37, 0, 1), 46);  // pod nim nie ma klawisza → ostatni klawisz
     assert.equal(c.nextMenuFocus(35, 0, 1), 45);  // środkowy rząd, w dół → rząd niżej
-    assert.equal(c.nextMenuFocus(36, 0, 1), 46);
-    assert.equal(c.nextMenuFocus(46, 1, 0), R);   // ostatni klawisz, w prawo → regulamin
-    assert.equal(c.nextMenuFocus(R, 0, 1), S);
-    assert.equal(c.nextMenuFocus(R, 1, 0), S);
-    assert.equal(c.nextMenuFocus(R, 0, -1), 46);
-    assert.equal(c.nextMenuFocus(R, -1, 0), 46);
-    assert.equal(c.nextMenuFocus(S, 0, -1), R);
-    assert.equal(c.nextMenuFocus(S, -1, 0), R);
+    assert.equal(c.nextMenuFocus(12, 0, -1), 2);
+    // Z START w górę lub w lewo → ostatni klawisz; dalej nic nie ma.
+    assert.equal(c.nextMenuFocus(S, 0, -1), 46);
+    assert.equal(c.nextMenuFocus(S, -1, 0), 46);
     assert.equal(c.nextMenuFocus(S, 0, 1), S);
     assert.equal(c.nextMenuFocus(S, 1, 0), S);
-    assert.equal(c.nextMenuFocus(0, 0, -1), 0);
-    assert.equal(c.nextMenuFocus(0, -1, 0), 0);
-    assert.equal(c.nextMenuFocus(12, 0, -1), 2);
 });
 
 test('toggleRules flips the tick box and clicks', () => {

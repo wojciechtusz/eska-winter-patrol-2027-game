@@ -125,19 +125,23 @@ function handleVirtualKeyPress(keyVal) {
 }
 
 // Dokąd przejdzie ostrość po ruchu krzyżakiem (dx, dy = -1, 0 lub 1).
+// Kolejność jak na ekranie: pole regulaminu → klawiatura → START.
 function nextMenuFocus(index, dx, dy) {
     const lastKey = KB_KEYS.length - 1;
-    if (index === MENU_FOCUS_START) {
-        return dx < 0 || dy < 0 ? MENU_FOCUS_RULES : index;
-    }
+    const lastRow = Math.floor(lastKey / KB_COLS);
     if (index === MENU_FOCUS_RULES) {
-        if (dx > 0 || dy > 0) return MENU_FOCUS_START;
-        if (dx < 0 || dy < 0) return lastKey;
-        return index;
+        return dx > 0 || dy > 0 ? 0 : index;
     }
-    if (dx !== 0) return Math.max(0, Math.min(MENU_FOCUS_START, index + dx));
-    if (dy > 0) return index + KB_COLS <= lastKey ? index + KB_COLS : MENU_FOCUS_RULES;
-    if (dy < 0) return index - KB_COLS >= 0 ? index - KB_COLS : index;
+    if (index === MENU_FOCUS_START) {
+        return dx < 0 || dy < 0 ? lastKey : index;
+    }
+    if (dx < 0) return index === 0 ? MENU_FOCUS_RULES : index - 1;
+    if (dx > 0) return index === lastKey ? MENU_FOCUS_START : index + 1;
+    if (dy < 0) return index < KB_COLS ? MENU_FOCUS_RULES : index - KB_COLS;
+    if (dy > 0) {
+        if (Math.floor(index / KB_COLS) === lastRow) return MENU_FOCUS_START;
+        return Math.min(index + KB_COLS, lastKey);
+    }
     return index;
 }
 
