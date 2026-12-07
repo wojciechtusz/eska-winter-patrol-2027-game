@@ -3,7 +3,9 @@
 Gra zręcznościowa na imprezy. Laptop jest podłączony do telewizora, gracz wpisuje imię
 i numer komórki (obowiązkowy, polski numer komórkowy), zaznacza **AKCEPTUJĘ REGULAMIN**, a wynik każdego zjazdu sam zapisuje się w arkuszu Google.
 Co 20 sekund zjazd przyspiesza (napis **POZIOM** na ekranie), a jazda przy samej krawędzi stoku
-kończy się zderzeniem z drzewami. Niczego nie trzeba instalować — wystarczy przeglądarka **Google Chrome**.
+kończy się zderzeniem z drzewami. Stok jest taki sam na każdym ekranie (telewizor, laptop, tablet, telefon) —
+ekran tylko go powiększa lub zmniejsza, więc wszyscy grają na tych samych warunkach.
+Niczego nie trzeba instalować — wystarczy przeglądarka **Google Chrome**.
 
 Po otwarciu `index.html` pojawia się ekran startowy: **A — gra** albo **B — DOLNY ŚLĄSK QUIZ × RADIO ESKA**.
 Na dole jest link do **projektu regulaminu** (`regulamin.html`) — pola zaznaczone na żółto uzupełnia organizator.

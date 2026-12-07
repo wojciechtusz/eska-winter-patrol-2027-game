@@ -43,6 +43,21 @@ test('levels get harder and stop getting harder at the cap', () => {
     assert.ok(LEVELS[2].movingChance > 0);
 });
 
+// ---------- Jeden stok na każdym ekranie ----------
+
+test('slopeViewport fits the same slope on every screen', () => {
+    assert.deepEqual(plain(get('SLOPE')), { width: 720, height: 720 });
+    const pick = ({ scale, x, y, hudTop }) => ({ scale, x, y, hudTop });
+    const v = (w, h, t) => r.slopeViewport(w, h, t);
+    assert.deepEqual(pick(v(1280, 720, false)), { scale: 1, x: 280, y: 0, hudTop: 0 });
+    assert.deepEqual(pick(v(1920, 1080, false)), { scale: 1.5, x: 420, y: 0, hudTop: 0 });
+    assert.deepEqual(pick(v(1280, 800, true)), { scale: 800 / 720, x: 240, y: 0, hudTop: 0 });
+    const phone = v(390, 844, true); // pionowo: wyniki nad stokiem, przyciski pod nim
+    assert.equal(phone.hudTop, 150);
+    assert.equal(phone.w, 390);
+    assert.equal(phone.y, 150 + (844 - 150 - 120 - 390) / 2);
+});
+
 test('obstaclesForWidth: fewer per row on narrow screens, never zero', () => {
     assert.equal(r.obstaclesForWidth(3, 1280), 3);
     assert.equal(r.obstaclesForWidth(3, 2560), 3);
@@ -156,6 +171,16 @@ test('moving skiers appear only from level 3', () => {
     const s3 = skiers(3);
     assert.ok(s3.length > 0);
     for (const s of s3) assert.ok(Math.abs(s.vx) >= 80 && Math.abs(s.vx) <= 140, `vx ${s.vx}`);
+});
+
+test('moving skiers start somewhere inside the slope, not in the edge trees', () => {
+    const width = get('SLOPE.width');
+    const band = get('EDGE_TREE_BAND');
+    const skiers = rows({ width, level: 5, count: 1000 }).flatMap((row) => row.obstacles.filter((o) => o.type === 'skier'));
+    assert.ok(skiers.length > 50);
+    for (const s of skiers) assert.ok(s.x >= band[1] && s.x <= width - band[1], `x ${s.x}`);
+    const middle = skiers.filter((s) => s.x > width * 0.3 && s.x < width * 0.7);
+    assert.ok(middle.length > skiers.length * 0.25, `${middle.length} of ${skiers.length} start mid-slope`);
 });
 
 // ---------- Skoki, triki, zderzenia ----------

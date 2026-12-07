@@ -34,6 +34,43 @@ function obstaclesForWidth(perRow, width) {
     return Math.max(1, Math.round(perRow * scale));
 }
 
+// ---------- Jeden stok na każdym ekranie ----------
+
+// Stok ma zawsze ten sam rozmiar, więc na telefonie, laptopie i tablecie gra
+// jest taka sama (te same przeszkody, te same szanse). Ekran go tylko skaluje.
+const SLOPE = { width: 720, height: 720 };
+const HUD_BAND = 150;      // pasek wyników nad stokiem (ekran pionowy)
+const TOUCH_BAND = 120;    // przyciski dotykowe pod stokiem (ekran pionowy)
+const SIDE_HUD_MIN = 180;  // tyle px po bokach stoku wystarczy na wyniki
+
+function fitSlope(screenW, screenH, top, bottom) {
+    const availH = Math.max(1, screenH - top - bottom);
+    const scale = Math.min(screenW / SLOPE.width, availH / SLOPE.height);
+    const w = Math.round(SLOPE.width * scale);
+    const h = Math.round(SLOPE.height * scale);
+    return {
+        scale,
+        x: Math.round((screenW - w) / 2),
+        y: Math.round(top + (availH - h) / 2),
+        w,
+        h,
+        hudTop: top,
+        hudSide: false,
+    };
+}
+
+// Gdzie i w jakiej skali narysować stok. Na ekranie poziomym wyniki leżą na
+// górze stoku, a gdy stok wychodzi mały — po bokach, jeśli jest tam miejsce.
+// Na ekranie pionowym (telefon) wyniki mają pas nad stokiem, a przyciski
+// dotykowe pas pod nim.
+function slopeViewport(screenW, screenH, touchButtons) {
+    const whole = fitSlope(screenW, screenH, 0, 0);
+    const landscape = screenH <= screenW;
+    if (landscape && whole.scale >= 0.9) return whole;
+    if (landscape && whole.x >= SIDE_HUD_MIN) return Object.assign(whole, { hudSide: true });
+    return fitSlope(screenW, screenH, HUD_BAND, touchButtons ? TOUCH_BAND : 0);
+}
+
 // ---------- Rozmieszczanie przeszkód ----------
 
 const EDGE_MARGIN = 34;              // bliżej krawędzi zawodnik nie podjedzie
@@ -120,12 +157,12 @@ function spawnRow({ width, level, playerX, y, rng, camping = false }) {
         }
     }
 
-    // Narciarz przecinający stok (od poziomu 3).
+    // Narciarz przecinający stok (od poziomu 3), startuje gdzieś na stoku.
     if (rng() < params.movingChance) {
         const fromLeft = rng() < 0.5;
         const speed = randomBetween(rng, 80, 140);
         row.obstacles.push({
-            x: fromLeft ? EDGE_MARGIN : width - EDGE_MARGIN,
+            x: randomBetween(rng, innerMin, innerMax),
             y: y + 60,
             type: 'skier',
             hit: false,

@@ -261,58 +261,189 @@ function drawPlayer() {
     ctx.restore();
 }
 
-function drawHUD() {
-    if (gameState !== 'PLAYING') return;
+// Wyniki rysujemy na ekranie (nie na stoku), żeby zawsze były czytelne.
+function heartsText() {
+    let hearts = '';
+    for (let i = 0; i < 3; i++) hearts += i < lives ? '♥ ' : '♡ ';
+    return hearts.trim();
+}
 
+function drawHUD(v) {
+    if (gameState !== 'PLAYING') return;
+    if (v.hudSide) {
+        drawSideHUD(v);
+        return;
+    }
+
+    // Pasek na całą szerokość ekranu: na górze stoku albo w pasie nad nim (ekran pionowy).
+    // Na wąskim ekranie (poniżej 600 px) w dwóch wierszach.
+    const narrow = screenW < 600;
+    const barY = 56;
+    const barH = narrow ? 64 : 54;
     ctx.fillStyle = 'rgba(10, 25, 47, 0.9)';
-    ctx.fillRect(16, 56, width - 32, 54);
+    ctx.fillRect(16, barY, screenW - 32, barH);
     ctx.strokeStyle = '#ff6b00';
     ctx.lineWidth = 3;
-    ctx.strokeRect(16, 56, width - 32, 54);
-
-    ctx.font = '14px "Press Start 2P", monospace';
+    ctx.strokeRect(16, barY, screenW - 32, barH);
     ctx.textBaseline = 'middle';
-    const hudY = 83;
 
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(`GRACZ: ${currentPlayerName}`, 32, hudY);
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillText(`WYNIK: ${Math.floor(score).toLocaleString('pl-PL')}`, width * 0.5, hudY);
-
-    if (combo > 1) {
-        ctx.fillStyle = '#ff8c00';
-        ctx.fillText(`KOMBO x${combo}`, width * 0.72, hudY);
+    const scoreText = `WYNIK: ${Math.floor(score).toLocaleString('pl-PL')}`;
+    if (narrow) {
+        ctx.font = '12px "Press Start 2P", monospace';
+        const row1 = barY + 20;
+        const row2 = barY + 44;
+        const hearts = heartsText();
+        const room = screenW - 64 - ctx.measureText(hearts).width - 12;
+        const withLabel = `GRACZ: ${currentPlayerName}`;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(ctx.measureText(withLabel).width <= room ? withLabel : currentPlayerName, 32, row1);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ff6b00';
+        ctx.fillText(hearts, screenW - 32, row1);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText(scoreText, 32, row2);
+        if (combo > 1) {
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#ff8c00';
+            ctx.fillText(`KOMBO x${combo}`, screenW - 32, row2);
+        }
+    } else {
+        ctx.font = '14px "Press Start 2P", monospace';
+        const hudY = barY + 27;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(`GRACZ: ${currentPlayerName}`, 32, hudY);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText(scoreText, screenW * 0.5, hudY);
+        if (combo > 1) {
+            ctx.fillStyle = '#ff8c00';
+            ctx.fillText(`KOMBO x${combo}`, screenW * 0.72, hudY);
+        }
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ff6b00';
+        ctx.fillText(heartsText(), screenW - 32, hudY);
     }
-
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#ff6b00';
-    let heartsStr = '';
-    for (let i = 0; i < 3; i++) {
-        heartsStr += i < lives ? '♥ ' : '♡ ';
-    }
-    ctx.fillText(heartsStr.trim(), width - 32, hudY);
 
     // Poziom: osobna plakietka pod paskiem, żeby nie nachodziła na imię na węższych ekranach.
     ctx.font = '11px "Press Start 2P", monospace';
     const levelText = `POZIOM ${level}`;
     const tagW = ctx.measureText(levelText).width + 20;
+    const tagY = barY + barH + 2;
     ctx.fillStyle = 'rgba(10, 25, 47, 0.9)';
-    ctx.fillRect(16, 112, tagW, 24);
+    ctx.fillRect(16, tagY, tagW, 24);
     ctx.textAlign = 'left';
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(levelText, 26, 124);
+    ctx.fillText(levelText, 26, tagY + 12);
+}
+
+// Ekran poziomy z małym stokiem (np. telefon bokiem): wyniki po bokach stoku.
+function drawSideHUD(v) {
+    const panelW = Math.min(260, v.x - 24);
+    const panel = (x, lines) => {
+        const h = lines.length * 24 + 16;
+        ctx.fillStyle = 'rgba(10, 25, 47, 0.9)';
+        ctx.fillRect(x, 56, panelW, h);
+        ctx.strokeStyle = '#ff6b00';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x, 56, panelW, h);
+        ctx.font = '12px "Press Start 2P", monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        lines.forEach(([text, color], i) => {
+            ctx.fillStyle = color;
+            ctx.fillText(text, x + 12, 56 + 20 + i * 24);
+        });
+    };
+    panel(12, [
+        ['GRACZ', '#ffffff'],
+        [currentPlayerName, '#ffffff'],
+        [heartsText(), '#ff6b00'],
+        [`POZIOM ${level}`, '#ffffff'],
+    ]);
+    const right = [
+        ['WYNIK', '#38bdf8'],
+        [Math.floor(score).toLocaleString('pl-PL'), '#38bdf8'],
+    ];
+    if (combo > 1) right.push([`KOMBO x${combo}`, '#ff8c00']);
+    panel(screenW - 12 - panelW, right);
+}
+
+// Las po bokach stoku — tylko wygląd; poza stokiem nic nie ma znaczenia dla gry.
+function drawSideForest(v) {
+    const side = v.x;
+    if (side < 40) return;
+    const spacing = 140;
+    const offset = (distanceTraveled * v.scale) % spacing;
+    const columns = [[0.3, 0], [0.72, spacing / 2]]; // [część pasa, przesunięcie w pionie]
+    for (const [part, stagger] of columns) {
+        const xs = [side * part, v.x + v.w + side * (1 - part)];
+        for (const cx of xs) {
+            for (let y = -spacing + stagger - offset; y < screenH + spacing; y += spacing) {
+                ctx.save();
+                ctx.translate(cx, y);
+                ctx.scale(v.scale, v.scale);
+                drawTree(0, 0);
+                ctx.restore();
+            }
+        }
+    }
+}
+
+// Napisy nad zawodnikiem: na ekranie, w czytelnym rozmiarze, nie wychodzą poza ekran.
+function drawFloatingTexts(v) {
+    const size = Math.max(11, Math.round(13 * v.scale));
+    ctx.font = `${size}px "Press Start 2P", monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    for (const ft of floatingTexts) {
+        const half = ctx.measureText(ft.text).width / 2;
+        const sx = Math.min(screenW - half - 4, Math.max(half + 4, v.x + ft.x * v.scale));
+        const sy = v.y + ft.y * v.scale;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.life);
+        ctx.fillStyle = '#0a192f';
+        ctx.fillText(ft.text, sx + 2, sy + 2);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, sx, sy);
+        ctx.restore();
+    }
+}
+
+// Płatki śniegu padają na cały ekran (ich ruch liczy js/game.js w skali stoku).
+function drawSnowflakes(v) {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    for (const flake of bgSnowflakes) {
+        const size = flake.size * Math.max(0.6, v.scale);
+        ctx.fillRect(flake.x / width * screenW, flake.y / height * screenH, size, size);
+    }
 }
 
 function renderGame() {
-    ctx.save();
+    updateView();
+    const v = view;
 
+    // Cały ekran: śnieg, a po bokach stoku las.
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#f8fbff';
+    ctx.fillRect(0, 0, screenW, screenH);
+    drawSideForest(v);
+
+    // Stok: zawsze te same współrzędne (SLOPE), tylko przeskalowane i wyśrodkowane.
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(v.x, v.y, v.w, v.h);
+    ctx.clip();
+    let shakeX = 0;
+    let shakeY = 0;
     if (screenShake > 0) {
-        const mag = screenShake * 22;
-        ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+        const mag = screenShake * 22 * v.scale;
+        shakeX = (Math.random() - 0.5) * mag;
+        shakeY = (Math.random() - 0.5) * mag;
     }
+    ctx.setTransform(v.scale, 0, 0, v.scale, v.x + shakeX, v.y + shakeY);
 
     drawRetroBackground();
 
@@ -351,41 +482,29 @@ function renderGame() {
         ctx.fillStyle = pt.color;
         ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
     }
-
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-    for (let flake of bgSnowflakes) {
-        ctx.fillRect(flake.x, flake.y, flake.size, flake.size);
-    }
-
-    for (let ft of floatingTexts) {
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, ft.life);
-        ctx.font = '13px "Press Start 2P", monospace';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#0a192f';
-        ctx.fillText(ft.text, ft.x + 2, ft.y + 2);
-        ctx.fillStyle = ft.color;
-        ctx.fillText(ft.text, ft.x, ft.y);
-        ctx.restore();
-    }
-
-    drawHUD();
-    drawLevelBanner();
     ctx.restore();
+
+    // Na ekranie, poza skalą stoku.
+    drawSnowflakes(v);
+    drawFloatingTexts(v);
+    drawHUD(v);
+    drawLevelBanner(v);
 }
 
 // Duży napis „POZIOM N!” na środku, znika po chwili.
-function drawLevelBanner() {
+function drawLevelBanner(v) {
     if (!levelBanner || gameState !== 'PLAYING') return;
+    const cx = v.x + v.w / 2;
+    const cy = v.y + v.h * 0.42;
     ctx.save();
     ctx.globalAlpha = Math.min(1, levelBanner.life);
-    ctx.font = `${Math.max(18, Math.min(40, width / 18))}px "Press Start 2P", monospace`;
+    ctx.font = `${Math.max(18, Math.min(40, v.w / 18))}px "Press Start 2P", monospace`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineWidth = 8;
     ctx.strokeStyle = '#0a192f';
-    ctx.strokeText(levelBanner.text, width / 2, height * 0.42);
+    ctx.strokeText(levelBanner.text, cx, cy);
     ctx.fillStyle = '#ff8c00';
-    ctx.fillText(levelBanner.text, width / 2, height * 0.42);
+    ctx.fillText(levelBanner.text, cx, cy);
     ctx.restore();
 }

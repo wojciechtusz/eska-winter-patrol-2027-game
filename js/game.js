@@ -7,14 +7,28 @@ const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
 let gameState = 'MENU'; // 'MENU' | 'PLAYING' | 'GAMEOVER'
-let width = window.innerWidth;
-let height = window.innerHeight;
 
+// Stok ma zawsze ten sam rozmiar (SLOPE, js/rules.js): cała logika gry liczy
+// w jego współrzędnych. Ekran (screenW × screenH) tylko go skaluje — view mówi,
+// gdzie i w jakiej skali go narysować (js/render.js).
+const width = SLOPE.width;
+const height = SLOPE.height;
+let screenW = window.innerWidth;
+let screenH = window.innerHeight;
+let touchButtonsShown = false; // czy na ekranie są przyciski dotykowe (js/input.js)
+let view = slopeViewport(screenW, screenH, touchButtonsShown);
+
+function updateView() {
+    view = slopeViewport(screenW, screenH, touchButtonsShown);
+}
+
+// Obrót lub zmiana okna zmienia tylko obraz — zawodnik i przeszkody zostają na miejscu.
 function resizeCanvas() {
-    width = window.innerWidth;
-    height = window.innerHeight;
-    canvas.width = width;
-    canvas.height = height;
+    screenW = window.innerWidth;
+    screenH = window.innerHeight;
+    canvas.width = screenW;
+    canvas.height = screenH;
+    updateView();
 }
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();

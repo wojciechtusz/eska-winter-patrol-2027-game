@@ -31,3 +31,47 @@ test('the slope keeps its blue and orange edge stripes on both sides', () => {
     const colours = new Set(ctx.calls.map((k) => k.fill));
     assert.deepEqual([...colours].sort(), ['#0284c7', '#f8fbff', '#ff6b00', 'rgba(186, 230, 253, 0.35)'].sort());
 });
+
+// Kontekst, który zapisuje każde wywołanie rysowania.
+function proxyContext() {
+    const calls = [];
+    const state = { calls, measureText: (t) => ({ width: String(t).length * 10 }) };
+    const ctx = new Proxy(state, {
+        get: (s, k) => (k in s ? s[k] : (...args) => calls.push({ name: k, args, fill: s.fillStyle })),
+        set: (s, k, v) => { s[k] = v; return true; },
+    });
+    return { ctx, calls };
+}
+
+function renderAt(screenW, screenH, touch) {
+    const { ctx, calls } = proxyContext();
+    const context = vm.createContext({
+        ctx, Math, screenW, screenH, width: 720, height: 720,
+        distanceTraveled: 300, screenShake: 0, gameState: 'PLAYING',
+        snowTracks: [], ramps: [], gates: [], pickups: [], particles: [], floatingTexts: [],
+        obstacles: [{ x: 360, y: 400, type: 'rock' }],
+        bgSnowflakes: [{ x: 10, y: 10, size: 3 }],
+        player: { x: 360, y: 201.6, z: 0, angle: 0, spinAngle: 0 },
+        levelBanner: null, currentPlayerName: 'KASIA', score: 1234, combo: 2, lives: 3, level: 1, invulnTimer: 0,
+    });
+    const read = (f) => fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8');
+    vm.runInContext(read('rules.js'), context);
+    vm.runInContext(`view = slopeViewport(${screenW}, ${screenH}, ${touch}); function updateView() {}`, context);
+    vm.runInContext(read('render.js'), context);
+    context.renderGame();
+    return { calls, view: context.view };
+}
+
+test('the slope is drawn scaled into its place on screen, and the scores across the screen', () => {
+    for (const [w, h, touch] of [[390, 844, true], [1920, 1080, false]]) {
+        const { calls, view: v } = renderAt(w, h, touch);
+        const at = (name, args) => calls.findIndex((k) => k.name === name && JSON.stringify(k.args) === JSON.stringify(args));
+        const clip = at('rect', [v.x, v.y, v.w, v.h]);
+        const transform = at('setTransform', [v.scale, 0, 0, v.scale, v.x, v.y]);
+        assert.ok(clip >= 0 && calls[clip + 1].name === 'clip', `${w}×${h}: slope not clipped to its place`);
+        assert.ok(transform > clip, `${w}×${h}: slope not scaled into its place`);
+        const hudBar = calls.findIndex((k) => k.name === 'fillRect' && k.args[0] === 16 && k.args[1] === 56 && k.args[2] === w - 32);
+        assert.ok(hudBar > transform, `${w}×${h}: no score bar across the screen`);
+        assert.ok(calls.slice(transform, hudBar).some((k) => k.name === 'restore'), `${w}×${h}: scores drawn in slope scale`);
+    }
+});

@@ -65,16 +65,34 @@ test('no run beats the score ceiling', () => {
     }
 });
 
-test('the rider stays on the slope after the screen narrows mid-run', () => {
-    const g = createGameSandbox({ seed: 2 });
+test('every screen plays the same run for the same seed', () => {
+    const runs = [[390, 844], [1280, 720], [1920, 1080]].map(([w, h]) => {
+        const g = createGameSandbox({ screenW: w, screenH: h, seed: 3 });
+        g.start();
+        return g.runBot(steeringBot(g), 90);
+    });
+    assert.deepEqual(runs[1], runs[0]);
+    assert.deepEqual(runs[2], runs[0]);
+});
+
+test('rotating the screen mid-run keeps the rider and obstacles where they are', () => {
+    const g = createGameSandbox({ screenW: 390, screenH: 844, seed: 2 });
     g.start();
-    g.runBot((c) => { godMode(g); c.keysDown.ArrowRight = true; }, 2);
-    g.c.innerWidth = 390;
+    g.runBot((c) => { godMode(g); c.keysDown.ArrowRight = true; }, 5);
+    const snapshot = () => JSON.stringify({
+        player: [g.get('player.x'), g.get('player.y')],
+        obstacles: g.get('obstacles').map((o) => [o.x, o.y]),
+    });
+    const before = snapshot();
+    const viewBefore = JSON.stringify(g.get('view'));
+    g.c.innerWidth = 844;
+    g.c.innerHeight = 390;
     g.c.resizeCanvas();
-    g.step();
-    const x = g.get('player.x');
-    const margin = g.get('EDGE_MARGIN');
-    assert.ok(x >= margin && x <= 390 - margin, `x = ${x}`);
+    g.step(0);
+    assert.equal(snapshot(), before);
+    assert.equal(g.get('screenW'), 844);
+    assert.equal(g.get('width'), 720);
+    assert.notEqual(JSON.stringify(g.get('view')), viewBefore);
 });
 
 function fillForm(g, { name = 'KASIA', phone = '600 123 456', rules = true } = {}) {

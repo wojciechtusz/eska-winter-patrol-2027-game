@@ -10,7 +10,8 @@ const ROOT = path.join(__dirname, '..', '..');
 const FILES = ['js/rules.js', 'js/scores.js', 'js/game.js'];
 const FRAME = 1 / 60;
 
-function createGameSandbox({ width = 1280, height = 720, seed = 1 } = {}) {
+// screenW/screenH to rozmiar okna; stok ma zawsze ten sam rozmiar (SLOPE w js/rules.js).
+function createGameSandbox({ screenW = 1280, screenH = 720, seed = 1 } = {}) {
     const document = fakeDocument();
     const store = new Map();
     const toasts = [];
@@ -21,8 +22,8 @@ function createGameSandbox({ width = 1280, height = 720, seed = 1 } = {}) {
     const context = {
         console, Date, JSON, Promise, Number, String, Array, Object, Map, Set,
         Math: seededMath,
-        innerWidth: width,
-        innerHeight: height,
+        innerWidth: screenW,
+        innerHeight: screenH,
         addEventListener: () => {},
         document,
         localStorage: {
