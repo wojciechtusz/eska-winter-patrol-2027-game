@@ -12,6 +12,11 @@
             --charcoal: #161616;
             --white: #ffffff;
             --off-white: #f7f7f5;
+            /* Barwy Radia ESKA */
+            --eska-blue: #0057b8;
+            --eska-blue-dark: #003a7a;
+            --eska-orange: #ff6b00;
+            --eska-orange-dark: #d95700;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -22,10 +27,8 @@
             min-height: 100%;
             display: flex;
             flex-direction: column;
-            background-color: var(--black);
-            background-image: radial-gradient(rgba(255, 212, 0, 0.16) 1px, transparent 1px);
-            background-size: 20px 20px;
-            color: var(--white);
+            background-color: var(--white);
+            color: var(--black);
             font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
             -webkit-tap-highlight-color: transparent;
         }
@@ -35,16 +38,16 @@
             align-items: center;
             gap: 10px;
             padding: 14px clamp(16px, 4vw, 40px);
-            border-bottom: 3px solid var(--yellow);
-            background: var(--black);
+            border-bottom: 3px solid var(--eska-orange);
+            background: var(--eska-blue);
         }
 
         .badge {
             font-weight: 900;
             font-size: 13px;
             letter-spacing: 0.08em;
-            background: var(--yellow);
-            color: var(--black);
+            background: var(--eska-orange);
+            color: var(--white);
             padding: 4px 8px;
             border-radius: 6px;
         }
@@ -53,7 +56,7 @@
             font-weight: 800;
             font-size: 12px;
             letter-spacing: 0.12em;
-            color: var(--yellow);
+            color: var(--white);
         }
 
         main {
@@ -72,9 +75,9 @@
             font-weight: 400;
             font-size: clamp(18px, 3.2vw, 34px);
             line-height: 1.3;
-            color: var(--yellow);
+            color: var(--eska-blue);
             text-align: center;
-            text-shadow: 3px 3px 0 var(--charcoal);
+            text-shadow: 3px 3px 0 var(--eska-orange);
         }
 
         .tiles {
@@ -99,18 +102,20 @@
             outline-offset: 5px;
         }
 
-        .tile-game { background: var(--black); color: var(--white); }
-        .tile-quiz { background: var(--yellow); color: var(--black); border-color: var(--black); box-shadow: 6px 6px 0 var(--white); }
+        .tile-game { background: var(--white); color: var(--black); border-color: var(--eska-blue); box-shadow: 6px 6px 0 var(--eska-orange); }
+        .tile-quiz { background: var(--yellow); color: var(--black); border-color: var(--black); box-shadow: 6px 6px 0 var(--black); }
 
         .tile.is-selected, .tile:focus-visible {
-            outline-color: var(--white);
+            outline-color: var(--eska-blue);
             transform: translate(-3px, -3px);
-            box-shadow: 9px 9px 0 var(--yellow);
         }
 
-        .tile-quiz.is-selected, .tile-quiz:focus-visible { box-shadow: 9px 9px 0 var(--white); }
+        .tile-game.is-selected, .tile-game:focus-visible { box-shadow: 9px 9px 0 var(--eska-orange); }
+        .tile-quiz.is-selected, .tile-quiz:focus-visible { box-shadow: 9px 9px 0 var(--black); }
 
-        .tile:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--yellow); }
+        .tile:active { transform: translate(3px, 3px); }
+        .tile-game:active { box-shadow: 2px 2px 0 var(--eska-orange); }
+        .tile-quiz:active { box-shadow: 2px 2px 0 var(--black); }
 
         .art {
             flex: 1;
@@ -121,9 +126,11 @@
             border-bottom: 4px solid var(--yellow);
         }
 
+        .tile-game .art { border-bottom-color: var(--eska-blue); background: var(--eska-blue); }
         .tile-quiz .art { border-bottom-color: var(--black); background: var(--off-white); }
 
         .art svg { width: 100%; height: 100%; max-height: 260px; display: block; }
+        .tile-game .art svg { max-height: none; } /* stok wypełnia całe pole, bez paska pod spodem */
 
         .text { padding: clamp(14px, 2.4vh, 24px) clamp(16px, 2vw, 26px); }
 
@@ -145,7 +152,7 @@
             border: 3px solid currentColor;
         }
 
-        .tile-game .letter { background: var(--yellow); color: var(--black); border-color: var(--yellow); }
+        .tile-game .letter { background: var(--eska-orange); color: var(--white); border-color: var(--eska-orange); }
         .tile-quiz .letter { background: var(--black); color: var(--yellow); border-color: var(--black); }
 
         .title {
@@ -156,7 +163,8 @@
             letter-spacing: -0.01em;
         }
 
-        .tile-game .title { color: var(--yellow); }
+        .tile-game .kicker { color: var(--eska-blue); }
+        .tile-game .title { color: var(--eska-blue); }
 
         .desc {
             margin-top: 8px;
@@ -165,7 +173,7 @@
             line-height: 1.4;
         }
 
-        .tile-game .desc { color: #e5e5e5; }
+        .tile-game .desc { color: #2b2b2b; }
 
         .cta {
             display: inline-block;
@@ -176,7 +184,7 @@
             border-radius: 10px;
         }
 
-        .tile-game .cta { background: var(--yellow); color: var(--black); }
+        .tile-game .cta { background: var(--eska-orange); color: var(--white); }
         .tile-quiz .cta { background: var(--black); color: var(--yellow); }
 
         footer {
@@ -186,22 +194,24 @@
             align-items: center;
             gap: 10px 24px;
             padding: 14px clamp(16px, 4vw, 40px);
-            border-top: 2px solid var(--charcoal);
-            background: var(--black);
+            border-top: 2px solid #e2e2e2;
+            background: var(--white);
             font-size: 13px;
             font-weight: 600;
-            color: #bdbdbd;
+            color: #555;
         }
 
-        footer a { color: var(--yellow); font-weight: 800; }
+        footer a { color: var(--eska-blue); font-weight: 800; }
 
-        footer a:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+        footer a:hover { color: var(--eska-blue-dark); }
+
+        footer a:focus-visible { outline: 3px solid var(--eska-orange); outline-offset: 3px; }
 
         kbd {
             font-family: 'Press Start 2P', monospace;
             font-size: 10px;
-            color: var(--white);
-            border: 2px solid #555;
+            color: var(--black);
+            border: 2px solid #bbb;
             border-radius: 5px;
             padding: 3px 5px;
         }
@@ -233,31 +243,31 @@
     <div class="tiles">
         <a id="tileGame" class="tile tile-game is-selected" href="gra.html" aria-label="A — gra ESKA WINTER PATROL">
             <div class="art" aria-hidden="true">
-                <!-- Stok: śnieg, choinki, bramka i snowboardzista w barwach ESKA -->
+                <!-- Stok: śnieg, choinki, bramka i snowboardzista w barwach ESKA (pomarańcz, biel, niebieski) -->
                 <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">
-                    <rect width="320" height="180" fill="#0a0a0a"/>
-                    <g fill="#ffd400" opacity="0.5">
+                    <rect width="320" height="180" fill="#0057b8"/>
+                    <g fill="#ffffff" opacity="0.75">
                         <rect x="30" y="22" width="3" height="3"/><rect x="96" y="40" width="3" height="3"/>
                         <rect x="170" y="16" width="3" height="3"/><rect x="250" y="34" width="3" height="3"/>
                         <rect x="292" y="12" width="3" height="3"/><rect x="132" y="62" width="3" height="3"/>
                     </g>
                     <polygon points="0,180 0,120 120,70 200,96 320,52 320,180" fill="#ffffff"/>
-                    <polygon points="0,180 0,150 140,104 320,120 320,180" fill="#f0f7ff"/>
-                    <g fill="#0a0a0a">
+                    <polygon points="0,180 0,150 140,104 320,120 320,180" fill="#e8f2fc"/>
+                    <g fill="#003a7a">
                         <polygon points="40,128 54,96 68,128"/><rect x="51" y="128" width="6" height="8"/>
                         <polygon points="70,120 82,92 94,120"/><rect x="79" y="120" width="6" height="7"/>
                         <polygon points="262,96 276,64 290,96"/><rect x="273" y="96" width="6" height="8"/>
                     </g>
-                    <rect x="196" y="100" width="3" height="26" fill="#0a0a0a"/><rect x="199" y="100" width="14" height="9" fill="#ffd400" stroke="#0a0a0a" stroke-width="1.5"/>
-                    <rect x="236" y="104" width="3" height="26" fill="#0a0a0a"/><rect x="239" y="104" width="14" height="9" fill="#0a0a0a"/>
+                    <rect x="196" y="100" width="3" height="26" fill="#003a7a"/><rect x="199" y="100" width="14" height="9" fill="#ff6b00" stroke="#003a7a" stroke-width="1.5"/>
+                    <rect x="236" y="104" width="3" height="26" fill="#003a7a"/><rect x="239" y="104" width="14" height="9" fill="#0057b8"/>
                     <g transform="translate(150 116) rotate(-14)">
-                        <rect x="-26" y="18" width="52" height="7" rx="3.5" fill="#0a0a0a"/>
-                        <rect x="-8" y="-14" width="16" height="32" rx="6" fill="#ffd400" stroke="#0a0a0a" stroke-width="2.5"/>
-                        <rect x="-7" y="-6" width="14" height="9" fill="#0a0a0a"/>
-                        <rect x="-9" y="-28" width="18" height="15" rx="4" fill="#ffd400" stroke="#0a0a0a" stroke-width="2"/>
-                        <rect x="-6" y="-24" width="12" height="5" fill="#0a0a0a"/>
+                        <rect x="-26" y="18" width="52" height="7" rx="3.5" fill="#003a7a"/>
+                        <rect x="-8" y="-14" width="16" height="32" rx="6" fill="#ff6b00" stroke="#003a7a" stroke-width="2.5"/>
+                        <rect x="-7" y="-6" width="14" height="9" fill="#ffffff"/>
+                        <rect x="-9" y="-28" width="18" height="15" rx="4" fill="#ff6b00" stroke="#003a7a" stroke-width="2"/>
+                        <rect x="-6" y="-24" width="12" height="5" fill="#003a7a"/>
                     </g>
-                    <path d="M112 150 Q 132 140 150 140" stroke="#cfe3f5" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <path d="M112 150 Q 132 140 150 140" stroke="#b9d6f2" stroke-width="4" fill="none" stroke-linecap="round"/>
                 </svg>
             </div>
             <div class="text">
