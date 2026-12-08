@@ -152,6 +152,7 @@ w razie potrzeby wyłącz to w menu **Edycja → Podstawienia → Inteligentne c
 **Po imprezie — usuń dane graczy z laptopa**
 
 - [ ] Sprawdź, że status pokazuje `SHEETS: POŁĄCZONO ✓` i że wyniki są w arkuszu.
+      Jeśli na tym laptopie grano i z folderu, i ze strony, sprawdź status w obu — każda ma osobną kolejkę.
 - [ ] Usuń pliki `eska_winter_patrol_wyniki_….csv` z folderu Pobrane (i z Kosza).
 - [ ] W Chrome naciśnij `Ctrl + Shift + Delete` (Mac: `⌘ Cmd + Shift + Delete`) → zakres **Od początku** →
       zaznacz tylko **Pliki cookie i inne dane witryn** → **Usuń dane**.
@@ -187,14 +188,15 @@ Ta sama gra (z ekranem startowym, quizem i regulaminem) jest stroną internetow�
 - [ ] Sprawdź status pod **▶ START ZJAZDU**: `SHEETS: POŁĄCZONO ✓` — wyniki ze strony trafiają do arkusza.
       ⚠️ Jeśli widać `SHEETS: BRAK ADRESU W config.js (ZAPIS LOKALNY)`, na imprezie z konkursem używaj folderu z wpisanym adresem (kroki 1–5).
 
-**Folder zostaje jako zapas** (działa bez internetu). Gdy wymieniasz go na nowszą wersję, zachowaj adres arkusza:
+**Folder zostaje jako zapas** (działa bez internetu). Folder i strona mają **osobne** kolejki wyników czekających
+na wysłanie: zanim przejdziesz z folderu na stronę, otwórz grę z folderu i sprawdź `SHEETS: POŁĄCZONO ✓`.
+
+Wymiana folderu na nowszą wersję:
 
 - [ ] Status pokazuje `SHEETS: POŁĄCZONO ✓` (nic nie czeka na wysłanie); zrób kopię wyników `Ctrl + Shift + E` (krok 6).
-- [ ] Skopiuj `js/config.js` ze starego folderu na Pulpit.
-- [ ] Pobierz i rozpakuj nową wersję (krok 1), usuń stary folder.
-- [ ] Wklej `config.js` z Pulpitu do folderu `js` nowej wersji i zgódź się zastąpić plik.
+- [ ] Pobierz i rozpakuj nową wersję (krok 1), usuń stary folder. Adres arkusza jest już w nowej wersji.
 
-✅ Nowa wersja znów pokazuje `SHEETS: POŁĄCZONO ✓`. Bez tego ma pusty adres i zapisuje wyniki tylko na laptopie.
+✅ Nowa wersja pokazuje `SHEETS: POŁĄCZONO ✓`.
 
 ## Tablet przy stoisku
 
@@ -226,6 +228,8 @@ Kod do wstawienia gry w ramce, przycisk **KOPIUJ KOD** i podgląd są w `osadz.h
 - **Na komputerze** gra działa w ramce: karta z zasadami i **ZAGRAJ ▶**, potem zwykłe menu. Z arkuszem łączy się dopiero po **ZAGRAJ ▶**.
 - **Na telefonie** **ZAGRAJ ▶** otwiera grę w nowej karcie, na całym ekranie.
 - W ramce nie ma **◀ MENU** — quiz dostanie własny kod w etapie 4.
+- **Podgląd** w `osadz.html` to prawdziwa gra: ukończony zjazd trafia do arkusza i do TOP 5.
+  Do sprawdzenia wystarczy karta i menu — nie kończ zjazdu (albo usuń potem ten wiersz w arkuszu).
 
 ⚠️ Kod i adres strony trafiają do ESKI dopiero po uruchomieniu etapu 3.
 

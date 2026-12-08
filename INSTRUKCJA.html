@@ -548,7 +548,8 @@ function json_(value) {
     </li>
     <li>
         <b>Po imprezie — usuń dane graczy z laptopa.</b> Najpierw upewnij się, że status pokazuje
-        <span class="status">SHEETS: POŁĄCZONO ✓</span> (nic nie czeka na wysłanie) i że wyniki są w arkuszu. Potem:
+        <span class="status">SHEETS: POŁĄCZONO ✓</span> (nic nie czeka na wysłanie) i że wyniki są w arkuszu.
+        Jeśli na tym laptopie grano i z folderu, i ze strony, sprawdź status w obu — każda ma osobną kolejkę. Potem:
         <ul>
             <li>usuń pobrane kopie <code>eska_winter_patrol_wyniki_….csv</code> z folderu Pobrane (i z Kosza);</li>
             <li>usuń dane przeglądarki: w Chrome naciśnij <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Delete</kbd>
@@ -627,16 +628,14 @@ function json_(value) {
             na imprezie z konkursem używaj folderu z wpisanym adresem arkusza (kroki 1–5).</div>
     </li>
     <li>
-        <b>Folder zostaje jako zapas</b> — działa bez internetu. Gdy wymieniasz go na nowszą wersję, zachowaj swój adres arkusza:
-        <ul>
-            <li>sprawdź, że status pokazuje <span class="status">SHEETS: POŁĄCZONO ✓</span> (nic nie czeka na wysłanie),
-                i zrób kopię wyników skrótem <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> (<a href="#krok6">krok 6</a>);</li>
-            <li>skopiuj plik <code>js/config.js</code> ze starego folderu na Pulpit;</li>
-            <li>pobierz i rozpakuj nową wersję jak w <a href="#krok1">kroku 1</a> i usuń stary folder;</li>
-            <li>wklej <code>config.js</code> z Pulpitu do folderu <code>js</code> nowej wersji i zgódź się zastąpić plik.</li>
-        </ul>
-        <div class="see">Po otwarciu nowej wersji status znów pokazuje <span class="status">SHEETS: POŁĄCZONO ✓</span>.</div>
-        <div class="warn">Bez tego nowa wersja ma pusty adres arkusza i zapisuje wyniki tylko na laptopie.</div>
+        <b>Folder zostaje jako zapas</b> — działa bez internetu. Folder i strona mają <b>osobne</b> kolejki wyników,
+        które czekają na wysłanie. Zanim przejdziesz z folderu na stronę, otwórz jeszcze grę z folderu i sprawdź,
+        że status pokazuje <span class="status">SHEETS: POŁĄCZONO ✓</span> — wtedy nic z folderu nie czeka na wysłanie.
+        <div class="tip">Wymiana folderu na nowszą wersję: sprawdź <span class="status">SHEETS: POŁĄCZONO ✓</span>,
+            zrób kopię wyników skrótem <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> (<a href="#krok6">krok 6</a>),
+            pobierz i rozpakuj nową wersję jak w <a href="#krok1">kroku 1</a> i usuń stary folder.
+            Adres arkusza jest już w nowej wersji.</div>
+        <div class="see">Po otwarciu nowej wersji status pokazuje <span class="status">SHEETS: POŁĄCZONO ✓</span>.</div>
     </li>
 </ol>
 
@@ -700,6 +699,8 @@ function json_(value) {
         potem zwykłe menu gry. Gra łączy się z arkuszem dopiero po <span class="ui">ZAGRAJ ▶</span>.</li>
     <li><b>Na telefonie</b> <span class="ui">ZAGRAJ ▶</span> otwiera grę w nowej karcie, na całym ekranie.</li>
     <li>W ramce nie ma przycisku <span class="ui">◀ MENU</span> — quiz dostanie własny kod w etapie 4.</li>
+    <li><b>Podgląd</b> w <code>osadz.html</code> to prawdziwa gra: ukończony zjazd trafia do arkusza i do TOP 5.
+        Do sprawdzenia wystarczy karta i menu — nie kończ zjazdu (albo usuń potem ten wiersz w arkuszu).</li>
 </ul>
 <div class="warn">Kod i adres strony trafiają do ESKI dopiero po uruchomieniu etapu 3. Nie przekazuj ich wcześniej.</div>
 

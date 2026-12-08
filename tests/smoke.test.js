@@ -113,11 +113,25 @@ test('no guide says pad B leaves the game for the start screen', () => {
     }
 });
 
-test('the website guides keep config.js when the folder is replaced, and the embed waits for stage 3', () => {
+test('the folder and the website keep their waiting results apart: the guides check both before clearing data', () => {
     const guide = read('INSTRUKCJA.html');
     const readme = read('README.md');
-    assert.match(htmlSection(guide, 'strona'), /config\.js/);
-    assert.match(mdSection(readme, /Strona internetowa/), /config\.js/);
+    assert.match(htmlSection(guide, 'strona'), /osobn/);
+    assert.match(mdSection(readme, /Strona internetowa/), /osobn/);
+    assert.match(htmlSection(guide, 'krok6'), /i z folderu, i ze strony/);
+    assert.match(mdSection(readme, /Krok 6/), /i z folderu, i ze strony/);
+});
+
+test('the embed guides warn that the osadz.html preview is the real game, writing to the sheet', () => {
+    assert.match(htmlSection(read('INSTRUKCJA.html'), 'osadzanie'), /prawdziwa gra/);
+    assert.match(mdSection(read('README.md'), /Osadzanie/), /prawdziwa gra/);
+});
+
+test('the website guides replace the folder without copying an old config.js, and the embed waits for stage 3', () => {
+    const guide = read('INSTRUKCJA.html');
+    const readme = read('README.md');
+    assert.ok(!/ze starego folderu/.test(htmlSection(guide, 'strona')), 'INSTRUKCJA still copies config.js from the old folder');
+    assert.ok(!/ze starego folderu/.test(mdSection(readme, /Strona internetowa/)), 'README still copies config.js from the old folder');
     assert.ok(htmlSection(guide, 'strona').includes('https://wojciechtusz.github.io/eska-winter-patrol-2027-game/'));
     assert.ok(mdSection(readme, /Strona internetowa/).includes('https://wojciechtusz.github.io/eska-winter-patrol-2027-game/'));
     assert.match(htmlSection(guide, 'osadzanie'), /etap(u|ie) 3/);
