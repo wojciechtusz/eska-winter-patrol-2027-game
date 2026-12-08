@@ -87,12 +87,26 @@ function updateMenuFocusVisuals() {
     rulesBox.classList.toggle('focused', menuFocusIndex === MENU_FOCUS_RULES);
     btnReadRules.classList.toggle('focused', menuFocusIndex === MENU_FOCUS_READ_RULES);
     btnStartGame.classList.toggle('focused', menuFocusIndex === MENU_FOCUS_START);
+}
 
-    // Na małym ekranie menu się przewija: zaznaczony padem element ma być widać.
+// Na małym ekranie menu się przewija: zaznaczony padem element ma być widać.
+// Przewija tylko pola menu gry, aż do .screen-overlay — nigdy samej strony
+// ani strony ESKI, w której gra jest osadzona (scrollIntoView przewija też ją).
+function scrollMenuFocusIntoView() {
     const focused = menuFocusIndex === MENU_FOCUS_START ? btnStartGame
         : menuFocusIndex === MENU_FOCUS_RULES ? rulesBox
-        : keyButtons[menuFocusIndex];
-    if (focused && focused.scrollIntoView) focused.scrollIntoView({ block: 'nearest' });
+        : menuFocusIndex === MENU_FOCUS_READ_RULES ? btnReadRules
+        : virtualKeyboardEl.querySelectorAll('.vkey')[menuFocusIndex];
+    if (!focused || !focused.getBoundingClientRect) return;
+    for (let box = focused.parentElement; box; box = box.parentElement) {
+        if (box.scrollHeight > box.clientHeight) {
+            const item = focused.getBoundingClientRect();
+            const view = box.getBoundingClientRect();
+            if (item.top < view.top) box.scrollTop -= view.top - item.top;
+            else if (item.bottom > view.bottom) box.scrollTop += item.bottom - view.bottom;
+        }
+        if (box.classList && box.classList.contains('screen-overlay')) break;
+    }
 }
 
 // Zaznacza / odznacza „AKCEPTUJĘ REGULAMIN” (pad: najedź i [A]).
@@ -166,5 +180,6 @@ function navigateMenuGrid(dx, dy) {
         menuFocusIndex = next;
         audio.playUiMove();
         updateMenuFocusVisuals();
+        scrollMenuFocusIntoView();
     }
 }

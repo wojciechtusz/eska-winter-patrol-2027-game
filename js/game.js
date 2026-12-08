@@ -207,6 +207,7 @@ function attemptStartGame() {
     if (!rulesCheckbox.checked) {
         menuFocusIndex = MENU_FOCUS_RULES;
         updateMenuFocusVisuals();
+        scrollMenuFocusIntoView();
         audio.playCrash();
         showToast('ZAAKCEPTUJ REGULAMIN, ABY ZAGRAĆ');
         return;

@@ -46,6 +46,7 @@ function createGameSandbox({ screenW = 1280, screenH = 720, seed = 1 } = {}) {
         rulesCheckbox: document.getElementById('rules-checkbox'),
         setActiveInputField: () => {},
         updateMenuFocusVisuals: () => {},
+        scrollMenuFocusIntoView: () => {},
         MENU_FOCUS_RULES: 47,
         menuFocusIndex: 0,
     };

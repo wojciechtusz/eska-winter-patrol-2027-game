@@ -95,14 +95,49 @@ test('the focus ring shows on the tick box when it is selected', () => {
     assert.equal(get('menuFocusIndex'), 48);
 });
 
-test('moving the pad focus brings START or the tick box into view on a small screen', () => {
+test('pad moves scroll only the game menu, never the page around it, and showing the menu scrolls nothing', () => {
     const { document, get } = loadKeyboard();
-    const scrolled = [];
-    const start = document.getElementById('btnStartGame');
-    const rules = document.getElementById('rulesBox');
-    start.scrollIntoView = (opts) => scrolled.push(['START', opts && opts.block]);
-    rules.scrollIntoView = (opts) => scrolled.push(['RULES', opts && opts.block]);
+    const menu = document.getElementById('mainMenu');
+    menu.classList.add('screen-overlay');
+    Object.assign(menu, { scrollTop: 0, scrollHeight: 900, clientHeight: 500, getBoundingClientRect: () => ({ top: 0, bottom: 500 }) });
+    const pageScrolls = [];
+    const inMenu = (id, top) => {
+        const el = document.getElementById(id);
+        el.parentElement = menu;
+        el.getBoundingClientRect = () => ({ top: top - menu.scrollTop, bottom: top + 40 - menu.scrollTop });
+        el.scrollIntoView = () => pageScrolls.push(id);
+    };
+    inMenu('btnStartGame', 700);
+    inMenu('btnReadRules', 140);
+
+    // Menu shown on load or after a run: only the focus ring changes.
     get('menuFocusIndex = MENU_FOCUS_START; updateMenuFocusVisuals()');
-    get('menuFocusIndex = MENU_FOCUS_RULES; updateMenuFocusVisuals()');
-    assert.deepEqual(scrolled, [['START', 'nearest'], ['RULES', 'nearest']]);
+    assert.equal(menu.scrollTop, 0);
+
+    // Pad: from the last key right to START, below the fold.
+    get('menuFocusIndex = KB_KEYS.length - 1; navigateMenuGrid(1, 0)');
+    assert.equal(get('menuFocusIndex'), get('MENU_FOCUS_START'));
+    assert.equal(menu.scrollTop, 240);
+
+    // Pad: from the tick box right to PRZECZYTAJ, now above the fold.
+    get('menuFocusIndex = MENU_FOCUS_RULES; navigateMenuGrid(1, 0)');
+    assert.equal(get('menuFocusIndex'), get('MENU_FOCUS_READ_RULES'));
+    assert.equal(menu.scrollTop, 140);
+
+    assert.deepEqual(pageScrolls, [], 'scrollIntoView also scrolls the page the game is embedded in');
+});
+
+test('START without the ticked box brings the tick box into view inside the menu', () => {
+    const { createPageSandbox } = require('./helpers/page-sandbox');
+    const g = createPageSandbox();
+    g.c.onload();
+    const menu = g.document.getElementById('mainMenu');
+    Object.assign(menu, { scrollTop: 300, scrollHeight: 900, clientHeight: 500, getBoundingClientRect: () => ({ top: 0, bottom: 500 }) });
+    const rules = g.document.getElementById('rulesBox');
+    rules.parentElement = menu;
+    rules.getBoundingClientRect = () => ({ top: 100 - menu.scrollTop, bottom: 160 - menu.scrollTop });
+    g.get("nameInput.value = 'KASIA'; phoneInput.value = '600 123 456'; rulesCheckbox.checked = false");
+    g.c.attemptStartGame();
+    assert.equal(g.get('menuFocusIndex'), g.get('MENU_FOCUS_RULES'));
+    assert.equal(menu.scrollTop, 100);
 });
