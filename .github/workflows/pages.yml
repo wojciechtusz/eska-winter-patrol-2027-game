@@ -1,5 +1,5 @@
 # Strona gry na GitHub Pages: po każdej zmianie w main publikuje tylko pliki
-# z listy w tools/public-files.js (bez testów, dokumentacji i kodu aplikacji).
+# z listy w tools/public-files.js (bez testów, dokumentacji i skryptu arkusza).
 name: Strona (GitHub Pages)
 
 on:

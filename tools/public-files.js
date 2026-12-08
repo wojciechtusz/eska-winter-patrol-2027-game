@@ -1,5 +1,5 @@
-// Lista plików, które trafiają na stronę (GitHub Pages) i do aplikacji na tablet.
-// Wszystko inne (testy, dokumenty, skrypt arkusza, instrukcje, kod aplikacji)
+// Lista plików, które trafiają na stronę internetową (GitHub Pages).
+// Wszystko inne (testy, dokumenty, skrypt arkusza, instrukcje, narzędzia)
 // zostaje tylko w repozytorium. Ścieżki, których jeszcze nie ma, są pomijane.
 const fs = require('node:fs');
 const path = require('node:path');

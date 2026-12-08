@@ -104,7 +104,7 @@ function loadInput({ viewerOpen, focus = 0 }) {
     }
     context.window = context;
     vm.createContext(context);
-    run('js/pad.js', context); // jeden odczyt pada (przeglądarka albo aplikacja na tablet)
+    run('js/pad.js', context); // jeden odczyt pada
     run('js/input.js', context);
     const press = (idx, on = true) => { pad.buttons[idx] = { pressed: on }; };
     const key = (code) => listeners.keydown.forEach((fn) => fn({ code, preventDefault() {}, repeat: false }));

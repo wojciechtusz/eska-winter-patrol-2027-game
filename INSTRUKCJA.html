@@ -184,7 +184,7 @@
         <li><a href="#krok6">W dniu imprezy</a></li>
         <li><a href="#online">Wyniki online — z komputera i telefonu</a></li>
         <li><a href="#strona">Strona internetowa — gra bez kopiowania folderu</a></li>
-        <li><a href="#tablet">Tablet z aplikacją</a></li>
+        <li><a href="#tablet">Tablet przy stoisku</a></li>
         <li><a href="#osadzanie">Gra na stronie ESKI (osadzanie)</a></li>
         <li><a href="#problemy">Coś nie działa?</a></li>
     </ol>
@@ -235,9 +235,7 @@
             Regulamin dotyczy tylko gry (quiz nie jest częścią konkursu). W grze otwiera go przycisk
             <span class="ui">📄 PRZECZYTAJ</span> obok pola do zaznaczenia (albo słowo <span class="ui">REGULAMIN</span>) — w okienku nad grą;
             padem: z pola w prawo, <kbd>A</kbd> otwiera, krzyżak przewija, <kbd>A</kbd> lub <kbd>B</kbd> zamyka.
-            Jest też link <span class="ui">Regulamin konkursu</span> na dole ekranu startowego.
-            W aplikacji na tablet kafelka quizu na razie nie ma (dojdzie w etapie 4),
-            a w prawym dolnym rogu ekranu startowego widać wersję aplikacji, np. <b>v1.0.0</b>.</div>
+            Jest też link <span class="ui">Regulamin konkursu</span> na dole ekranu startowego.</div>
         <div class="tip">Plik <code>osadz.html</code> w folderze gry to strona z kodem, który wstawia grę w ramce na stronę ESKI
             (więcej w sekcji <a href="#osadzanie">Gra na stronie ESKI</a>).
             W ramce gra zaczyna się od karty z zasadami i przyciskiem <span class="ui">ZAGRAJ ▶</span>;
@@ -612,8 +610,8 @@ function json_(value) {
 <h2 id="strona">Strona internetowa — gra bez kopiowania folderu</h2>
 <p>
     Ta sama gra (z ekranem startowym, quizem i regulaminem) jest też stroną internetową:
-    <code>https://wojciechtusz.github.io/eska-gra-hubert/</code>.
-    Adres zacznie działać, gdy strona zostanie włączona. <b>Nie podawaj go ESCE przed uruchomieniem etapu 3.</b>
+    <code>https://wojciechtusz.github.io/eska-winter-patrol-2027-game/</code>.
+    <b>Nie podawaj go ESCE przed uruchomieniem etapu 3.</b>
 </p>
 <ol class="steps">
     <li>
@@ -642,73 +640,54 @@ function json_(value) {
     </li>
 </ol>
 
-<h2 id="tablet">Tablet z aplikacją</h2>
+<h2 id="tablet">Tablet przy stoisku</h2>
 <p>
-    Aplikacja <b>ESKA Winter Patrol</b> na tablet z Androidem ma grę w środku — działa także bez internetu,
-    a wyniki wysyła, gdy internet wróci. Pliki aplikacji mają nazwy <code>eska-winter-patrol-&lt;wersja&gt;.apk</code>,
-    np. <code>eska-winter-patrol-1.0.0.apk</code>.
+    Na tablecie z Androidem gra działa w przeglądarce <b>Chrome</b>, ze strony
+    <code>https://wojciechtusz.github.io/eska-winter-patrol-2027-game/</code> — niczego nie trzeba instalować.
+    Gdy pojawi się nowa wersja gry, strona zmieni się sama.
 </p>
-<h3>Pierwsza instalacja</h3>
 <ol class="steps">
     <li>
-        Na tablecie otwórz Chrome i stronę z wersjami aplikacji:
-        <code>https://github.com/wojciechtusz/eska-gra-hubert/releases</code>.
-        Przy najnowszej wersji (na górze) dotknij pliku <code>eska-winter-patrol-….apk</code>.
-        <div class="see">Plik się pobiera; na dole ekranu albo w powiadomieniach pojawia się „Pobrano”.</div>
-    </li>
-    <li>
-        Dotknij <span class="ui">Otwórz</span> (albo otwórz aplikację <b>Pliki</b> → <b>Pobrane</b> i dotknij pliku).
-        Android zapyta o zgodę na instalowanie z tego miejsca: <span class="ui">Ustawienia</span> →
-        włącz <span class="ui">Zezwalaj z tego źródła</span> → wróć → <span class="ui">Zainstaluj</span>.
-        <div class="tip">Jeśli pojawi się ostrzeżenie Play Protect o nieznanej aplikacji, dotknij
-            <span class="ui">Więcej szczegółów</span> → <span class="ui">Zainstaluj mimo to</span>. Nazwy mogą się trochę różnić na różnych tabletach.</div>
-    </li>
-    <li>
-        Otwórz aplikację <b>ESKA Winter Patrol</b>.
-        <div class="see">Ekran startowy z kafelkiem gry, a w prawym dolnym rogu wersja aplikacji, np. <b>v1.0.0</b>.
-            Kafelek quizu dojdzie w etapie 4.</div>
+        Połącz tablet z internetem (Wi-Fi), otwórz Chrome i wpisz adres strony gry. Dotknij <span class="ui">A — GRA</span>.
+        <div class="see">Menu gry jak na laptopie. Bez pada imię i numer wpisuje się klawiaturą tabletu,
+            a w trakcie zjazdu na dole ekranu są przyciski <span class="ui">◀</span> <span class="ui">▶</span> <span class="ui">▼</span> <span class="ui">SKOK</span>.</div>
+        <div class="tip">Żeby nie wpisywać adresu za każdym razem: w Chrome dotknij <span class="ui">⋮</span> (prawy górny róg) →
+            <span class="ui">Dodaj do ekranu głównego</span> → <span class="ui">Dodaj</span>. Na ekranie tabletu pojawi się ikona gry.</div>
     </li>
     <li>
         Pad: sparuj go w <span class="ui">Ustawienia</span> → <span class="ui">Połączone urządzenia</span> (lub <span class="ui">Bluetooth</span>) →
         <span class="ui">Sparuj nowe urządzenie</span>, po włączeniu w padzie trybu parowania (zobacz instrukcję pada).
-        Pad na kablu podłącz przez przejściówkę USB‑C. W aplikacji naciśnij dowolny przycisk na padzie.
-        <div class="see">W lewym górnym rogu gry napis o podłączonym padzie; przyciski dotykowe znikają.</div>
+        Pad na kablu podłącz przez przejściówkę USB‑C. Potem w grze naciśnij dowolny przycisk na padzie.
+        <div class="see">W lewym górnym rogu napis o podłączonym padzie; przyciski dotykowe znikają, a klawiatura ekranowa gry wraca.</div>
     </li>
     <li>
-        Sprawdź linię statusu pod <span class="ui">▶ START ZJAZDU</span>: <span class="status">SHEETS: POŁĄCZONO ✓</span>.
-        <div class="warn">Jeśli widać <span class="status">SHEETS: BRAK ADRESU W config.js (ZAPIS LOKALNY)</span>, ta wersja aplikacji
-            nie ma adresu arkusza i zapisuje wyniki tylko na tablecie — daj znać osobie, która przygotowuje aplikację.</div>
+        Dotknij <span class="ui">PEŁNY EKRAN</span> (prawy górny róg gry) i sprawdź linię statusu pod
+        <span class="ui">▶ START ZJAZDU</span>: <span class="status">SHEETS: POŁĄCZONO ✓</span>.
+        <div class="tip">Gdy Wi-Fi zniknie w trakcie imprezy, otwarta gra działa dalej, a wyniki czekają na tablecie
+            (<span class="status">SHEETS: NIEWYSŁANE: … (PONOWIĘ AUTOMATYCZNIE)</span>) i wyślą się same, gdy internet wróci.
+            Bez internetu nie odświeżaj strony i nie zamykaj karty — strona otwiera się tylko z internetem.</div>
     </li>
     <li>
-        <b>Przypnij aplikację</b>, żeby gracze nie mogli z niej wyjść: w <span class="ui">Ustawieniach</span> dotknij lupy,
-        wpisz <b>przypinanie</b> i włącz <span class="ui">Przypinanie aplikacji</span>. Potem otwórz grę, przycisk
+        <b>Przypnij Chrome</b>, żeby gracze nie mogli wyjść z gry: w <span class="ui">Ustawieniach</span> tabletu dotknij lupy,
+        wpisz <b>przypinanie</b> i włącz <span class="ui">Przypinanie aplikacji</span>. Potem przy otwartej grze dotknij
         <span class="ui">Ostatnie aplikacje</span> (albo przesuń palcem od dołu w górę i przytrzymaj) →
-        dotknij ikony aplikacji nad jej oknem → <span class="ui">Przypnij</span>.
+        ikona Chrome nad oknem → <span class="ui">Przypnij</span>.
         <div class="tip">Odpinanie: przytrzymaj jednocześnie <span class="ui">Wstecz</span> i <span class="ui">Ostatnie aplikacje</span>
-            (przy nawigacji gestami: przesuń w górę i przytrzymaj). W grze przycisk <span class="ui">Wstecz</span> wraca do ekranu startowego.</div>
+            (przy nawigacji gestami: przesuń w górę i przytrzymaj). Nazwy mogą się trochę różnić na różnych tabletach.</div>
     </li>
 </ol>
-<h3>Aktualizacja do nowej wersji</h3>
-<ol class="steps">
-    <li>
-        Najpierw wyniki: otwórz grę na tablecie i spójrz na linię statusu. Dopóki widać
-        <span class="status">SHEETS: NIEWYSŁANE: … (PONOWIĘ AUTOMATYCZNIE)</span>, nie aktualizuj —
-        połącz tablet z internetem i poczekaj, aż pojawi się <span class="status">SHEETS: POŁĄCZONO ✓</span>.
-    </li>
-    <li>
-        Pobierz nowy plik <code>eska-winter-patrol-….apk</code> tak jak przy pierwszej instalacji, otwórz go i dotknij
-        <span class="ui">Zainstaluj</span> (Android zapyta, czy zaktualizować aplikację).
-        <div class="see">Po otwarciu aplikacji w prawym dolnym rogu ekranu startowego jest nowy numer wersji.</div>
-        <div class="warn"><b>Nie odinstalowuj starej wersji</b> przed instalacją nowej. Odinstalowanie kasuje z tabletu
-            niewysłane wyniki i kopię zapasową. Nowa wersja instaluje się na starej.</div>
-    </li>
-</ol>
+<div class="warn">
+    <b>Nie czyść danych Chrome</b> (historii, plików cookie i danych witryn) i nie graj w karcie incognito,
+    dopóki status pokazuje <span class="status">SHEETS: NIEWYSŁANE: …</span> — tam czekają wyniki, które jeszcze nie trafiły do arkusza.
+    Po imprezie, gdy widać <span class="status">SHEETS: POŁĄCZONO ✓</span>, dane graczy usuń z tabletu tak jak z laptopa
+    (<a href="#krok6">krok 6</a>, ostatni punkt — w Chrome na tablecie: <span class="ui">⋮</span> → <span class="ui">Usuń dane przeglądania</span>).
+</div>
 
 <h2 id="osadzanie">Gra na stronie ESKI (osadzanie)</h2>
 <p>
     Grę można wstawić w ramce na stronę ESKI. Kod do wklejenia, przycisk <span class="ui">KOPIUJ KOD</span>
     i podgląd są na stronie <code>osadz.html</code> — w folderze gry i pod adresem
-    <code>https://wojciechtusz.github.io/eska-gra-hubert/osadz.html</code>.
+    <code>https://wojciechtusz.github.io/eska-winter-patrol-2027-game/osadz.html</code>.
 </p>
 <ul>
     <li><b>Na komputerze</b> gra działa w ramce: najpierw karta z zasadami i przyciskiem <span class="ui">ZAGRAJ ▶</span>,

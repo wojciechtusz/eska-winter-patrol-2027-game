@@ -81,7 +81,7 @@ test('with browser storage blocked the page starts, a whole run plays and the re
 });
 
 test('the embed help page gives the exact game snippet', () => {
-    const snippet = '<div style="max-width:1100px;margin:0 auto"><iframe src="https://wojciechtusz.github.io/eska-gra-hubert/gra.html?embed=1" style="width:100%;aspect-ratio:16/10;min-height:520px;border:0" allow="fullscreen; gamepad; autoplay" allowfullscreen title="ESKA WINTER PATROL"></iframe></div>';
+    const snippet = '<div style="max-width:1100px;margin:0 auto"><iframe src="https://wojciechtusz.github.io/eska-winter-patrol-2027-game/gra.html?embed=1" style="width:100%;aspect-ratio:16/10;min-height:520px;border:0" allow="fullscreen; gamepad; autoplay" allowfullscreen title="ESKA WINTER PATROL"></iframe></div>';
     const page = fs.readFileSync(path.join(ROOT, 'osadz.html'), 'utf8');
     const unescape = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
     assert.ok(unescape(page).includes(snippet), 'snippet missing or changed');

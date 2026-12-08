@@ -3,17 +3,14 @@
 # kopie wyników z numerami telefonów — nigdy do repozytorium
 *.csv
 
-# klucze do podpisu aplikacji — tylko w sekretach GitHub, nigdy w repozytorium
+# klucze i certyfikaty — nigdy do repozytorium
 *.p12
 *.jks
 *.keystore
 *.pem
 
-# złożona strona i pliki budowy aplikacji
+# strona złożona przez tools/build-site.js
 _site/
-android/app/src/main/assets/www/
-android/**/build/
-android/.gradle/
 
 # kopia do pokazania przez tunel (ngrok) — odtwarzana z main
 export/

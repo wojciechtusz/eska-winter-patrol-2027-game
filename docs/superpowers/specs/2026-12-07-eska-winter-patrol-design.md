@@ -2,6 +2,15 @@
 
 Date: 2026-12-07. Supersedes `2026-12-06-setup-screen-and-panel-design.md` (never built).
 
+> **Changes decided by Wojciech after approval (2026-12-08):**
+> - **No Android app.** The tablet at the stand opens the website in Chrome ("once we have public page on github
+>   we don't need it actually … we can delete it to simplify"). Everything below about the APK, its build, signing
+>   key, pad bridge and app start screen is dropped; the tablet sections of the guides describe Chrome instead.
+>   Bundled fonts stay (the laptop folder works offline and the site does not wait on Google Fonts).
+> - **Hosting (Q13 a) stands:** the repo is public and Pages is on, but the repo was renamed — the address is
+>   `https://wojciechtusz.github.io/eska-winter-patrol-2027-game/`.
+> - **The sheet address** in `js/config.js` is Hubert's own sheet, committed on `main` with Wojciech's OK.
+
 ## Why
 
 Hubert (the game's owner, working with Radio ESKA) wants the snowboard game to become a proper contest:
@@ -206,7 +215,7 @@ navigation, `[A]` toggles), keyboard and touch. Cleared for each new player. Fro
 numbers, real Apps Script addresses and CSV files. Switching to public is done by Wojciech (or with his explicit
 OK at that moment). GitHub Pages is published by a GitHub Actions workflow that copies **only the public files**
 (game, quiz from stage 4, launcher, fonts, embed help page) — not `tests/`, `docs/`, `apps-script/`.
-Address: `https://wojciechtusz.github.io/eska-gra-hubert/` (can move to Hubert's account later; the embed
+Address: `https://wojciechtusz.github.io/eska-winter-patrol-2027-game/` (can move to Hubert's account later; the embed
 code and app would then need the new address).
 
 **The sheet address** lives in `js/config.js`, committed, used by the website, the APK and the folder alike
@@ -217,7 +226,7 @@ Shape (builder finalises):
 
 ```html
 <div style="max-width:1100px;margin:0 auto">
-  <iframe src="https://wojciechtusz.github.io/eska-gra-hubert/?embed=1"
+  <iframe src="https://wojciechtusz.github.io/eska-winter-patrol-2027-game/?embed=1"
           style="width:100%;aspect-ratio:16/10;min-height:520px;border:0"
           allow="fullscreen; gamepad; autoplay" allowfullscreen
           title="ESKA WINTER PATROL"></iframe>

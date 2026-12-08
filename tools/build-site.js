@@ -1,5 +1,5 @@
 // Składa stronę z plików publicznych: node tools/build-site.js <folder>
-// Folder jest najpierw czyszczony. Używa tego GitHub Pages i budowa aplikacji.
+// Folder jest najpierw czyszczony. Używa tego publikacja na GitHub Pages.
 const fs = require('node:fs');
 const path = require('node:path');
 const { listPublicFiles } = require('./public-files.js');

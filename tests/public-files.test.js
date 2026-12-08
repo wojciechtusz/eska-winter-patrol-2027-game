@@ -1,4 +1,4 @@
-// Które pliki trafiają na stronę (GitHub Pages) i do aplikacji na tablet.
+// Które pliki trafiają na stronę internetową (GitHub Pages).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -20,7 +20,7 @@ test('the public list names the pages, styles and scripts', () => {
 
 test('tests, docs, the Sheet script, the app source and the guides stay off the site', () => {
     const files = listPublicFiles(ROOT);
-    const privateDirs = ['tests/', 'docs/', 'apps-script/', 'android/', 'tools/', 'static-files-info/', '.claude/', '.github/'];
+    const privateDirs = ['tests/', 'docs/', 'apps-script/', 'tools/', 'static-files-info/', '.claude/', '.github/'];
     for (const f of files) {
         for (const dir of privateDirs) assert.ok(!f.startsWith(dir), `${f} should not be public`);
         assert.ok(!path.basename(f).startsWith('.'), `${f} is a hidden file`);

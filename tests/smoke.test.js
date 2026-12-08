@@ -19,7 +19,6 @@ const SCRIPT_ORDER = [
     'js/rules.js',
     'js/game.js',
     'js/render.js',
-    'js/app.js',
     'js/pad.js',
     'js/input.js',
     'js/main.js',
@@ -84,16 +83,22 @@ test('both guides cover the website, the tablet app and embedding', () => {
     }
 });
 
-test('the tablet guides say to wait for unsent results and never to uninstall', () => {
+test('the tablet guides use the website in Chrome and keep unsent results safe', () => {
     const sections = {
         'INSTRUKCJA.html #tablet': htmlSection(read('INSTRUKCJA.html'), 'tablet'),
         'README.md ## Tablet': mdSection(read('README.md'), /Tablet/),
     };
     for (const [name, text] of Object.entries(sections)) {
+        assert.ok(text.includes('https://wojciechtusz.github.io/eska-winter-patrol-2027-game/'), `${name}: no website address`);
         assert.ok(text.includes('NIEWYSŁANE'), `${name}: no word about unsent results`);
-        assert.ok(text.includes('SHEETS: POŁĄCZONO ✓'), `${name}: no "SHEETS: POŁĄCZONO ✓" check before the update`);
-        assert.match(text, /nie odinstalowuj/i, `${name}: no "nie odinstalowuj"`);
-        assert.ok(text.includes('eska-winter-patrol-'), `${name}: no APK file name`);
+        assert.ok(text.includes('SHEETS: POŁĄCZONO ✓'), `${name}: no "SHEETS: POŁĄCZONO ✓" check`);
+        assert.match(text, /nie czyść danych/i, `${name}: no warning against clearing Chrome data`);
+    }
+});
+
+test('no guide sends anyone to install an app any more', () => {
+    for (const page of ['INSTRUKCJA.html', 'README.md', 'PRZEKAZANIE.html']) {
+        assert.ok(!/\bAPK\b|\.apk\b|aplikacj\w* na tablet/i.test(read(page)), `${page} still mentions the tablet app`);
     }
 });
 
@@ -102,8 +107,8 @@ test('the website guides keep config.js when the folder is replaced, and the emb
     const readme = read('README.md');
     assert.match(htmlSection(guide, 'strona'), /config\.js/);
     assert.match(mdSection(readme, /Strona internetowa/), /config\.js/);
-    assert.ok(htmlSection(guide, 'strona').includes('https://wojciechtusz.github.io/eska-gra-hubert/'));
-    assert.ok(mdSection(readme, /Strona internetowa/).includes('https://wojciechtusz.github.io/eska-gra-hubert/'));
+    assert.ok(htmlSection(guide, 'strona').includes('https://wojciechtusz.github.io/eska-winter-patrol-2027-game/'));
+    assert.ok(mdSection(readme, /Strona internetowa/).includes('https://wojciechtusz.github.io/eska-winter-patrol-2027-game/'));
     assert.match(htmlSection(guide, 'osadzanie'), /etap(u|ie) 3/);
     assert.match(mdSection(readme, /Osadzanie/), /etap(u|ie) 3/);
     assert.match(htmlSection(guide, 'osadzanie'), /osadz\.html/);

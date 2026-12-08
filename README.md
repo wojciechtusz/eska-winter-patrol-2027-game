@@ -25,7 +25,7 @@ Regulamin dotyczy **tylko gry** — quiz nie jest częścią konkursu. W grze re
 | **Na każdej imprezie** (przed, w trakcie i po) | **6** |
 | **Kiedy chcesz zobaczyć wyniki** (komputer lub telefon) | **7** |
 | **Gra ze strony internetowej** zamiast z folderu | [Strona internetowa](#strona-internetowa--gra-bez-kopiowania-folderu) |
-| **Tablet z aplikacją** (instalacja i aktualizacja) | [Tablet z aplikacją](#tablet-z-aplikacją) |
+| **Tablet przy stoisku** (gra w Chrome) | [Tablet przy stoisku](#tablet-przy-stoisku) |
 | **Gra na stronie ESKI** (dopiero po etapie 3) | [Osadzanie](#osadzanie--gra-na-stronie-eski) |
 
 Coś poszło nie tak? Przejdź na dół do [Coś nie działa?](#coś-nie-działa)
@@ -179,7 +179,7 @@ sam arkusz zostaje prywatny.
 ## Strona internetowa — gra bez kopiowania folderu
 
 Ta sama gra (z ekranem startowym, quizem i regulaminem) jest stroną internetową:
-`https://wojciechtusz.github.io/eska-gra-hubert/`. Adres zacznie działać, gdy strona zostanie włączona.
+`https://wojciechtusz.github.io/eska-winter-patrol-2027-game/`.
 **Nie podawaj go ESCE przed uruchomieniem etapu 3.**
 
 - [ ] **Laptop i telewizor:** podłącz telewizor jak w kroku 2, otwórz adres w Chrome → **A — GRA** → **PEŁNY EKRAN**
@@ -196,38 +196,30 @@ Ta sama gra (z ekranem startowym, quizem i regulaminem) jest stroną internetow�
 
 ✅ Nowa wersja znów pokazuje `SHEETS: POŁĄCZONO ✓`. Bez tego ma pusty adres i zapisuje wyniki tylko na laptopie.
 
-## Tablet z aplikacją
+## Tablet przy stoisku
 
-Aplikacja **ESKA Winter Patrol** na tablet z Androidem ma grę w środku — działa też bez internetu, a wyniki wysyła,
-gdy internet wróci. Pliki: `eska-winter-patrol-<wersja>.apk`, np. `eska-winter-patrol-1.0.0.apk`.
+Na tablecie z Androidem gra działa w **Chrome**, ze strony
+`https://wojciechtusz.github.io/eska-winter-patrol-2027-game/` — niczego nie trzeba instalować.
+Nowa wersja gry pojawia się na stronie sama.
 
-**Pierwsza instalacja**
-
-- [ ] Na tablecie w Chrome otwórz `https://github.com/wojciechtusz/eska-gra-hubert/releases` i przy najnowszej wersji
-      dotknij pliku `eska-winter-patrol-….apk`.
-- [ ] **Otwórz** pobrany plik (albo **Pliki → Pobrane**). Na pytanie o zgodę: **Ustawienia** → **Zezwalaj z tego źródła** → wróć → **Zainstaluj**.
-      Ostrzeżenie Play Protect: **Więcej szczegółów → Zainstaluj mimo to**.
-- [ ] Otwórz aplikację. ✅ Ekran startowy z kafelkiem gry i wersją w prawym dolnym rogu (np. **v1.0.0**); quiz dojdzie w etapie 4.
+- [ ] Połącz tablet z Wi-Fi, otwórz w Chrome adres strony → **A — GRA**.
+      Skrót na ekranie tabletu: **⋮ → Dodaj do ekranu głównego → Dodaj**.
 - [ ] Pad: **Ustawienia → Połączone urządzenia → Sparuj nowe urządzenie** (pad w trybie parowania) albo kabel przez przejściówkę USB‑C.
-      W aplikacji naciśnij dowolny przycisk na padzie.
-- [ ] Status pod **▶ START ZJAZDU**: `SHEETS: POŁĄCZONO ✓`. ⚠️ `BRAK ADRESU W config.js` = ta wersja nie ma adresu arkusza
-      i zapisuje wyniki tylko na tablecie — daj znać osobie, która przygotowuje aplikację.
-- [ ] **Przypnij aplikację:** w Ustawieniach wyszukaj **przypinanie** i włącz **Przypinanie aplikacji**; potem
-      **Ostatnie aplikacje** → ikona aplikacji nad oknem → **Przypnij**. Odpinanie: przytrzymaj **Wstecz** i **Ostatnie aplikacje**.
+      W grze naciśnij dowolny przycisk na padzie — przyciski dotykowe znikną.
+- [ ] **PEŁNY EKRAN** i status pod **▶ START ZJAZDU**: `SHEETS: POŁĄCZONO ✓`.
+      Bez Wi-Fi otwarta gra działa dalej, a wyniki czekają (`SHEETS: NIEWYSŁANE: …`) i wyślą się same.
+      Bez internetu nie odświeżaj strony i nie zamykaj karty.
+- [ ] **Przypnij Chrome:** w Ustawieniach wyszukaj **przypinanie** i włącz **Przypinanie aplikacji**; potem
+      **Ostatnie aplikacje** → ikona Chrome nad oknem → **Przypnij**. Odpinanie: przytrzymaj **Wstecz** i **Ostatnie aplikacje**.
 
-**Aktualizacja do nowej wersji**
-
-- [ ] Otwórz grę na tablecie. Dopóki status pokazuje `SHEETS: NIEWYSŁANE: … (PONOWIĘ AUTOMATYCZNIE)`, nie aktualizuj —
-      połącz tablet z internetem i poczekaj na `SHEETS: POŁĄCZONO ✓`.
-- [ ] Pobierz nowy `eska-winter-patrol-….apk` jak wyżej, otwórz go → **Zainstaluj** (aktualizacja).
-
-⚠️ **Nie odinstalowuj starej wersji** przed instalacją nowej — odinstalowanie kasuje z tabletu niewysłane wyniki
-i kopię zapasową. Nowa wersja instaluje się na starej.
+⚠️ **Nie czyść danych Chrome** i nie graj w karcie incognito, dopóki status pokazuje `SHEETS: NIEWYSŁANE: …` —
+tam czekają wyniki, które jeszcze nie trafiły do arkusza. Po imprezie, przy `SHEETS: POŁĄCZONO ✓`,
+usuń dane graczy z tabletu jak z laptopa (krok 6): w Chrome **⋮ → Usuń dane przeglądania**.
 
 ## Osadzanie — gra na stronie ESKI
 
 Kod do wstawienia gry w ramce, przycisk **KOPIUJ KOD** i podgląd są w `osadz.html` (w folderze gry i pod adresem
-`https://wojciechtusz.github.io/eska-gra-hubert/osadz.html`).
+`https://wojciechtusz.github.io/eska-winter-patrol-2027-game/osadz.html`).
 
 - **Na komputerze** gra działa w ramce: karta z zasadami i **ZAGRAJ ▶**, potem zwykłe menu. Z arkuszem łączy się dopiero po **ZAGRAJ ▶**.
 - **Na telefonie** **ZAGRAJ ▶** otwiera grę w nowej karcie, na całym ekranie.
@@ -272,8 +264,7 @@ dlatego skrypty to zwykłe `<script src>` (nie moduły ES), ładowane w tej kole
 | `js/rules.js` | zasady gry: poziomy, rozmieszczanie przeszkód, skoki |
 | `js/game.js` | stan gry, logika zjazdu, start i koniec gry |
 | `js/render.js` | rysowanie na canvas |
-| `js/app.js` | czy strona działa w aplikacji na tablet (wersja z nazwy przeglądarki); w aplikacji ekran startowy pokazuje wersję i tylko kafelek gry |
-| `js/pad.js` | jeden odczyt pada: z przeglądarki (Gamepad API) albo z aplikacji na tablet (`window.nativePad`); ekran dotykowy bez pada → przyciski dotykowe i klawiatura telefonu |
+| `js/pad.js` | jeden odczyt pada (Gamepad API); ekran dotykowy bez pada → przyciski dotykowe i klawiatura telefonu |
 | `js/input.js` | pad, klawiatura (w tym Ctrl+Shift+E), dotyk |
 | `js/main.js` | pętla gry i start |
 | `css/style.css` | wygląd |
@@ -289,60 +280,15 @@ Po zmianie `apps-script/Code.gs` wklej nowy kod do edytora Apps Script i zaktual
 (**Wdróż → Zarządzaj wdrożeniami → Edytuj → Wersja: Nowa wersja**), a nie „Nowe wdrożenie” — adres `/exec` zostaje ten sam.
 Kod jest też osadzony w `INSTRUKCJA.html` (test `guide embeds the current Code.gs` pilnuje, żeby był aktualny).
 
-### Strona i aplikacja: które pliki są publiczne
+### Strona: które pliki są publiczne
 
-`tools/public-files.js` wylicza pliki, które trafiają na stronę i do aplikacji
+`tools/public-files.js` wylicza pliki, które trafiają na stronę
 (`index.html`, `gra.html`, `regulamin.html`, `osadz.html`, `css/`, `js/`, `fonts/`, `quiz/`).
 `node tools/build-site.js <folder>` czyści folder i kopiuje do niego tylko te pliki.
+Po każdej zmianie w `main` robi to `.github/workflows/pages.yml` i publikuje wynik na GitHub Pages:
+`https://wojciechtusz.github.io/eska-winter-patrol-2027-game/`.
 Testy `tests/public-*.test.js` pilnują, żeby w repozytorium nie było kluczy, plików CSV,
 prawdziwych numerów telefonów ani pełnego adresu arkusza poza `js/config.js`.
-
-### Aplikacja na tablet (APK)
-
-Projekt w `android/` (Java, jedno okno WebView). Strony są wbudowane w aplikację
-(`assets/www`, składane przez `tools/build-site.js`) i otwierane spod
-`https://appassets.androidplatform.net/assets/www/index.html`. `PadBridge.java` czyta pad
-i wpisuje jego stan do `window.nativePad` (WebView nie ma Gamepad API). Ikona:
-`node tools/make-icon.js`.
-
-APK buduje GitHub Actions (`.github/workflows/android.yml`):
-
-- ręcznie (**Actions → Aplikacja na tablet (APK) → Run workflow**) — plik testowy
-  `eska-winter-patrol-0.0.<numer>-test.apk` w wynikach budowy;
-- po wypchnięciu tagu `v1.2.3` — wydanie na GitHubie z plikiem `eska-winter-patrol-1.2.3.apk`.
-
-Każda budowa ma większy numer wersji (`versionCode` = numer uruchomienia), więc nowy plik
-instaluje się na starym bez odinstalowania (i bez utraty niewysłanych wyników).
-
-**Klucz do podpisu — raz, na swoim Macu.** Klucz i hasło trzymaj poza GitHubem
-(np. w menedżerze haseł); bez nich nie da się zainstalować nowej wersji na starej.
-Do repozytorium nie trafia nigdy (`.gitignore` blokuje `*.p12`, `*.jks`, `*.keystore`, `*.pem`).
-
-```bash
-openssl req -x509 -newkey rsa:4096 -sha256 -days 10950 -nodes -subj "/CN=ESKA Winter Patrol" -keyout eska-key.pem -out eska-cert.pem
-```
-
-```bash
-openssl pkcs12 -export -inkey eska-key.pem -in eska-cert.pem -name eska -out eska-release.p12
-```
-
-```bash
-base64 -i eska-release.p12 | gh secret set ANDROID_KEYSTORE_BASE64
-```
-
-```bash
-gh secret set ANDROID_KEYSTORE_PASSWORD
-```
-
-```bash
-gh secret set ANDROID_KEY_ALIAS --body eska
-```
-
-```bash
-rm eska-key.pem eska-cert.pem
-```
-
-Drugie polecenie pyta o hasło do pliku; `gh secret set ANDROID_KEYSTORE_PASSWORD` pyta o to samo hasło.
 
 ### Testy (Node 22, bez zależności)
 

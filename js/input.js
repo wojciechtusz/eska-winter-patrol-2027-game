@@ -57,13 +57,13 @@ function pollGamepad(dt) {
     inputState.padRight = false;
     inputState.padDown = false;
 
-    // Pad z przeglądarki albo z aplikacji na tablet (js/pad.js).
+    // Pad z przeglądarki (js/pad.js).
     const pad = readPad();
     applyPadState({ padConnected: Boolean(pad), coarsePointer: isCoarsePointer() });
 
     if (!pad) {
         prevPadButtons = [];
-        // Pad z aplikacji na tablet nie wysyła zdarzenia „gamepaddisconnected”.
+        // Na wypadek, gdyby przeglądarka nie wysłała zdarzenia „gamepaddisconnected”.
         const badge = document.getElementById('gamepadBadge');
         if (badge.classList.contains('connected')) {
             badge.classList.remove('connected');
