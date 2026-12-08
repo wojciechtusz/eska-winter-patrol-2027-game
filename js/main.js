@@ -43,12 +43,17 @@ document.getElementById('btnFullscreen').addEventListener('click', () => {
 
 // ---------- Gra osadzona na stronie (gra.html?embed=1) ----------
 
+// Telefon (krótszy bok ekranu poniżej 600 px), w pionie i w poziomie. Tablet nim nie jest.
+function isPhoneSized(screenW, screenH) {
+    return Math.min(screenW, screenH) < 600;
+}
+
 // Jak zaczyna się strona: zwykłe menu, albo — w ramce na stronie ESKI — karta
 // z przyciskiem ZAGRAJ. Na urządzeniu wielkości telefonu ZAGRAJ otwiera grę
 // w nowej karcie (w małej ramce źle się pisze, a iPhone nie da jej pełnego ekranu).
 function pageStart(search, screenW, screenH) {
     if (!/[?&]embed=1(&|$)/.test(String(search || ''))) return 'menu';
-    return Math.min(screenW, screenH) < 600 ? 'card-newtab' : 'card-inline';
+    return isPhoneSized(screenW, screenH) ? 'card-newtab' : 'card-inline';
 }
 
 let embedStart = null; // 'card-inline' | 'card-newtab', dopóki widać kartę
@@ -60,10 +65,84 @@ function showEmbedCard(mode) {
     document.getElementById('embedCard').classList.remove('hidden');
 }
 
+// ---------- Powrót z gry na telefonie (◀ WRÓĆ) ----------
+
+// Strona, na której wstawiono ramkę z grą. Strona ESKI nie podaje ramce swojego
+// adresu (referrer-policy: same-origin), więc zwykle zostaje sam adres serwisu
+// z location.ancestorOrigins (Chrome, Safari), np. https://winterpatrol.eska.pl/.
+// '' gdy nie wiadomo (np. Firefox).
+function hostPageUrl(referrer, ancestorOrigins) {
+    if (/^https?:\/\//i.test(String(referrer || ''))) return String(referrer);
+    const top = ancestorOrigins && ancestorOrigins.length ? String(ancestorOrigins[0]) : '';
+    return /^https?:\/\//i.test(top) ? top + '/' : '';
+}
+
+// Gra w nowej karcie dostaje w ?wroc=… adres strony, na którą wraca ◀ WRÓĆ
+// (puste ?wroc= też mówi, że kartę otworzyła ramka — wtedy ◀ WRÓĆ ją tylko zamyka).
+function newTabGameUrl(hostUrl) {
+    return 'gra.html?wroc=' + encodeURIComponent(hostUrl || '');
+}
+
+function openedFromFrame(search) {
+    return /[?&]wroc=/.test(String(search || ''));
+}
+
+// Adres z ?wroc=… — tylko zwykły adres strony (http/https), nic innego.
+function returnUrlFrom(search) {
+    const m = String(search || '').match(/[?&]wroc=([^&]*)/);
+    if (!m) return '';
+    let url;
+    try {
+        url = decodeURIComponent(m[1]);
+    } catch (e) {
+        return '';
+    }
+    return /^https?:\/\/[^\s"'<>]+$/i.test(url) ? url : '';
+}
+
+// Co robi ◀ WRÓĆ: 'close' — zamyka kartę z grą otwartą z ramki (gracz wraca do karty
+// ESKI), a gdy przeglądarka nie pozwoli, przechodzi na stronę z ?wroc=…; 'history' —
+// krok wstecz; '' — przycisku nie ma (poza telefonem albo gdy nie ma dokąd wracać).
+function backMode(phone, fromFrame, historyLength) {
+    if (!phone) return '';
+    if (fromFrame) return 'close';
+    return historyLength > 1 ? 'history' : '';
+}
+
+let backReturnUrl = '';
+
+function setupBackButton(mode, returnUrl) {
+    backReturnUrl = returnUrl;
+    const btn = document.getElementById('btnBack');
+    btn.classList.toggle('hidden', !mode);
+    btn.dataset.mode = mode;
+}
+
+function goBack() {
+    const mode = document.getElementById('btnBack').dataset.mode;
+    if (mode === 'close') {
+        try {
+            window.close();
+        } catch (e) {
+            // karty nie da się zamknąć — niżej przejście na stronę
+        }
+        // Wciąż tu? Przeglądarka nie zamknęła karty.
+        setTimeout(() => {
+            if (backReturnUrl) location.href = backReturnUrl;
+            else if (history.length > 1) history.back();
+            else showToast('ZAMKNIJ TĘ KARTĘ, ABY WRÓCIĆ');
+        }, 300);
+    } else if (mode === 'history') {
+        history.back();
+    }
+}
+
+document.getElementById('btnBack').addEventListener('click', goBack);
+
 // ZAGRAJ: dopiero teraz strona łączy się z arkuszem (TOP 5, wysyłka wyników).
 function embedPlay() {
     if (embedStart === 'card-newtab') {
-        window.open('gra.html', '_blank', 'noopener');
+        window.open(newTabGameUrl(hostPageUrl(document.referrer, location.ancestorOrigins)), '_blank', 'noopener');
         return;
     }
     embedStart = null;
@@ -90,6 +169,14 @@ document.addEventListener('visibilitychange', keepScreenOn);
 
 window.onload = function () {
     keepScreenOn();
+    // Na telefonie gra stoi sama: zamiast ◀ MENU (wybór gra/quiz, css/style.css)
+    // jest ◀ WRÓĆ na stronę, z której gracz przyszedł.
+    const phone = isPhoneSized(screen.width, screen.height);
+    document.body.classList.toggle('phone', phone);
+    const returnUrl = returnUrlFrom(location.search);
+    const historyLength = typeof history !== 'undefined' ? history.length : 1;
+    const inFrame = /[?&]embed=1(&|$)/.test(location.search);
+    setupBackButton(backMode(phone && !inFrame, openedFromFrame(location.search), historyLength), returnUrl);
     initVirtualKeyboard();
     const start = pageStart(location.search, screen.width, screen.height);
     if (start === 'menu') {

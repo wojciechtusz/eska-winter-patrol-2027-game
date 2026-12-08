@@ -1,7 +1,7 @@
 # ESKA Winter Patrol
 
 Gra zręcznościowa na imprezy. Laptop jest podłączony do telewizora, gracz wpisuje imię
-i numer komórki (obowiązkowy, polski numer komórkowy), zaznacza **AKCEPTUJĘ REGULAMIN**, a wynik każdego zjazdu sam zapisuje się w arkuszu Google.
+i numer telefonu (obowiązkowy, 9 cyfr), zaznacza **AKCEPTUJĘ REGULAMIN**, a wynik każdego zjazdu sam zapisuje się w arkuszu Google.
 Co 20 sekund zjazd przyspiesza (napis **POZIOM** na ekranie), a jazda przy samej krawędzi stoku
 kończy się zderzeniem z drzewami. Stok jest taki sam na każdym ekranie (telewizor, laptop, tablet, telefon) —
 ekran tylko go powiększa lub zmniejsza, więc wszyscy grają na tych samych warunkach.
@@ -50,7 +50,7 @@ Coś poszło nie tak? Przejdź na dół do [Coś nie działa?](#coś-nie-działa
       Pojawi się ekran startowy **WYBIERZ ZABAWĘ**: **A — GRA** i **B — QUIZ**.
 - [ ] Kliknij **A — GRA** (albo naciśnij klawisz `A`; padem: krzyżak i `[A]`).
       **B** (klawisz `B`) otwiera quiz o Dolnym Śląsku — **quiz potrzebuje internetu**.
-      W grze i quizie przycisk **◀ MENU** (prawy górny róg) wraca do ekranu startowego.
+      W grze i quizie przycisk **◀ MENU** (prawy górny róg) wraca do ekranu startowego. Na telefonie w grze go nie ma — tam gra stoi sama, bez przejścia do quizu; zamiast niego jest **◀ WRÓĆ** na stronę, z której gracz przyszedł.
 - [ ] Pod pomarańczowym przyciskiem **▶ START ZJAZDU** widać
       `SHEETS: BRAK ADRESU W config.js (ZAPIS LOKALNY)` — **na tym etapie to normalne**, arkusz podłączysz w krokach 3–4.
 - [ ] Podłącz telewizor kablem HDMI i ustaw ten sam obraz na laptopie i TV:
@@ -226,7 +226,7 @@ Kod do wstawienia gry w ramce, przycisk **KOPIUJ KOD** i podgląd są w `osadz.h
 `https://wojciechtusz.github.io/eska-winter-patrol-2027-game/osadz.html`).
 
 - **Na komputerze** gra działa w ramce: karta z zasadami i **ZAGRAJ ▶**, potem zwykłe menu. Z arkuszem łączy się dopiero po **ZAGRAJ ▶**.
-- **Na telefonie** **ZAGRAJ ▶** otwiera grę w nowej karcie, na całym ekranie.
+- **Na telefonie** **ZAGRAJ ▶** otwiera grę w nowej karcie, na całym ekranie. Przycisk **◀ WRÓĆ** (prawy górny róg) zamyka tę kartę i gracz wraca na stronę ESKI.
 - W ramce nie ma **◀ MENU** — quiz dostanie własny kod w etapie 4.
 - **Podgląd** w `osadz.html` to prawdziwa gra: ukończony zjazd trafia do arkusza i do TOP 5.
   Do sprawdzenia wystarczy karta i menu — nie kończ zjazdu (albo usuń potem ten wiersz w arkuszu).
@@ -244,7 +244,7 @@ Kod do wstawienia gry w ramce, przycisk **KOPIUJ KOD** i podgląd są w `osadz.h
 | `SHEETS: ŁĄCZENIE...` (ponad minutę) albo `SHEETS: BRAK POŁĄCZENIA` | Wklej adres z `config.js` do paska adresu Chrome i naciśnij Enter. Powinien pokazać się krótki tekst w nawiasach, np. `[]`. Jeśli widać logowanie Google albo błąd dostępu — w kroku 3 nie ustawiono **Kto ma dostęp: Każdy**. Popraw w **Wdróż → Zarządzaj wdrożeniami → Edytuj**. |
 | Pusty ekran, brak klawiatury ekranowej | Skopiuj **cały** folder (z `css` i `js`) i nie otwieraj gry z wnętrza `.zip`. Na telefonie i tablecie bez pada klawiatury ekranowej nie ma celowo: wpisuje się klawiaturą telefonu, a w trakcie zjazdu są przyciski ◀ ▶ ▼ SKOK (znikają po podłączeniu pada). |
 | Pad nie reaguje | Naciśnij dowolny przycisk na padzie przy otwartej grze. Nie pomaga? Podłącz ponownie i odśwież (`F5` / `⌘ Cmd + R`). |
-| `PODAJ NUMER TELEFONU` albo `PODAJ POLSKI NUMER KOMÓRKOWY (9 CYFR)` | Numer jest obowiązkowy: polska komórka, 9 cyfr, np. **600 100 200** (można dopisać +48). Stacjonarne i zagraniczne nie przejdą. |
+| `PODAJ NUMER TELEFONU` albo `PODAJ NUMER TELEFONU (9 CYFR)` | Numer jest obowiązkowy i musi mieć 9 cyfr, np. **600 100 200** (można dopisać +48). Gra nie sprawdza, czy numer jest prawdziwy — kto poda zły, z tym nikt się nie skontaktuje. |
 | `ZAAKCEPTUJ REGULAMIN, ABY ZAGRAĆ` | Gracz zaznacza pole **AKCEPTUJĘ REGULAMIN** (kliknięciem lub dotykiem). Na padzie: strzałką w górę nad klawiaturę do pola i `A`. Obok jest **📄 PRZECZYTAJ** — otwiera regulamin w okienku. Pole czyści się po każdym zjeździe. |
 
 Więcej przypadków jest w `INSTRUKCJA.html` (sekcja „Coś nie działa?”).

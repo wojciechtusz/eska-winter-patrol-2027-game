@@ -231,7 +231,8 @@
             Po podłączeniu pada przyciski znikają, a klawiatura ekranowa wraca.</div>
         <div class="tip">Kafelek <span class="ui">B — QUIZ</span> (klawisz <kbd>B</kbd>) otwiera quiz o Dolnym Śląsku.
             Quiz potrzebuje internetu — bez niego strona quizu wygląda na rozsypaną.
-            Przycisk <span class="ui">◀ MENU</span> w prawym górnym rogu gry i quizu wraca do ekranu startowego.
+            Przycisk <span class="ui">◀ MENU</span> w prawym górnym rogu gry i quizu wraca do ekranu startowego
+            (na telefonie w grze go nie ma — tam gra stoi sama, bez przejścia do quizu; zamiast niego jest <span class="ui">◀ WRÓĆ</span> na stronę, z której gracz przyszedł).
             Regulamin dotyczy tylko gry (quiz nie jest częścią konkursu). W grze otwiera go przycisk
             <span class="ui">📄 PRZECZYTAJ</span> obok pola do zaznaczenia (albo słowo <span class="ui">REGULAMIN</span>) — w okienku nad grą;
             padem: z pola w prawo, <kbd>A</kbd> otwiera, krzyżak przewija, <kbd>A</kbd> lub <kbd>B</kbd> zamyka.
@@ -697,7 +698,7 @@ function json_(value) {
 <ul>
     <li><b>Na komputerze</b> gra działa w ramce: najpierw karta z zasadami i przyciskiem <span class="ui">ZAGRAJ ▶</span>,
         potem zwykłe menu gry. Gra łączy się z arkuszem dopiero po <span class="ui">ZAGRAJ ▶</span>.</li>
-    <li><b>Na telefonie</b> <span class="ui">ZAGRAJ ▶</span> otwiera grę w nowej karcie, na całym ekranie.</li>
+    <li><b>Na telefonie</b> <span class="ui">ZAGRAJ ▶</span> otwiera grę w nowej karcie, na całym ekranie. Przycisk <span class="ui">◀ WRÓĆ</span> (prawy górny róg) zamyka tę kartę i gracz wraca na stronę ESKI.</li>
     <li>W ramce nie ma przycisku <span class="ui">◀ MENU</span> — quiz dostanie własny kod w etapie 4.</li>
     <li><b>Podgląd</b> w <code>osadz.html</code> to prawdziwa gra: ukończony zjazd trafia do arkusza i do TOP 5.
         Do sprawdzenia wystarczy karta i menu — nie kończ zjazdu (albo usuń potem ten wiersz w arkuszu).</li>
@@ -747,9 +748,9 @@ function json_(value) {
         <td>Naciśnij dowolny przycisk na padzie, gdy gra jest otwarta. Nie pomaga? Podłącz pad ponownie i odśwież stronę (<kbd>F5</kbd> / <kbd>⌘ Cmd</kbd> + <kbd>R</kbd>).</td>
     </tr>
     <tr>
-        <td>Napis „PODAJ NUMER TELEFONU” albo „PODAJ POLSKI NUMER KOMÓRKOWY (9 CYFR)”</td>
-        <td>Numer telefonu jest obowiązkowy i musi być polskim numerem komórkowym: 9 cyfr, np. <b>600 100 200</b>
-            (można dopisać +48 na początku). Numery stacjonarne (np. 71 …) i zagraniczne nie przejdą.</td>
+        <td>Napis „PODAJ NUMER TELEFONU” albo „PODAJ NUMER TELEFONU (9 CYFR)”</td>
+        <td>Numer telefonu jest obowiązkowy i musi mieć 9 cyfr, np. <b>600 100 200</b>
+            (można dopisać +48 na początku). Gra nie sprawdza, czy numer jest prawdziwy — kto poda zły, z tym nikt się nie skontaktuje.</td>
     </tr>
     <tr>
         <td>Napis „ZAAKCEPTUJ REGULAMIN, ABY ZAGRAĆ”</td>

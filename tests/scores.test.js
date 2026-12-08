@@ -53,22 +53,22 @@ test('appendToPhone: on-screen keyboard adds only what the phone field allows', 
     assert.equal(c.appendToPhone('0048 600 100 200', '1'), '0048 600 100 200'); // 13 cyfr = limit (0048 + 9)
 });
 
-test('polishMobileDigits accepts Polish mobiles in common formats', () => {
+test('phoneNumberDigits accepts any 9-digit number in common formats', () => {
     const { context: c } = createBrowserSandbox();
     for (const raw of ['600123456', '600 123 456', '+48 600 123 456', '+48600123456', '48600123456',
         '0048 600 123 456', '+48 (600) 123-456', '600\u00a0123\u00a0456', ' 600 123 456 ',
-        '450000000', '880000000']) {
-        assert.match(c.polishMobileDigits(raw), /^\d{9}$/, raw);
+        '712345678', '71 234 56 78', '123456789', '481234567']) {
+        assert.match(c.phoneNumberDigits(raw), /^\d{9}$/, raw);
     }
-    assert.equal(c.polishMobileDigits('+48 600 123 456'), '600123456');
-    assert.equal(c.polishMobileDigits('0048 600 123 456'), '600123456');
+    assert.equal(c.phoneNumberDigits('+48 600 123 456'), '600123456');
+    assert.equal(c.phoneNumberDigits('0048 600 123 456'), '600123456');
+    assert.equal(c.phoneNumberDigits('712345678'), '712345678');
 });
 
-test('polishMobileDigits refuses everything else', () => {
+test('phoneNumberDigits refuses anything that is not 9 digits', () => {
     const { context: c } = createBrowserSandbox();
-    for (const raw of ['', '60012345', '6001234567', '123456789', '712345678', '481234567',
-        '+49 600 123 456', '+48 600 123 45', '48 712 345 678', 'abc', null, undefined]) {
-        assert.equal(c.polishMobileDigits(raw), '', String(raw));
+    for (const raw of ['', '60012345', '6001234567', '+49 600 123 456', '+48 600 123 45', 'abc', null, undefined]) {
+        assert.equal(c.phoneNumberDigits(raw), '', String(raw));
     }
 });
 
@@ -76,7 +76,8 @@ test('phoneError messages', () => {
     const { context: c } = createBrowserSandbox();
     assert.equal(c.phoneError(''), 'PODAJ NUMER TELEFONU');
     assert.equal(c.phoneError('  '), 'PODAJ NUMER TELEFONU');
-    assert.equal(c.phoneError('712345678'), 'PODAJ POLSKI NUMER KOMÓRKOWY (9 CYFR)');
+    assert.equal(c.phoneError('60012345'), 'PODAJ NUMER TELEFONU (9 CYFR)');
+    assert.equal(c.phoneError('712345678'), '');
     assert.equal(c.phoneError('+48 600 123 456'), '');
 });
 

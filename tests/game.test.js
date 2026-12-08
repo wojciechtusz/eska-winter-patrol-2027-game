@@ -114,16 +114,16 @@ test('START is refused until the rules are accepted, then the run starts', () =>
     assert.equal(g.get('currentPlayerPhone'), '600 123 456');
 });
 
-test('START is refused without a Polish mobile number', () => {
+test('START is refused without a 9-digit phone number', () => {
     const g = createGameSandbox();
     fillForm(g, { phone: '' });
     g.c.attemptStartGame();
     assert.equal(g.get('gameState'), 'MENU');
     assert.equal(g.toasts.at(-1), 'PODAJ NUMER TELEFONU');
-    fillForm(g, { phone: '71 123 45 67' });
+    fillForm(g, { phone: '71 123 45' });
     g.c.attemptStartGame();
     assert.equal(g.get('gameState'), 'MENU');
-    assert.equal(g.toasts.at(-1), 'PODAJ POLSKI NUMER KOMÓRKOWY (9 CYFR)');
+    assert.equal(g.toasts.at(-1), 'PODAJ NUMER TELEFONU (9 CYFR)');
 });
 
 test('the next player starts with an empty form and an unticked box', () => {

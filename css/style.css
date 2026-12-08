@@ -24,6 +24,9 @@ body {
     overflow: hidden;
     width: 100vw;
     height: 100vh;
+    /* iPhone: 100vh sięga pod pasek Safari, więc dół menu był pod nim i nie dało się do niego
+       przewinąć. dvh to wysokość faktycznie widocznej części ekranu. */
+    height: 100dvh;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -159,6 +162,8 @@ canvas {
        niż ekran, zaczyna się pod paskiem i da się je przewinąć, zamiast uciekać górą za krawędź. */
     justify-content: flex-start;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
 }
 
 .screen-overlay > :first-child { margin-top: auto; }
@@ -801,8 +806,10 @@ canvas {
     color: var(--accent-orange-bright);
 }
 
-/* W ramce na stronie ESKI nie ma ekranu wyboru gra/quiz — quiz ma własną ramkę. */
-body.embed .top-controls a[href="index.html"] {
+/* W ramce na stronie ESKI nie ma ekranu wyboru gra/quiz — quiz ma własną ramkę.
+   Na telefonie też nie: tam gra stoi sama, bez przejścia do quizu (body.phone, js/main.js). */
+body.embed .top-controls a[href="index.html"],
+body.phone .top-controls a[href="index.html"] {
     display: none;
 }
 
@@ -837,4 +844,12 @@ body.embed .top-controls a[href="index.html"] {
 body.touch-mode .virtual-keyboard,
 body.touch-mode .virtual-kb-label {
     display: none;
+}
+
+/* iPhone przewija menu i podsumowanie tylko wtedy, gdy nad nimi nie leży inna warstwa —
+   nawet przezroczysta dla kliknięć linia CRT blokowała przesuwanie palcem.
+   Na telefonie i ekranie dotykowym efekt CRT leży więc pod ekranami menu, a nad samym stokiem zostaje. */
+body.phone .crt-overlay,
+body.touch-mode .crt-overlay {
+    z-index: 30;
 }

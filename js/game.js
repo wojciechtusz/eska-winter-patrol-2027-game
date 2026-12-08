@@ -218,7 +218,7 @@ function attemptStartGame() {
     nameInput.style.boxShadow = '';
 
     currentPlayerName = rawName.slice(0, 12);
-    currentPlayerPhone = formatPhone(polishMobileDigits(rawPhone));
+    currentPlayerPhone = formatPhone(phoneNumberDigits(rawPhone));
 
     audio.init();
     audio.playUiSelect();
