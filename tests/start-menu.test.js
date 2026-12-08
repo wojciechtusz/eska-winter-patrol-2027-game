@@ -95,13 +95,20 @@ test('regulamin opened in the game window hides its own bar and follows the pad'
     assert.match(html, /regulaminClose/);
 });
 
-test('quiz card scales to the window on laptops, TVs and tablets instead of overflowing', () => {
+test('quiz fills the whole window on laptops, TVs and tablets instead of a narrow card', () => {
     const html = read('quiz/index.html');
-    const card = html.match(/<div id="app" class="[^"]*\bsm:w-\[(\d+)px\][^"]*\bsm:h-\[(\d+)px\]/);
-    assert.ok(card, 'quiz card has no fixed size on wider screens (sm:w-[…px] sm:h-[…px])');
-    assert.match(html, /function fitQuizToScreen\(\)/);
-    assert.match(html, new RegExp(`CARD_WIDTH = ${card[1]};`), 'fitQuizToScreen width differs from the card');
-    assert.match(html, new RegExp(`CARD_HEIGHT = ${card[2]};`), 'fitQuizToScreen height differs from the card');
+    const app = html.match(/<div id="app" class="([^"]*)"/);
+    assert.ok(app, 'quiz has no #app container');
+    assert.doesNotMatch(app[1], /\bsm:[wh]-\[\d+px\]/, 'a fixed card size leaves black bars on wide screens');
     assert.doesNotMatch(html, /sm:min-h-\[\d+px\]/, 'a fixed minimum height overflows laptop screens');
+    assert.match(html, /function fitQuizToScreen\(\)/);
+    // Po powiększeniu (zoom) kontener ma mieć dokładnie rozmiar okna
+    assert.match(html, /app\.style\.width = `\$\{viewWidth \/ scale\}px`/);
+    assert.match(html, /app\.style\.height = `\$\{viewHeight \/ scale\}px`/);
+    // W poziomie układ dwukolumnowy
+    assert.match(html, /app\.classList\.toggle\('wide', wide\)/);
+    for (const screen of ['screen-start', 'screen-quiz']) {
+        assert.match(html, new RegExp(`#app\\.wide #${screen}:not\\(\\.hidden\\) \\{\\s*display: grid;`), `${screen} has no wide layout`);
+    }
 });
 
