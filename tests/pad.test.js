@@ -132,13 +132,13 @@ function padGame(options) {
     return { g, press };
 }
 
-test('pad B in an empty game menu goes back to the start screen', () => {
+test('pad B in an empty game menu stays in the game (leaving needs the internet at the stand)', () => {
     const { g, press } = padGame();
     const before = g.c.location.href;
-    press(2); // [X] tylko kasuje
-    assert.equal(g.c.location.href, before);
+    press(2);
     press(1);
-    assert.equal(g.c.location.href, 'index.html');
+    assert.equal(g.c.location.href, before);
+    assert.equal(g.get('gameState'), 'MENU');
 });
 
 test('pad B deletes a letter while the name or phone has text', () => {
@@ -152,14 +152,6 @@ test('pad B deletes a letter while the name or phone has text', () => {
     g.get("nameInput.value = ''; phoneInput.value = '600'");
     press(1);
     assert.equal(g.c.location.href, before, 'left the menu while the phone field had digits');
-});
-
-test('pad B never leaves a game embedded on a website', () => {
-    const { g, press } = padGame({ search: '?embed=1', screen: { width: 1920, height: 1080 } });
-    g.document.getElementById('btnEmbedPlay').click();
-    const before = g.c.location.href;
-    press(1);
-    assert.equal(g.c.location.href, before);
 });
 
 test('pad B on the game-over screen goes to the menu, like [A]', () => {

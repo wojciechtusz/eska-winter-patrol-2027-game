@@ -138,17 +138,9 @@ function pollGamepad(dt) {
                 handleVirtualKeyPress(KB_KEYS[menuFocusIndex]);
             }
         }
-        // [B] kasuje znak; przy pustym imieniu i numerze wraca do ekranu startowego
-        // (nie w ramce na stronie ESKI — tam ekranu startowego nie ma). [X] tylko kasuje.
-        if (justPressed(1)) {
-            const empty = !nameInput.value && !phoneInput.value;
-            if (empty && !document.body.classList.contains('embed')) {
-                window.location.href = 'index.html';
-            } else {
-                handleVirtualKeyPress('USUŃ');
-            }
-        }
-        if (justPressed(2)) {
+        // [B] i [X] kasują znak. Pad nigdy nie wychodzi z gry: na tablecie przy
+        // stoisku wyjście to nowe wczytanie strony z internetu i koniec pełnego ekranu.
+        if (justPressed(1) || justPressed(2)) {
             handleVirtualKeyPress('USUŃ');
         }
         if (justPressed(3)) {

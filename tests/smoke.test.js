@@ -102,6 +102,12 @@ test('no guide sends anyone to install an app any more', () => {
     }
 });
 
+test('no guide says pad B leaves the game for the start screen', () => {
+    for (const page of ['INSTRUKCJA.html', 'README.md']) {
+        assert.ok(!/\[B\][^.]*ekranu startowego/.test(read(page)), `${page} still says [B] goes back to the start screen`);
+    }
+});
+
 test('the website guides keep config.js when the folder is replaced, and the embed waits for stage 3', () => {
     const guide = read('INSTRUKCJA.html');
     const readme = read('README.md');
