@@ -106,12 +106,8 @@ Google login for the panel; ceiling of ~30 simultaneous requests. (b) Supabase �
 new account to own, possible monthly cost, separate logins, results only reach the sheet by export, ~1.5–2× the
 work.
 
-**Website hosting (Q13).** (a) Public repo + GitHub Pages — chosen first, free, nothing secret in the repo.
+**Website hosting (Q13).** (a) Public repo + GitHub Pages — **chosen**, free, nothing secret in the repo.
 (b) Private repo + Cloudflare Pages — one more account. (c) GitHub Pro, $4/month.
-**Changed 2026-12-07:** Wojciech keeps the repo **private** and does not want Pro, so GitHub Pages is out
-(Pages in private repos is a Pro feature). The site moves to a free host that builds from a private repo; the
-embed code and guides use that host's address. APK downloads cannot use Releases of a private repo (they need a
-GitHub login), so the tablet gets the APK from another link.
 
 **Tablet app (Q5, Q14).** Installable website (PWA) — rejected by Hubert in favour of a real app. Google Play —
 developer account and weeks of review. **APK with the game inside, built by GitHub Actions — chosen**: works

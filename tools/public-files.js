@@ -1,4 +1,4 @@
-// Lista plików, które trafiają na stronę internetową i do aplikacji na tablet.
+// Lista plików, które trafiają na stronę (GitHub Pages) i do aplikacji na tablet.
 // Wszystko inne (testy, dokumenty, skrypt arkusza, instrukcje, kod aplikacji)
 // zostaje tylko w repozytorium. Ścieżki, których jeszcze nie ma, są pomijane.
 const fs = require('node:fs');
