@@ -57,7 +57,7 @@ test('the normal page loads the TOP 5 straight away', async () => {
     assert.ok(g.document.getElementById('embedCard').classList.contains('hidden'));
 });
 
-test('with browser storage blocked the page starts, a whole run plays and the result is still made', async () => {
+test('with browser storage blocked the page starts, a whole run plays and the result is still sent to the sheet', async () => {
     const g = createPageSandbox({ blockedStorage: true, seed: 4 });
     assert.throws(() => g.c.localStorage);
     g.c.onload();
@@ -74,10 +74,9 @@ test('with browser storage blocked the page starts, a whole run plays and the re
         g.frame();
     }
     assert.equal(g.get('gameState'), 'GAMEOVER');
-    await flush();
-    const result = g.c.createResult('KASIA', '600 123 456', 1234, 3);
-    assert.equal(result.score, 1234);
-    assert.ok(result.id);
+    for (let i = 0; i < 5; i++) await flush();
+    const posts = g.fetches.filter((f) => f.method === 'POST');
+    assert.equal(posts.length, 1, 'the run result is sent once even though nothing could be saved');
 });
 
 test('the embed help page gives the exact game snippet', () => {

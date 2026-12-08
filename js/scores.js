@@ -172,7 +172,13 @@ async function refreshLeaderboard() {
 
 // ---------- localStorage ----------
 
+// Gdy przeglądarka nie pozwala zapisać listy (gra osadzona na obcej stronie
+// w karcie incognito, pełna pamięć), lista zostaje w pamięci otwartej strony —
+// wynik i tak trafi do arkusza, dopóki strona jest otwarta.
+const unsavedLists = {};
+
 function loadList(key) {
+    if (unsavedLists[key]) return unsavedLists[key].slice();
     try {
         const value = JSON.parse(localStorage.getItem(key) || '[]');
         return Array.isArray(value) ? value : [];
@@ -184,8 +190,10 @@ function loadList(key) {
 function saveList(key, list) {
     try {
         localStorage.setItem(key, JSON.stringify(list));
+        delete unsavedLists[key];
     } catch (e) {
         // pełna lub zablokowana pamięć przeglądarki — gra działa dalej
+        unsavedLists[key] = list.slice();
     }
 }
 
