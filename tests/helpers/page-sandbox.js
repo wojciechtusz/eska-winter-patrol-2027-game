@@ -41,6 +41,10 @@ function createPageSandbox({
     document.body = fakeElement({ id: 'body', removeChild() {} });
     document.documentElement = fakeElement({ requestFullscreen: async () => {} });
     document.fullscreenElement = null;
+    document.visibilityState = 'visible';
+    const documentListeners = {};
+    document.addEventListener = (type, fn) => { (documentListeners[type] ||= []).push(fn); };
+    document.dispatch = (type) => (documentListeners[type] || []).forEach((fn) => fn({ type }));
     document.getElementById('gameCanvas').getContext = fakeCanvasContext;
 
     const fetches = [];

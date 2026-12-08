@@ -96,6 +96,11 @@ test('the tablet guides use the website in Chrome and keep unsent results safe',
     }
 });
 
+test('the tablet guides keep the screen on between players', () => {
+    assert.match(htmlSection(read('INSTRUKCJA.html'), 'tablet'), /Wygaszanie ekranu/);
+    assert.match(mdSection(read('README.md'), /Tablet przy stoisku/), /Wygaszanie ekranu/);
+});
+
 test('no guide sends anyone to install an app any more', () => {
     for (const page of ['INSTRUKCJA.html', 'README.md', 'PRZEKAZANIE.html']) {
         assert.ok(!/\bAPK\b|\.apk\b|aplikacj\w* na tablet/i.test(read(page)), `${page} still mentions the tablet app`);

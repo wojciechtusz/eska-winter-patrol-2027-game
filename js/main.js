@@ -74,7 +74,22 @@ function embedPlay() {
 
 document.getElementById('btnEmbedPlay').addEventListener('click', embedPlay);
 
+// Ekran tabletu przy stoisku nie gaśnie między graczami, dopóki gra jest na wierzchu.
+// Przeglądarka zwalnia blokadę, gdy karta znika z ekranu — po powrocie prosimy znowu.
+// Gdzie się nie da (stara przeglądarka, ramka na cudzej stronie), gra działa jak dotąd.
+function keepScreenOn() {
+    if (!navigator.wakeLock || document.visibilityState === 'hidden') return;
+    try {
+        navigator.wakeLock.request('screen').catch(() => {});
+    } catch (e) {
+        // blokada niedostępna — ekran gaśnie jak zwykle
+    }
+}
+
+document.addEventListener('visibilitychange', keepScreenOn);
+
 window.onload = function () {
+    keepScreenOn();
     initVirtualKeyboard();
     const start = pageStart(location.search, screen.width, screen.height);
     if (start === 'menu') {

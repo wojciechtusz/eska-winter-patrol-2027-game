@@ -211,6 +211,8 @@ Nowa wersja gry pojawia się na stronie sama.
       Bez internetu nie odświeżaj strony i nie zamykaj karty.
 - [ ] **Przypnij Chrome:** w Ustawieniach wyszukaj **przypinanie** i włącz **Przypinanie aplikacji**; potem
       **Ostatnie aplikacje** → ikona Chrome nad oknem → **Przypnij**. Odpinanie: przytrzymaj **Wstecz** i **Ostatnie aplikacje**.
+- [ ] Ekran: gra sama nie pozwala mu zgasnąć, dopóki jest na wierzchu. Na wszelki wypadek **Ustawienia → Wyświetlacz →
+      Wygaszanie ekranu** (albo **Limit czasu wygaszenia ekranu**) → najdłuższy czas.
 
 ⚠️ **Nie czyść danych Chrome** i nie graj w karcie incognito, dopóki status pokazuje `SHEETS: NIEWYSŁANE: …` —
 tam czekają wyniki, które jeszcze nie trafiły do arkusza. Po imprezie, przy `SHEETS: POŁĄCZONO ✓`,
