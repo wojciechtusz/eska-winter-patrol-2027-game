@@ -10,5 +10,5 @@
 // =====================================================================
 
 window.GAME_CONFIG = {
-    sheetsUrl: "WKLEJ_TUTAJ_ADRES_KONCZACY_SIE_NA_/exec"
+    sheetsUrl: "https://script.google.com/macros/s/AKfycbwtXl-VdxAIXmrzNjbpRekbHiZF1MyatE2rDcEfi7Bxo7fGXn4dTnlHilGXztg4J_3DqA/exec"
 };

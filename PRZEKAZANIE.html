@@ -123,7 +123,7 @@
 <h1>ESKA Winter Patrol — przekazanie</h1>
 <p class="lead">
     Dla Huberta. Co jest w paczce, jak ją uruchomić, co trzeba jeszcze potwierdzić z organizatorem
-    i co jest w drodze. Stan na <b>7 grudnia 2026</b> — gotowy jest etap 1 z 4.
+    i co jest w drodze. Stan na <b>8 grudnia 2026</b> — gotowy jest etap 1 z 4.
 </p>
 
 <h2 id="skrot">W skrócie</h2>
@@ -184,7 +184,7 @@
     </tr>
     <tr>
         <td><code>js/config.js</code></td>
-        <td>Adres arkusza z wynikami — jedyny plik, który zmienia się ręcznie.</td>
+        <td>Adres arkusza z wynikami. Jest już wpisany adres Twojego arkusza — zmienia się go tylko przy przejściu na nowy arkusz.</td>
     </tr>
     <tr>
         <td><code>apps-script/Code.gs</code></td>
@@ -204,22 +204,18 @@
         Szczegóły: <a href="INSTRUKCJA.html#krok2">instrukcja, krok 2</a>.
     </li>
     <li>
-        Podłącz arkusz Google: <a href="INSTRUKCJA.html#krok3">instrukcja, kroki 3–5</a>.
-        W paczce adres arkusza jest pusty, więc do tego czasu pod przyciskiem START widać
-        <span class="status">SHEETS: BRAK ADRESU W config.js (ZAPIS LOKALNY)</span>,
-        a wyniki zapisują się tylko na tym laptopie.
-        <div class="tip">Arkusz z wynikami już istnieje? Wystarczy <a href="INSTRUKCJA.html#krok4">krok 4</a>:
-            wklej jego adres (kończy się na <code>/exec</code>) do <code>js/config.js</code>.</div>
-    </li>
-    <li>
-        Sprawdź, czy wyniki się zapisują (<a href="INSTRUKCJA.html#krok5">krok 5</a>).
-        Pod przyciskiem START powinno być <span class="status">SHEETS: POŁĄCZONO ✓</span>.
+        Wyniki trafiają już do Twojego arkusza <b>EWP_gra_wyniki</b> — skrypt jest podłączony,
+        a adres wpisany w <code>js/config.js</code>. Pod przyciskiem START powinno być
+        <span class="status">SHEETS: POŁĄCZONO ✓</span>. Po pierwszym zjeździe w arkuszu pojawi się
+        zakładka „Wyniki” (<a href="INSTRUKCJA.html#krok5">instrukcja, krok 5</a>).
+        <div class="tip">Nowy arkusz, np. na kolejny konkurs? <a href="INSTRUKCJA.html#krok3">Instrukcja, kroki 3–5</a>.</div>
     </li>
 </ol>
-<div class="warn">Każda nowa wersja paczki ma znowu pusty adres arkusza. Zanim zastąpisz folder nowszym,
-    skopiuj swój <code>js/config.js</code> i wstaw go do nowego folderu.</div>
-<div class="warn">W arkuszu są numery telefonów graczy. Udostępniaj go tylko konkretnym osobom,
-    po adresie e-mail (<a href="INSTRUKCJA.html#online">instrukcja, punkt 7</a>).</div>
+<div class="warn">W arkuszu są numery telefonów graczy. W „Udostępnij” ustaw
+    <b>Ogólny dostęp: Z ograniczonym dostępem</b> i dodawaj tylko konkretne osoby, po adresie e-mail
+    (<a href="INSTRUKCJA.html#online">instrukcja, punkt 7</a>).</div>
+<div class="warn">Skrypt zapisuje wyniki z konta Google Wojciecha. Zostaw Wojciechowi w arkuszu dostęp
+    „Edytor” — bez niego zapis wyników przestanie działać.</div>
 
 <h2 id="regulamin">Do potwierdzenia z organizatorem</h2>
 <p>
@@ -278,7 +274,7 @@
 <h2 id="pytania">Pytania</h2>
 <p>Pytania, poprawki i decyzje — do Wojciecha.</p>
 
-<p class="foot">Stan na 7 grudnia 2026 · paczka z GitHuba, gałąź <code>main</code>.</p>
+<p class="foot">Stan na 8 grudnia 2026 · paczka z GitHuba, gałąź <code>main</code>.</p>
 
 </main>
 </body>
