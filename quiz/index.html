@@ -187,16 +187,14 @@
     <!-- Górny pasek marki DOLNY ŚLĄSK × RADIO ESKA -->
     <header class="bg-eskaBlack text-white px-4 py-3.5 border-b-[3px] border-eskaYellow flex items-center justify-between gap-2 select-none">
       <div class="flex items-center gap-2.5 min-w-0">
-        <!-- Ikona fali / mikrofonu w stylu ESKA -->
-        <div class="w-9 h-9 rounded-xl bg-eskaYellow text-eskaBlack flex items-center justify-center font-black shrink-0 border-2 border-white">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/>
-          </svg>
+        <!-- Logo Dolnego Śląska na białej tabliczce (czarny napis nie byłby widoczny na czarnym pasku) -->
+        <div class="h-11 px-2 rounded-xl bg-white flex items-center shrink-0 border-2 border-eskaYellow">
+          <img src="../img/logo-dolny-slask.png" alt="Logo Dolny Śląsk" class="h-8 w-auto block" />
         </div>
-        <div class="truncate">
+        <!-- Na telefonie napis się nie mieści obok logo i przycisków — wtedy zostaje samo logo -->
+        <div class="truncate hidden sm:block">
           <div class="flex items-center gap-1.5">
             <span class="text-[11px] font-black tracking-wider uppercase bg-eskaYellow text-eskaBlack px-1.5 py-0.5 rounded">RADIO ESKA</span>
-            <span class="text-[10px] font-bold tracking-widest uppercase text-eskaYellow truncate">DOLNY ŚLĄSK</span>
           </div>
           <p class="text-xs font-extrabold tracking-tight text-white truncate mt-0.5">QUIZ WIEDZY • PRÓG 8/10</p>
         </div>

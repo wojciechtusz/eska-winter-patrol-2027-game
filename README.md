@@ -40,7 +40,7 @@ Coś poszło nie tak? Przejdź na dół do [Coś nie działa?](#coś-nie-działa
   - **Mac:** kliknij plik dwa razy — obok pojawi się rozpakowany folder.
 - [ ] Przenieś **cały rozpakowany folder** na Pulpit laptopa, na którym będzie gra.
 
-✅ W folderze są pliki `index.html`, `gra.html`, `regulamin.html`, `osadz.html` i `INSTRUKCJA.html` oraz podfoldery `css`, `js`, `fonts`, `quiz` i `apps-script`.
+✅ W folderze są pliki `index.html`, `gra.html`, `regulamin.html`, `osadz.html` i `INSTRUKCJA.html` oraz podfoldery `css`, `js`, `fonts`, `img`, `quiz` i `apps-script`.
 
 ⚠️ Nie uruchamiaj gry z wnętrza pliku `.zip` i nie kopiuj samego `index.html` — potrzebny jest cały folder.
 

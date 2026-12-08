@@ -4,7 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const PUBLIC_PATHS = ['index.html', 'gra.html', 'regulamin.html', 'osadz.html', 'css', 'js', 'fonts', 'quiz'];
+const PUBLIC_PATHS = ['index.html', 'gra.html', 'regulamin.html', 'osadz.html', 'css', 'js', 'fonts', 'img', 'quiz'];
 
 function listPublicFiles(root) {
     const files = [];

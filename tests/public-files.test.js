@@ -10,7 +10,7 @@ const ROOT = path.join(__dirname, '..');
 const { PUBLIC_PATHS, listPublicFiles } = require('../tools/public-files.js');
 
 test('the public list names the pages, styles and scripts', () => {
-    assert.deepEqual(PUBLIC_PATHS, ['index.html', 'gra.html', 'regulamin.html', 'osadz.html', 'css', 'js', 'fonts', 'quiz']);
+    assert.deepEqual(PUBLIC_PATHS, ['index.html', 'gra.html', 'regulamin.html', 'osadz.html', 'css', 'js', 'fonts', 'img', 'quiz']);
     const files = listPublicFiles(ROOT);
     for (const f of ['index.html', 'gra.html', 'regulamin.html', 'js/game.js', 'css/style.css']) {
         assert.ok(files.includes(f), `${f} is missing from the public list`);

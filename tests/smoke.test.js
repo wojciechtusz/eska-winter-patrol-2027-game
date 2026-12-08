@@ -60,7 +60,9 @@ test('Code.gs asks only for access to its own spreadsheet', () => {
 test('the game is called ESKA WINTER PATROL', () => {
     const html = read('gra.html');
     assert.match(html, /<title>ESKA WINTER PATROL<\/title>/);
-    assert.match(html, /<h1>ESKA WINTER PATROL<\/h1>/);
+    assert.match(html, /<h1 class="visually-hidden">ESKA WINTER PATROL<\/h1>/);
+    // Na ekranie zamiast napisu jest logo; nazwa zostaje w <h1> dla czytników ekranu.
+    assert.match(html, /<img class="game-logo" src="img\/logo-eska-winter-patrol\.png" alt="Logo ESKA Winter Patrol">/);
     for (const f of ['index.html', 'gra.html', 'INSTRUKCJA.html', 'README.md', 'apps-script/Code.gs', 'js/scores.js']) {
         assert.doesNotMatch(read(f), /retro snowboard arcade/i, f);
     }

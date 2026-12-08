@@ -179,19 +179,25 @@ canvas {
     margin-bottom: 18px;
 }
 
-.arcade-title h1 {
-    font-size: clamp(22px, 4vw, 44px);
-    color: var(--snow-white);
-    text-shadow: 4px 4px 0px var(--accent-orange), -2px -2px 0px var(--accent-blue);
-    letter-spacing: 2px;
-    line-height: 1.25;
+/* Logo ESKA Winter Patrol zamiast napisu; nazwa gry zostaje w <h1> dla czytników ekranu */
+.game-logo {
+    display: block;
+    height: clamp(90px, 17vh, 190px);
+    width: auto;
+    margin: 0 auto;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
 }
 
-.arcade-title p {
-    font-size: clamp(10px, 1.4vw, 14px);
-    color: var(--accent-orange-bright);
-    margin-top: 8px;
-    letter-spacing: 3px;
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
 }
 
 /* Główny kontener układu Menu TV (2 kolumny na szerokim ekranie) */
@@ -748,8 +754,7 @@ canvas {
    zmieściło się pod paskiem przycisków bez przewijania. Duże ekrany (TV 1080p) bez zmian. */
 @media (max-height: 860px) and (min-width: 901px) {
     .arcade-title { margin-bottom: 10px; }
-    .arcade-title h1 { font-size: clamp(20px, min(4vw, 4.2vh), 44px); }
-    .arcade-title p { margin-top: 4px; }
+    .game-logo { height: clamp(70px, 13vh, 110px); }
     .menu-grid { gap: 18px; }
     .retro-panel { padding: 12px 18px; }
     .panel-header { margin-bottom: 8px; padding-bottom: 6px; }
@@ -820,8 +825,7 @@ body.phone .top-controls a[href="index.html"] {
     .top-controls { top: 8px; right: 8px; gap: 4px; }
     .tv-btn { font-size: 7px; padding: 6px 6px; white-space: nowrap; }
     .arcade-title { margin-bottom: 10px; }
-    .arcade-title h1 { font-size: 16px; }
-    .arcade-title p { font-size: 9px; margin-top: 4px; }
+    .game-logo { height: 72px; }
     .menu-grid { max-height: none; overflow: visible; gap: 14px; }
     .retro-panel { padding: 12px; }
     .panel-header { margin-bottom: 8px; padding-bottom: 6px; }
