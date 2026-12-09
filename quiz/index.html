@@ -238,7 +238,7 @@
           <!-- Baner główny -->
           <div class="q-hero rounded-3xl bg-eskaYellow border-[3px] border-eskaBlack p-5 shadow-hard relative overflow-hidden">
             <div class="inline-flex self-start items-center gap-1.5 bg-eskaBlack text-eskaYellow text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full mb-3">
-              <span>★</span> 40 PYTAŃ W PULI • LOSOWANIE 10
+              <span>★</span> 30 PYTAŃ W PULI • LOSOWANIE 10
             </div>
             <h1 class="text-2xl sm:text-3xl font-black leading-[1.08] tracking-tight text-eskaBlack">
               DOLNY ŚLĄSK QUIZ<br />
@@ -261,7 +261,7 @@
               <div class="text-[11px] font-bold text-eskaCharcoal mt-0.5">wymagane zaliczenie</div>
             </div>
             <div class="rounded-2xl bg-eskaOffWhite border-2 border-eskaBlack p-3 text-center">
-              <div class="text-xl font-black text-eskaBlack">40</div>
+              <div class="text-xl font-black text-eskaBlack">30</div>
               <div class="text-[11px] font-bold text-eskaCharcoal mt-0.5">pytań w bazie</div>
             </div>
           </div>
@@ -271,7 +271,7 @@
           <div class="q-pool rounded-2xl bg-white border-2 border-eskaBlack p-3.5 flex items-center justify-between gap-3">
             <div class="min-w-0">
               <p class="text-[11px] font-black uppercase tracking-wider text-eskaCharcoal/70">Świeże pytania w puli</p>
-              <p id="pool-status-text" class="text-sm font-extrabold text-eskaBlack mt-0.5">40 z 40 dostępnych</p>
+              <p id="pool-status-text" class="text-sm font-extrabold text-eskaBlack mt-0.5">30 z 30 dostępnych</p>
             </div>
             <button
               id="btn-reset-pool"
@@ -420,7 +420,7 @@
   <script>
     /**
      * =========================================================================
-     * GENERATOR UNIKALNYCH ILUSTRACJI SVG (40 MOTYWÓW POWIĄZANYCH Z PYTANIAMI)
+     * GENERATOR UNIKALNYCH ILUSTRACJI SVG (MOTYWY POWIĄZANE Z PYTANIAMI)
      * Kolorystyka: żółty (#FFD400 / #FFE600), biel (#FFFFFF / #F7F7F5),
      * czerń (#0A0A0A / #161616) oraz subtelne akcenty regionalne.
      * =========================================================================
@@ -581,569 +581,429 @@
 
     /**
      * =========================================================================
-     * BAZA 40 PYTAŃ O DOLNYM ŚLĄSKU (JĘZYK POLSKI, A / B / C, WYJAŚNIENIA)
+     * BAZA 30 PYTAŃ O DOLNYM ŚLĄSKU (JĘZYK POLSKI, A / B / C, WYJAŚNIENIA)
      * =========================================================================
      */
     const QUESTIONS_POOL = [
       {
         id: 1,
-        category: 'ZAMKI I TWIERDZE',
+        category: 'ZAMKI I PAŁACE',
         theme: 'ksiaz',
-        badge: 'ZAMEK KSIĄŻ',
-        question: 'W jakim mieście położony jest słynny Zamek Książ, jeden z największych zamków w Polsce?',
+        badge: 'ZAMKI DOLNEGO ŚLĄSKA',
+        question: 'Który zamek na Dolnym Śląsku słynie z tarasów, palmiarni oraz corocznego Festiwalu Kwiatów i Sztuki?',
         options: {
-          A: 'W Jeleniej Górze',
-          B: 'W Wałbrzychu',
-          C: 'W Legnicy'
+          A: 'Zamek Grodziec',
+          B: 'Zamek Książ',
+          C: 'Zamek Czocha'
         },
         correct: 'B',
-        explanation: 'Zamek Książ znajduje się w wałbrzyskiej dzielnicy Książ, na wysokim skalistym cyplu nad przełomem Pełcznicy.'
+        explanation: 'Zamek Książ w Wałbrzychu to jeden z największych zamków w Polsce. Słynie z tarasów, palmiarni w Lubiechowie i Festiwalu Kwiatów i Sztuki.'
       },
       {
         id: 2,
-        category: 'GÓRY I SZCZYTY',
-        theme: 'sniezka',
-        badge: 'KARKONOSZE',
-        question: 'Który szczyt jest najwyższym wzniesieniem Karkonoszy i całego Dolnego Śląska?',
+        category: 'ARCHITEKTURA UNESCO',
+        theme: 'hala_stulecia',
+        badge: 'LISTA UNESCO',
+        question: 'W jakim mieście znajduje się Hala Stulecia wpisana na listę światowego dziedzictwa UNESCO?',
         options: {
-          A: 'Ślęża',
-          B: 'Szrenica',
-          C: 'Śnieżka'
+          A: 'Legnica',
+          B: 'Wałbrzych',
+          C: 'Wrocław'
         },
         correct: 'C',
-        explanation: 'Śnieżka (1603 m n.p.m.) to najwyższy szczyt Karkonoszy, Sudetów oraz województwa dolnośląskiego.'
+        explanation: 'Hala Stulecia we Wrocławiu, zaprojektowana przez Maxa Berga i ukończona w 1913 roku, jest na liście UNESCO od 2006 roku.'
       },
       {
         id: 3,
-        category: 'WROCŁAW I RZEKI',
-        theme: 'odra_most',
-        badge: 'DOLINA ODRY',
-        question: 'Jaka największa rzeka przepływa przez Wrocław i cały Dolny Śląsk?',
+        category: 'ZAMKI NA EKRANIE',
+        theme: 'twierdza',
+        badge: 'ZAMEK W FILMIE',
+        question: 'Który dolnośląski zamek często występuje w filmach i serialach jako twierdza wojenno-historyczna, m.in. w „Tajemnicy Twierdzy Szyfrów”?',
         options: {
-          A: 'Odra',
-          B: 'Bóbr',
-          C: 'Nysa Kłodzka'
+          A: 'Zamek Bolków',
+          B: 'Zamek Czocha',
+          C: 'Zamek w Kłodzku'
         },
-        correct: 'A',
-        explanation: 'Odra jest główną rzeką regionu, a we Wrocławiu tworzy liczne wyspy i odnogi, nad którymi przerzucono ponad sto mostów.'
+        correct: 'B',
+        explanation: 'Zamek Czocha nad Jeziorem Leśniańskim zagrał m.in. w serialu „Tajemnica twierdzy szyfrów”.'
       },
       {
         id: 4,
-        category: 'ARCHITEKTURA UNESCO',
-        theme: 'hala_stulecia',
-        badge: 'WROCŁAW • UNESCO',
-        question: 'W którym roku oddano do użytku wrocławską Halę Stulecia, wpisaną na listę UNESCO?',
+        category: 'HISTORIA WROCŁAWIA',
+        theme: 'historia',
+        badge: 'PIASTOWIE',
+        question: 'Które miejsce we Wrocławiu jest najstarszą zachowaną częścią miasta i historyczną siedzibą książąt piastowskich?',
         options: {
-          A: 'W 1895 roku',
-          B: 'W 1913 roku',
-          C: 'W 1948 roku'
+          A: 'Ratusz Staromiejski',
+          B: 'Ostrów Tumski',
+          C: 'Panorama Racławicka'
         },
         correct: 'B',
-        explanation: 'Halę Stulecia zaprojektowaną przez Maxa Berga ukończono w 1913 roku z okazji stulecia bitwy pod Lipskiem.'
+        explanation: 'Ostrów Tumski to najstarsza część Wrocławia. Tu stał gród Piastów, a dziś wznosi się katedra św. Jana Chrzciciela.'
       },
       {
         id: 5,
-        category: 'RZEMIOSŁO I SZTUKA',
-        theme: 'ceramika',
-        badge: 'CERAMIKA',
-        question: 'Które dolnośląskie miasto słynie na cały świat z ręcznie zdobionej ceramiki (m.in. z motywem „pawich oczek”)?',
+        category: 'ZABYTKI UNESCO',
+        theme: 'kosciol_pokoju',
+        badge: 'KOŚCIOŁY POKOJU',
+        question: 'W których dwóch dolnośląskich miastach znajdują się słynne zabytkowe Kościoły Pokoju, wpisane na listę UNESCO?',
         options: {
-          A: 'Bolesławiec',
-          B: 'Złotoryja',
-          C: 'Oława'
+          A: 'Legnica i Złotoryja',
+          B: 'Jawor i Świdnica',
+          C: 'Kłodzko i Bystrzyca Kłodzka'
         },
-        correct: 'A',
-        explanation: 'Bolesławiec to stolica polskiej ceramiki kamionkowej, słynącej z charakterystycznych stempli i kobaltowo-żółto-rdzawych wzorów.'
+        correct: 'B',
+        explanation: 'Kościoły Pokoju w Jaworze i Świdnicy zbudowano w XVII wieku w konstrukcji szachulcowej. Na liście UNESCO są od 2001 roku.'
       },
       {
         id: 6,
         category: 'FORTYFIKACJE',
         theme: 'twierdza',
-        badge: 'ZIEMIA KŁODZKA',
-        question: 'W jakim mieście znajduje się potężna Twierdza z rozbudowanym systemem podziemnych chodników minerskich?',
+        badge: 'KAZAMATY',
+        question: 'Która dolnośląska fortyfikacja, uznawana za jedną z największych górskich twierdz w Europie, nigdy nie została zdobyta szturmem i słynie z kazamatów?',
         options: {
-          A: 'W Kłodzku',
-          B: 'W Trzebnicy',
-          C: 'W Miliczu'
+          A: 'Twierdza Srebrna Góra',
+          B: 'Zamek Chojnik',
+          C: 'Zamek Kapitanowo'
         },
         correct: 'A',
-        explanation: 'Twierdza Kłodzko góruje nad miastem i posiada imponujące kazamaty oraz wielokilometrowe podziemne chodniki kontrminerskie.'
+        explanation: 'Twierdzę Srebrna Góra zbudowano w XVIII wieku za Fryderyka Wielkiego. W 1807 roku oparła się oblężeniu wojsk napoleońskich.'
       },
       {
         id: 7,
-        category: 'ZABYTKI UNESCO',
-        theme: 'kosciol_pokoju',
-        badge: 'KOŚCIÓŁ POKOJU',
-        question: 'W jakich dwóch dolnośląskich miastach znajdują się wpisane na listę UNESCO Kościoły Pokoju?',
-        options: {
-          A: 'W Legnicy i Głogowie',
-          B: 'W Świdnicy i Jaworze',
-          C: 'W Oleśnicy i Bystrzycy Kłodzkiej'
-        },
-        correct: 'B',
-        explanation: 'Zabytkowe, szachulcowe Kościoły Pokoju w Świdnicy i Jaworze powstały po pokoju westfalskim w XVII wieku.'
-      },
-      {
-        id: 8,
-        category: 'GÓRNICTWO I SUROWCE',
-        theme: 'kopalnia',
-        badge: 'MIEDŹ • LGOM',
-        question: 'Z wydobycia jakiego surowca słynie Legnicko-Głogowski Okręg Miedziowy (m.in. Lubin, Polkowice, Głogów)?',
-        options: {
-          A: 'Rudy miedzi',
-          B: 'Bursztynu',
-          C: 'Soli kamiennej'
-        },
-        correct: 'A',
-        explanation: 'LGOM to jeden z najważniejszych na świecie ośrodków wydobycia i hutnictwa rud miedzi oraz srebra.'
-      },
-      {
-        id: 9,
-        category: 'UZDROWISKA',
-        theme: 'uzdrowisko',
-        badge: 'SUDETY • ZDROJE',
-        question: 'Które z wymienionych miejsc jest znanym dolnośląskim uzdrowiskiem w Sudetach?',
-        options: {
-          A: 'Kudowa-Zdrój',
-          B: 'Bierutów',
-          C: 'Twardogóra'
-        },
-        correct: 'A',
-        explanation: 'Kudowa-Zdrój to popularne uzdrowisko u podnóża Gór Stołowych, znane z wód leczniczych i Pijalni Wód Mineralnych.'
-      },
-      {
-        id: 10,
-        category: 'KOLEJ I TECHNIKA',
+        category: 'KOLEJ I PODRÓŻE',
         theme: 'kolej',
-        badge: 'GÓRY SOWIE',
-        question: 'Jak nazywa się słynna kręta górska trasa kolejowa biegnąca przez Góry Sowie między Kłodzkiem a Wałbrzychem?',
+        badge: 'GÓRSKA KOLEJ',
+        question: 'Jak nazywa się jedna z najstarszych i najpiękniejszych górskich linii kolejowych w Polsce, łącząca Wrocław przez Świdnicę z Jedliną-Zdrojem?',
         options: {
-          A: 'Kolej Nadodrzańska',
-          B: 'Kolej Sowiogórska',
+          A: 'Kolej Sowiogórska',
+          B: 'Kolej Bystrzycka (linia nr 285)',
           C: 'Kolej Izerska'
         },
         correct: 'B',
-        explanation: 'Kolej Sowiogórska słynie z ostrych łuków, wiaduktów i tuneli, m.in. w okolicach Jedliny-Zdroju i Zagórza Śląskiego.'
+        explanation: 'Linia nr 285 biegnie z Wrocławia przez Sobótkę i Świdnicę, a dalej górskim odcinkiem doliną Bystrzycy do Jedliny-Zdroju. Pociągi pasażerskie wróciły na ten odcinek w 2023 roku.'
+      },
+      {
+        id: 8,
+        category: 'TAJEMNICE GÓR SOWICH',
+        theme: 'kopalnia',
+        badge: 'GÓRY SOWIE',
+        question: 'Co oznacza nazwa kompleksu „Riese”, którego częścią jest podziemne miasto Osówka w Górach Sowich?',
+        options: {
+          A: '„Olbrzym”',
+          B: '„Twierdza”',
+          C: '„Podziemie”'
+        },
+        correct: 'A',
+        explanation: '„Riese” to po niemiecku „olbrzym”. Tak nazwano niedokończony kompleks podziemi budowany w Górach Sowich w czasie II wojny światowej.'
+      },
+      {
+        id: 9,
+        category: 'GÓRY I SZCZYTY',
+        theme: 'sniezka',
+        badge: 'ŚNIEŻKA • 1603 M',
+        question: 'Które pasmo górskie w Dolnym Śląsku obejmuje najwyższy szczyt Sudetów — Śnieżkę?',
+        options: {
+          A: 'Góry Stołowe',
+          B: 'Karkonosze',
+          C: 'Góry Izerskie'
+        },
+        correct: 'B',
+        explanation: 'Śnieżka (1603 m n.p.m.) leży w Karkonoszach i jest najwyższym szczytem Sudetów.'
+      },
+      {
+        id: 10,
+        category: 'GÓRY I PRZYRODA',
+        theme: 'mapa',
+        badge: 'GÓRY STOŁOWE',
+        question: 'Jak nazywa się charakterystyczny skalny labirynt i formacja piaskowcowa w Górach Stołowych?',
+        options: {
+          A: 'Błędne Skały',
+          B: 'Krucze Skały',
+          C: 'Kolorowe Jeziorka'
+        },
+        correct: 'A',
+        explanation: 'Błędne Skały to labirynt piaskowcowych skał i wąskich szczelin w Parku Narodowym Gór Stołowych.'
       },
       {
         id: 11,
-        category: 'MIEJSKIE IKONY',
-        theme: 'krasnal',
-        badge: 'WROCŁAW',
-        question: 'Jaki symbol stał się jedną z najbardziej rozpoznawalnych atrakcji ulicznych we Wrocławiu?',
+        category: 'PRZYRODA I WODA',
+        theme: 'uzdrowisko',
+        badge: 'RUDAWY JANOWICKIE',
+        question: 'Które miejsce w Rudawach Janowickich słynie ze stawów o różnym zabarwieniu wody (purpurowego, błękitnego, zielonego i żółtego)?',
         options: {
-          A: 'Figurki krasnali',
-          B: 'Kamienne lwy',
-          C: 'Drewniane wiatraki'
+          A: 'Stawy Milickie',
+          B: 'Kolorowe Jeziorka',
+          C: 'Zalew Mietkowski'
         },
-        correct: 'A',
-        explanation: 'Wrocławskie krasnale nawiązują do Pomarańczowej Alternatywy, a dziś liczą już kilkaset figurek rozsianych po mieście.'
+        correct: 'B',
+        explanation: 'Kolorowe Jeziorka w Wieściszowicach powstały w dawnych kopalniach pirytu. Barwę wody nadają im minerały.'
       },
       {
         id: 12,
-        category: 'GÓRY I PRZYRODA',
+        category: 'GÓRY I LEGENDY',
         theme: 'sniezka',
-        badge: 'GÓRY STOŁOWE',
-        question: 'Który park narodowy na Dolnym Śląsku chroni unikatowe formy skalne, takie jak Szczeliniec Wielki i Błędne Skały?',
+        badge: 'ŚLĄSKI OLIMP',
+        question: 'Jaki jest najwyższy szczyt Masywu Ślęży, nazywanego często „śląskim Olimpem”?',
         options: {
-          A: 'Karkonoski Park Narodowy',
-          B: 'Park Narodowy Gór Stołowych',
-          C: 'Bory Dolnośląskie'
+          A: 'Skalnik',
+          B: 'Ślęża',
+          C: 'Wielka Sowa'
         },
         correct: 'B',
-        explanation: 'Park Narodowy Gór Stołowych chroni płytowe góry z labiryntami skalnymi i malowniczymi wychodniami piaskowca.'
+        explanation: 'Ślęża (718 m n.p.m.) góruje nad Równiną Wrocławską. W dawnych wiekach była miejscem kultu.'
       },
       {
         id: 13,
-        category: 'ZAMKI I PAŁACE',
-        theme: 'palac',
-        badge: 'KOTLINA JELENIOGÓRSKA',
-        question: 'Jak nazywa się słynny zespół rezydencji położony w Kotlinie Jeleniogórskiej u stóp Karkonoszy?',
+        category: 'PRZYRODA I PTAKI',
+        theme: 'uzdrowisko',
+        badge: 'RAJ DLA PTAKÓW',
+        question: 'Który obszar na północy Dolnego Śląska to jeden z największych kompleksów stawów hodowlanych w Europie i raj dla ptaków?',
         options: {
-          A: 'Szlak Orlich Gniazd',
-          B: 'Dolina Pałaców i Ogrodów',
-          C: 'Trakt Piastowski'
+          A: 'Bory Dolnośląskie',
+          B: 'Stawy Milickie',
+          C: 'Wzgórza Trzebnickie'
         },
         correct: 'B',
-        explanation: 'Dolina Pałaców i Ogrodów obejmuje kilkadziesiąt zamków, pałaców i dworów, m.in. w Wojanowie, Łomnicy, Staniszowie czy Bukowcu.'
+        explanation: 'Stawy Milickie w Dolinie Baryczy to jeden z największych w Europie kompleksów stawów hodowlanych i ostoja ptaków wodnych.'
       },
       {
         id: 14,
-        category: 'PRZYRODA I WODA',
-        theme: 'uzdrowisko',
-        badge: 'DOLINA BARYCZY',
-        question: 'Z jakich rozległych akwenów słynie Park Krajobrazowy Dolina Baryczy na północy Dolnego Śląska?',
+        category: 'RZEKI',
+        theme: 'odra_most',
+        badge: 'WROCŁAW',
+        question: 'Która rzeka przepływa przez Wrocław i jest głównym szlakiem wodnym regionu?',
         options: {
-          A: 'Z fiordów morskich',
-          B: 'Ze Stawów Milickich',
-          C: 'Z jezior polodowcowych typu tatrzańskiego'
+          A: 'Bóbr',
+          B: 'Nysa Kłodzka',
+          C: 'Odra'
         },
-        correct: 'B',
-        explanation: 'Stawy Milickie to jeden z największych w Europie kompleksów stawów hodowlanych i ważna ostoja ptactwa wodnego.'
+        correct: 'C',
+        explanation: 'Odra to największa rzeka regionu. We Wrocławiu tworzy wiele wysp, nad którymi przerzucono ponad sto mostów.'
       },
       {
         id: 15,
-        category: 'GÓRY I LEGENDY',
-        theme: 'mapa',
-        badge: 'MASYW ŚLĘŻY',
-        question: 'Która góra położona na południe od Wrocławia nazywana jest często „śląskim Olimpem”?',
+        category: 'GÓRY I SZCZYTY',
+        theme: 'sniezka',
+        badge: 'KORONA GÓR POLSKI',
+        question: 'Jak nazywa się najwyższy szczyt Gór Sowich, należący do Korony Gór Polski?',
         options: {
-          A: 'Ślęża',
-          B: 'Chełmiec',
-          C: 'Równica'
+          A: 'Wielka Sowa',
+          B: 'Wysoka Kopa',
+          C: 'Szczeliniec Wielki'
         },
         correct: 'A',
-        explanation: 'Ślęża (718 m n.p.m.) dominuje nad Równiną Wrocławską i była ważnym ośrodkiem dawnych kultów oraz pamiątek kamiennych.'
+        explanation: 'Wielka Sowa (1015 m n.p.m.) to najwyższy szczyt Gór Sowich i jeden ze szczytów Korony Gór Polski.'
       },
       {
         id: 16,
-        category: 'MIASTA DOLNEGO ŚLĄSKA',
-        theme: 'twierdza',
-        badge: 'GÓRY BYSTRZYCKIE',
-        question: 'W jakim mieście na Ziemi Kłodzkiej zachował się unikatowy średniowieczny układ urbanistyczny i barokowe kamienice?',
+        category: 'SPORTY ZIMOWE',
+        theme: 'sniezka',
+        badge: 'NARTY BIEGOWE',
+        question: 'Który masyw górski na Dolnym Śląsku słynie z rozległych torfowisk, ciemnego nieba i tras narciarstwa biegowego na Polanie Jakuszyckiej?',
         options: {
-          A: 'Bystrzyca Kłodzka',
-          B: 'Góra',
-          C: 'Syców'
+          A: 'Góry Bardzkie',
+          B: 'Góry Izerskie',
+          C: 'Góry Wałbrzyskie'
         },
-        correct: 'A',
-        explanation: 'Bystrzyca Kłodzka zachowała dawny charakter miasta warownego z zachowanymi fragmentami murów i basztami.'
+        correct: 'B',
+        explanation: 'Góry Izerskie słyną z torfowisk, Izerskiego Parku Ciemnego Nieba i tras biegowych na Polanie Jakuszyckiej.'
       },
       {
         id: 17,
-        category: 'KOLEJ I PODRÓŻE',
-        theme: 'kolej',
-        badge: 'GÓRY IZERSKIE',
-        question: 'Jak potocznie nazywa się malownicza trasa kolejowa łącząca Jelenią Górę przez Szklarską Porębę z Harrachovem?',
+        category: 'GÓRY STOŁOWE',
+        theme: 'mapa',
+        badge: 'SZCZELINIEC WIELKI',
+        question: 'Jak nazywa się słynna skała na szczycie Szczelińca Wielkiego w Górach Stołowych, będąca jego najwyższym punktem?',
         options: {
-          A: 'Kolej Izerska',
-          B: 'Błękitna Strzała',
-          C: 'Kolej Węglowa'
+          A: 'Fotel Pradziada',
+          B: 'Skalny Grzyb',
+          C: 'Biały Słup'
         },
         correct: 'A',
-        explanation: 'Kolej Izerska biegnie przez malownicze tereny Gór Izerskich i Karkonoszy, łącząc Dolny Śląsk z Czechami.'
+        explanation: 'Fotel Pradziada to skała na wierzchołku Szczelińca Wielkiego, najwyższego szczytu Gór Stołowych. Obok stoją inne skały z własnymi nazwami, np. Wielbłąd i Kwoka.'
       },
       {
         id: 18,
-        category: 'ZAMKI I TAJEMNICE',
-        theme: 'ksiaz',
-        badge: 'GÓRY SOWIE',
-        question: 'Z jakim potężnym kompleksem podziemnych tuneli z okresu II wojny światowej wiąże się Zamek Książ i Góry Sowie?',
+        category: 'PARKI NARODOWE',
+        theme: 'mapa',
+        badge: 'SKALNE LABIRYNTY',
+        question: 'Który park narodowy chroni unikalne rzeźby skalne, szczeliny i labirynty na terenie Dolnego Śląska (poza Karkonoskim Parkiem Narodowym)?',
         options: {
-          A: 'Z kompleksem „Riese”',
-          B: 'Z kopalnią soli „Wieliczka”',
-          C: 'Z twierdzą „Modlin”'
+          A: 'Park Narodowy Gór Stołowych',
+          B: 'Wigierski Park Narodowy',
+          C: 'Drawieński Park Narodowy'
         },
         correct: 'A',
-        explanation: 'Kryptonim „Riese” (Olbrzym) to monumentalny projekt podziemnych budowli w Górach Sowich i pod Zamkiem Książ.'
+        explanation: 'Park Narodowy Gór Stołowych chroni m.in. Szczeliniec Wielki i Błędne Skały. Parki Wigierski i Drawieński leżą poza Dolnym Śląskiem.'
       },
       {
         id: 19,
-        category: 'HISTORIA REGIONU',
+        category: 'RZEMIOSŁO I SZTUKA',
         theme: 'historia',
-        badge: 'DZIEJE ŚLĄSKA',
-        question: 'Jaka dynastia królewska odegrała kluczową rolę w historii Śląska i posiadała w regionie liczne ośrodki władzy?',
+        badge: 'BOLESŁAWIEC',
+        question: 'Z jakiego rzemiosła i wyrobów artystycznych słynie Bolesławiec?',
         options: {
-          A: 'Piastowie',
-          B: 'Wazowie',
-          C: 'Sobiescy'
+          A: 'Ze szkła kryształowego',
+          B: 'Z ceramicznych wyrobów zdobionych stempelkami',
+          C: 'Z rzeźby w bursztynie'
         },
-        correct: 'A',
-        explanation: 'Piastowie śląscy władali księstwami śląskimi przez stulecia, pozostawiając po sobie zamki, klasztory i miasta.'
+        correct: 'B',
+        explanation: 'Bolesławiec to stolica polskiej ceramiki. Naczynia zdobi się tam ręcznie stempelkami, np. we wzór „pawie oczko”.'
       },
       {
         id: 20,
-        category: 'WROCŁAW I ZABYTKI',
-        theme: 'odra_most',
-        badge: 'OSTRÓW TUMSKI',
-        question: 'Jak nazywa się najstarsza, wyspiarska część Wrocławia z katedrą św. Jana Chrzciciela?',
+        category: 'SKARBY ZIEMI',
+        theme: 'kopalnia',
+        badge: 'STRZEGOM',
+        question: 'Z jakiego surowca skalnego słyną okolice Strzegomia na Dolnym Śląsku?',
         options: {
-          A: 'Ostrów Tumski',
-          B: 'Szczepin',
-          C: 'Psie Pole'
+          A: 'Wapienia',
+          B: 'Granitu',
+          C: 'Piaskowca czerwonego'
         },
-        correct: 'A',
-        explanation: 'Ostrów Tumski to historyczne serce Wrocławia, gdzie do dziś wieczorami zapalane są tradycyjne gazowe latarnie.'
+        correct: 'B',
+        explanation: 'Wokół Strzegomia działa wiele kamieniołomów granitu. Strzegomski granit jest znany w całej Polsce.'
       },
       {
         id: 21,
-        category: 'GÓRY I SPORTY ZIMOWE',
-        theme: 'sniezka',
-        badge: 'KARKONOSZE',
-        question: 'Który ośrodek w Karkonoszach jest jednym z głównych centrów narciarstwa biegowego i zjazdowego w Polsce?',
+        category: 'GÓRNICTWO',
+        theme: 'kopalnia',
+        badge: 'ZAGŁĘBIE MIEDZIOWE',
+        question: 'Które miasto na Dolnym Śląsku jest ważnym ośrodkiem wydobycia miedzi w Legnicko-Głogowskim Okręgu Miedziowym?',
         options: {
-          A: 'Szklarska Poręba (z Polaną Jakuszycką)',
-          B: 'Brzeg Dolny',
-          C: 'Wołów'
+          A: 'Lubin',
+          B: 'Bystrzyca Kłodzka',
+          C: 'Lwówek Śląski'
         },
         correct: 'A',
-        explanation: 'Szklarska Poręba oraz pobliska Polana Jakuszycka słyną ze znakomitych tras biegowych i górskich szlaków.'
+        explanation: 'Lubin, obok Polkowic i Głogowa, leży w Legnicko-Głogowskim Okręgu Miedziowym — jednym z największych zagłębi miedzi w Europie.'
       },
       {
         id: 22,
-        category: 'MIASTA I KULTURA',
-        theme: 'historia',
-        badge: 'LEGNICA',
-        question: 'W którym dolnośląskim mieście odbywa się słynny na całą Polskę festiwal teatralny „Legnicki Conversatorium” / „Kontakt” / „Miasto”?',
+        category: 'ZABYTKI',
+        theme: 'kosciol_pokoju',
+        badge: 'KUDOWA-ZDRÓJ',
+        question: 'Jak nazywa się słynna kaplica znajdująca się w Czermnej (dzielnicy Kudowy-Zdroju)?',
         options: {
-          A: 'W Legnicy działa słynny Teatr Modrzejewskiej',
-          B: 'W Legnicy znajduje się Morskie Oko',
-          C: 'Legnica leży nad Bałtykiem'
+          A: 'Kaplica Czaszek im. św. Bartłomieja',
+          B: 'Kaplica św. Jadwigi',
+          C: 'Kaplica Zamkowa Piastów'
         },
         correct: 'A',
-        explanation: 'Teatr im. Heleny Modrzejewskiej w Legnicy jest ceniony w kraju i za granicą za odważne inscenizacje.'
+        explanation: 'Ściany i sufit Kaplicy Czaszek w Czermnej wyłożono tysiącami ludzkich czaszek i kości.'
       },
       {
         id: 23,
-        category: 'ZAMKI NAD BOBREM',
-        theme: 'ksiaz',
-        badge: 'DOLINA BOBRU',
-        question: 'W której miejscowości nad rzeką Bóbr wznosi się malowniczy Zamek Grodziec na bazaltowym wzgórzu?',
+        category: 'MIASTA I TRADYCJE',
+        theme: 'kopalnia',
+        badge: 'KAMIENIE SZLACHETNE',
+        question: 'Które miasto nad rzeką Bóbr słynie z corocznego Lata Agatowego?',
         options: {
-          A: 'W pobliżu Złotoryi i Bolesławca',
-          B: 'W Kłodzku',
-          C: 'W Międzylesiu'
+          A: 'Lwówek Śląski',
+          B: 'Kamienna Góra',
+          C: 'Ziębice'
         },
         correct: 'A',
-        explanation: 'Zamek Grodziec stoi na wygasłym wulkanie / bazaltowym wzgórzu pomiędzy Bolesławcem a Złotoryją.'
+        explanation: 'Lwówek Śląski nad Bobrem co roku zaprasza na Lwóweckie Lato Agatowe — święto agatów i innych kamieni.'
       },
       {
         id: 24,
-        category: 'PRZYRODA I GEOLOGIA',
-        theme: 'mapa',
-        badge: 'KRAINA WYGASŁYCH WULKANÓW',
-        question: 'Jaki region na Dolnym Śląsku określany jest jako „Kraina Wygasłych Wulkanów”?',
+        category: 'MIEJSKIE IKONY',
+        theme: 'odra_most',
+        badge: 'WROCŁAW',
+        question: 'Jak nazywają się słynne małe figurki z brązu rozmieszczone w przestrzeni miejskiej Wrocławia?',
         options: {
-          A: 'Pogórze i Góry Kaczawskie',
-          B: 'Wzgórza Trzebnickie',
-          C: 'Równina Oleśnicka'
+          A: 'Skrzaty Odrzańskie',
+          B: 'Wrocławskie krasnale',
+          C: 'Duchy Rynku'
         },
-        correct: 'A',
-        explanation: 'Pogórze i Góry Kaczawskie słyną z dawnej aktywności wulkanicznej, bazaltowych wzgórz i ciekawych form geologicznych.'
+        correct: 'B',
+        explanation: 'Wrocławskie krasnale nawiązują do Pomarańczowej Alternatywy. Dziś stoi ich w mieście kilkaset.'
       },
       {
         id: 25,
-        category: 'MIASTA GRANICZNE',
-        theme: 'odra_most',
-        badge: 'NYSA ŁUŻYCKA',
-        question: 'Które miasto na Dolnym Śląsku leży nad Nysą Łużycką tuż przy granicy z Niemcami?',
+        category: 'WROCŁAW I KULTURA',
+        theme: 'historia',
+        badge: 'ROK 1794',
+        question: 'Która panorama malarska znajduje się we Wrocławiu i przedstawia bitwę stoczoną w 1794 roku?',
         options: {
-          A: 'Zgorzelec',
-          B: 'Strzelin',
-          C: 'Góra Kalwaria'
+          A: 'Panorama Grunwaldzka',
+          B: 'Panorama Racławicka',
+          C: 'Panorama Legnicka'
         },
-        correct: 'A',
-        explanation: 'Zgorzelec leży na prawym brzegu Nysy Łużyckiej, po drugiej stronie rzeki niż niemieckie Görlitz.'
+        correct: 'B',
+        explanation: 'Panorama Racławicka przedstawia bitwę pod Racławicami z 1794 roku, stoczoną w czasie insurekcji kościuszkowskiej.'
       },
       {
         id: 26,
-        category: 'WROCŁAW I NAUKA',
-        theme: 'historia',
-        badge: 'UNIWERSYTET WROCŁAWSKI',
-        question: 'Jak nazywa się słynna barokowa aula Uniwersytetu Wrocławskiego, zdobiona bogatym malarstwem iluzjonistycznym?',
+        category: 'SKARBY I TRADYCJA',
+        theme: 'kopalnia',
+        badge: 'GORĄCZKA ZŁOTA',
+        question: 'Które dolnośląskie miasto nosi przydomek „polskiej stolicy złota” i było w średniowieczu największym ośrodkiem wydobycia tego kruszcu w Polsce?',
         options: {
-          A: 'Aula Leopoldina',
-          B: 'Aula Kopernikańska',
-          C: 'Aula Piastowska'
+          A: 'Złotoryja',
+          B: 'Oleśnica',
+          C: 'Dzierżoniów'
         },
         correct: 'A',
-        explanation: 'Aula Leopoldina to perła baroku w gmachu głównym Uniwersytetu Wrocławskiego nad Odrą.'
+        explanation: 'Złotoryja to jedno z najstarszych miast w Polsce. W średniowieczu wydobywano tu i płukano złoto.'
       },
       {
         id: 27,
-        category: 'UZDROWISKA SUDECKIE',
-        theme: 'uzdrowisko',
-        badge: 'KOTLINA KŁODZKA',
-        question: 'Które uzdrowisko na Ziemi Kłodzkiej słynie z pijalni wód i Parku Zdrojowego z zabytkową architekturą?',
+        category: 'FILM I FESTIWALE',
+        theme: 'historia',
+        badge: 'FESTIWAL FILMOWY',
+        question: 'W jakim mieście na Dolnym Śląsku odbywa się jeden z największych festiwali filmowych w Polsce — Nowe Horyzonty?',
         options: {
-          A: 'Polanica-Zdrój',
-          B: 'Prusice',
-          C: 'Wiązów'
+          A: 'Jelenia Góra',
+          B: 'Wrocław',
+          C: 'Wałbrzych'
         },
-        correct: 'A',
-        explanation: 'Polanica-Zdrój to jedno z najbardziej znanych uzdrowisk w Kotlinie Kłodzkiej, z rozległym Parkiem Zdrojowym.'
+        correct: 'B',
+        explanation: 'Międzynarodowy Festiwal Filmowy Nowe Horyzonty odbywa się we Wrocławiu od 2006 roku.'
       },
       {
         id: 28,
-        category: 'ZAMKI I WAROWNIE',
-        theme: 'twierdza',
-        badge: 'POGÓRZE IZERSKIE',
-        question: 'Nad jakim zbiornikiem wodnym i rzeką Kwisą wznosi się okazały Zamek Czocha?',
+        category: 'GÓRNICTWO I HISTORIA',
+        theme: 'kopalnia',
+        badge: 'WAŁBRZYCH',
+        question: 'Jak nazywa się podziemna atrakcja turystyczna w dawnej kopalni węgla kamiennego w Wałbrzychu?',
         options: {
-          A: 'Nad Jeziorem Leśniańskim',
-          B: 'Nad Zalewem Zegrzyńskim',
-          C: 'Nad Jeziorem Solińskim'
+          A: 'Stara Kopalnia',
+          B: 'Kopalnia Soli Bochnia',
+          C: 'Sztolnia Czarnego Pstrąga'
         },
         correct: 'A',
-        explanation: 'Zamek Czocha położony jest na granitowym cyplu nad Jeziorem Leśniańskim na rzece Kwisie.'
+        explanation: 'Stara Kopalnia w Wałbrzychu to dawna kopalnia węgla kamiennego, dziś centrum nauki i sztuki z trasą turystyczną.'
       },
       {
         id: 29,
-        category: 'GÓRNICTWO I HISTORIA',
-        theme: 'kopalnia',
-        badge: 'NOWA RUDA',
-        question: 'W jakim dolnośląskim mieście działa podziemna trasa turystyczna dawnej kopalni węgla kamiennego?',
+        category: 'SPORTY ZIMOWE',
+        theme: 'sniezka',
+        badge: 'SZKLARSKA PORĘBA',
+        question: 'Które wydarzenie w okolicach Szklarskiej Poręby przyciąga miłośników biegów narciarskich na początku roku?',
         options: {
-          A: 'W Nowej Rudzie',
-          B: 'W Środzie Śląskiej',
-          C: 'W Obornikach Śląskich'
+          A: 'Bieg Piastów',
+          B: 'Maraton Warszawski',
+          C: 'Bieg Rzeźnika (w Bieszczadach)'
         },
         correct: 'A',
-        explanation: 'Podziemna Trasa Turystyczna Kopalni Węgla w Nowej Rudzie pozwala poznać historię górnictwa u podnóża Gór Sowich.'
+        explanation: 'Bieg Piastów to wielkie zawody w narciarstwie biegowym na Polanie Jakuszyckiej koło Szklarskiej Poręby.'
       },
       {
         id: 30,
-        category: 'WROCŁAW I KULTURA',
-        theme: 'odra_most',
-        badge: 'PANORAMA RACŁAWICKA',
-        question: 'Jakie monumentalne dzieło malarskie można podziwiać w specjalnej rotundzie we Wrocławiu?',
-        options: {
-          A: 'Panoramę Racławicką',
-          B: 'Bitwę pod Grunwaldem',
-          C: 'Stańczyka'
-        },
-        correct: 'A',
-        explanation: 'Panorama Racławicka (15 × 114 m) przedstawia bitwę pod Racławicami z 1794 roku i jest jedną z głównych atrakcji Wrocławia.'
-      },
-      {
-        id: 31,
-        category: 'MIASTA DOLNEGO ŚLĄSKA',
-        theme: 'palac',
-        badge: 'OLEŚNICA',
-        question: 'Które miasto na wschód od Wrocławia szczyci się imponującym Zamkiem Książęcym z renesansowymi krużgankami?',
-        options: {
-          A: 'Oleśnica',
-          B: 'Dzierżoniów',
-          C: 'Bielawa'
-        },
-        correct: 'A',
-        explanation: 'Zamek Książęcy w Oleśnicy to dawna rezydencja książęca z charakterystycznymi dziedzińcami i krużgankami.'
-      },
-      {
-        id: 32,
-        category: 'GÓRY I SZLAKI',
+        category: 'SCHRONISKA',
         theme: 'sniezka',
-        badge: 'GÓRY BIALSKIE',
-        question: 'W jakim paśmie górskim na wschodzie Ziemi Kłodzkiej leży rezerwat przyrody „Puszcza Śnieżnej Białki”?',
-        options: {
-          A: 'W Górach Bialskich',
-          B: 'W Górach Wałbrzyskich',
-          C: 'W Wzgórzach Dalkowskich'
-        },
-        correct: 'A',
-        explanation: 'Góry Bialskie to dzika, zalesiona część Sudetów Wschodnich z rezerwatem Puszczy Śnieżnej Białki.'
-      },
-      {
-        id: 33,
-        category: 'ZABYTKI I ARCHITEKTURA',
-        theme: 'kosciol_pokoju',
-        badge: 'LUBĄŃ',
-        question: 'Jak nazywa się wysoka średniowieczna wieża w Lubaniu, będąca pozostałością dawnego kościoła?',
-        options: {
-          A: 'Wieża Brackiej',
-          B: 'Wieża Trynitarska',
-          C: 'Wieża Mariacka'
-        },
-        correct: 'C',
-        explanation: 'Wieża Mariacka w Lubaniu to wysoka, dominująca nad miastem wieża dawnego kościoła Najświętszej Maryi Panny.'
-      },
-      {
-        id: 34,
-        category: 'SKARBY I TRADYCJA',
-        theme: 'kopalnia',
-        badge: 'ZŁOTORYJA',
-        question: 'Z wydobycia jakiego kruszcu słynie najstarsze udokumentowane miasto w Polsce — Złotoryja?',
-        options: {
-          A: 'Złota',
-          B: 'Platyny',
-          C: 'Uranu'
-        },
-        correct: 'A',
-        explanation: 'Złotoryja słynie z tradycji płukania i wydobywania złota oraz corocznych Mistrzostw Polski w Płukaniu Złota.'
-      },
-      {
-        id: 35,
-        category: 'MIASTA I ZABYTKI',
-        theme: 'palac',
-        badge: 'JAWOR / ŚWIDNICA',
-        question: 'Które miasto na Dolnym Śląsku słynie z okazałego Ratusza w Rynku oraz Katedry św. Stanisława i św. Wacława?',
-        options: {
-          A: 'Świdnica',
-          B: 'Milicz',
-          C: 'Głogów'
-        },
-        correct: 'A',
-        explanation: 'Świdnica ma piękny Rynek z ratuszem oraz gotycką katedrę z jedną z najwyższych wież kościelnych na Śląsku.'
-      },
-      {
-        id: 36,
-        category: 'PRZYRODA I WZGÓRZA',
-        theme: 'mapa',
-        badge: 'WZGÓRZA TRZEBNICKIE',
-        question: 'Jak potocznie nazywane są Wzgórza Trzebnickie na północ od Wrocławia?',
-        options: {
-          A: 'Kocimi Górami',
-          B: 'Górami Diabelskimi',
-          C: 'Białymi Skałami'
-        },
-        correct: 'A',
-        explanation: 'Wzgórza Trzebnickie popularnie nazywa się Kocimi Górami — to morenowe wzgórza z licznymi sadami i lasami.'
-      },
-      {
-        id: 37,
-        category: 'KOLEJ I INŻYNIERIA',
-        theme: 'kolej',
-        badge: 'DOLINA BOBRU',
-        question: 'Jak nazywa się słynny wysoki kamienny most kolejowy nad rzeką Bóbr w Pilchowicach?',
-        options: {
-          A: 'Most Kolejowy w Pilchowicach',
-          B: 'Most Grunwaldzki',
-          C: 'Most Tumski'
-        },
-        correct: 'A',
-        explanation: 'Łukowy most kolejowy w Pilchowicach nad zaporą na Bobrze to jedna z najbardziej efektownych budowli inżynieryjnych regionu.'
-      },
-      {
-        id: 38,
-        category: 'UZDROWISKA KARKONOSKIE',
-        theme: 'uzdrowisko',
         badge: 'KARKONOSZE',
-        question: 'Które miasto u podnóża Śnieżki słynie m.in. ze sprowadzonej ze Skandynawii drewnianej świątyni Wang?',
+        question: 'Nad jakim polodowcowym jeziorem w Karkonoszach położone jest słynne Schronisko PTTK „Samotnia”?',
         options: {
-          A: 'Karpacz',
-          B: 'Chojnów',
-          C: 'Węgliniec'
+          A: 'Nad Wielkim Stawem',
+          B: 'Nad Małym Stawem',
+          C: 'Nad Śnieżnymi Stawkami'
         },
-        correct: 'A',
-        explanation: 'Karpacz to popularny kurort u stóp Śnieżki, gdzie znajduje się zabytkowa norweska świątynia Wang.'
-      },
-      {
-        id: 39,
-        category: 'MIASTA NAD ODRĄ',
-        theme: 'twierdza',
-        badge: 'GŁOGÓW',
-        question: 'Z jakiej słynnej historycznej obrony z 1109 roku znany jest Głogów?',
-        options: {
-          A: 'Z obrony Głogowa przed wojskami Henryka V',
-          B: 'Z bitwy pod Cedynią',
-          C: 'Z odsieczy wiedeńskiej'
-        },
-        correct: 'A',
-        explanation: 'Obrona Głogowa z 1109 roku to jedno z najsłynniejszych wydarzeń z czasów panowania Bolesława Krzywoustego.'
-      },
-      {
-        id: 40,
-        category: 'WROCŁAW I WODA',
-        theme: 'odra_most',
-        badge: 'WYSPY WROCŁAWIA',
-        question: 'Jak nazywa się zielona wyspa na Odrze we Wrocławiu, na której znajdują się m.in. Hala Stulecia i ogród zoologiczny?',
-        options: {
-          A: 'Wielka Wyspa (m.in. Biskupin, Sępolno, Zalesie)',
-          B: 'Wyspa Słodowa',
-          C: 'Wyspa Daliowa'
-        },
-        correct: 'A',
-        explanation: 'Wielka Wyspa we Wrocławiu obejmuje m.in. Sępolno, Biskupin, Dąbie i Zalesie, gdzie znajdują się m.in. Hala Stulecia i ZOO.'
+        correct: 'B',
+        explanation: 'Schronisko „Samotnia” stoi nad Małym Stawem, w polodowcowym Kotle Małego Stawu.'
       }
     ];
 
@@ -1153,7 +1013,7 @@
      * ZARZĄDZANIE STANEM APLIKACJI I LOCALSTORAGE
      * =========================================================================
      */
-    const STORAGE_KEY_USED_IDS = 'dolny_slask_eska_used_question_ids_v1';
+    const STORAGE_KEY_USED_IDS = 'dolny_slask_eska_used_question_ids_v2'; // v2: nowa pula 30 pytań (2026-12-09)
     const PASS_THRESHOLD = 8; // Wymagane min. 8 z 10 poprawnych odpowiedzi
     const QUESTIONS_PER_ROUND = 10;
 
@@ -1241,7 +1101,7 @@
 
 
     /**
-     * Losuje 10 pytań z puli 40 pytań, preferując pytania jeszcze niewykorzystane
+     * Losuje 10 pytań z puli 30 pytań, preferując pytania jeszcze niewykorzystane
      * w poprzednich rundach (zapisanych w localStorage).
      */
     function drawRoundQuestions() {
@@ -1273,7 +1133,7 @@
 
       updatePoolStatusUI();
       if (historyResetNotice) {
-        showToast('Wykorzystano całą pulę 40 pytań — pula odświeżona na nowe rundy!');
+        showToast(`Wykorzystano całą pulę ${QUESTIONS_POOL.length} pytań — pula odświeżona na nowe rundy!`);
       }
       return selected;
     }
@@ -1524,7 +1384,7 @@
 
 
           <div class="rounded-2xl bg-eskaYellow/30 border-2 border-eskaBlack p-4 text-xs font-bold text-eskaBlack">
-            Wskazówka: kliknij przycisk poniżej, aby wylosować <strong>10 nowych pytań</strong> z 40-pytaniowej bazy i spróbować ponownie!
+            Wskazówka: kliknij przycisk poniżej, aby wylosować <strong>10 nowych pytań</strong> z ${QUESTIONS_POOL.length}-pytaniowej bazy i spróbować ponownie!
           </div>
         `;
       }
@@ -1534,7 +1394,7 @@
     function resetPoolHistory() {
       saveUsedQuestionIds([]);
       updatePoolStatusUI();
-      showToast('Historia pytań została wyczyszczona — wszystkie 40 pytań znów czeka na wylosowanie!');
+      showToast(`Historia pytań została wyczyszczona — wszystkie ${QUESTIONS_POOL.length} pytań znów czeka na wylosowanie!`);
     }
 
 
