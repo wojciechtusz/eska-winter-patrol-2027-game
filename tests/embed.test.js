@@ -114,7 +114,7 @@ test('with browser storage blocked the page starts, a whole run plays and the re
     g.get('nameInput').value = 'KASIA';
     g.get('phoneInput').value = '600 123 456';
     g.get('rulesCheckbox').checked = true;
-    g.c.attemptStartGame();
+    await g.c.attemptStartGame();
     assert.equal(g.get('gameState'), 'PLAYING');
     const bot = steeringBot(g);
     const player = { keysDown: g.get('keysDown'), triggerJumpOrTrick: g.c.triggerJumpOrTrick };
@@ -125,7 +125,11 @@ test('with browser storage blocked the page starts, a whole run plays and the re
     assert.equal(g.get('gameState'), 'GAMEOVER');
     for (let i = 0; i < 5; i++) await flush();
     const posts = g.fetches.filter((f) => f.method === 'POST');
-    assert.equal(posts.length, 1, 'the run result is sent once even though nothing could be saved');
+    const starts = posts.filter((p) => p.body.action === 'start');
+    const results = posts.filter((p) => p.body.action !== 'start');
+    assert.equal(starts.length, 1, 'the try is asked for once');
+    assert.equal(results.length, 1, 'the run result is sent once even though nothing could be saved');
+    assert.equal(results[0].body.tryId, starts[0].body.tryId, 'the result names its try');
 });
 
 test('the embed help page gives the exact game snippet', () => {

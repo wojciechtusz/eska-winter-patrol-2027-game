@@ -41,6 +41,12 @@ function createAppsScriptSandbox() {
                         for (let j = 0; j < numCols; j++) out.push(r[col - 1 + j] ?? '');
                         return out;
                     }),
+                    getValue: () => (rows[row - 1] ? rows[row - 1][col - 1] ?? '' : ''),
+                    setValue: (value) => {
+                        while (rows.length < row) rows.push([]);
+                        rows[row - 1][col - 1] = asTypedIntoSheet(value);
+                        events.push('setValue');
+                    },
                 };
             },
             getDataRange: () => ({ getValues: () => rows.map((r) => r.slice()) }),

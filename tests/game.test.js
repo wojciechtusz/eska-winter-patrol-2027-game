@@ -101,15 +101,15 @@ function fillForm(g, { name = 'KASIA', phone = '600 123 456', rules = true } = {
     g.c.rulesCheckbox.checked = rules;
 }
 
-test('START is refused until the rules are accepted, then the run starts', () => {
+test('START is refused until the rules are accepted, then the run starts', async () => {
     const g = createGameSandbox();
     fillForm(g, { rules: false });
-    g.c.attemptStartGame();
+    await g.c.attemptStartGame();
     assert.equal(g.get('gameState'), 'MENU');
     assert.equal(g.toasts.at(-1), 'ZAAKCEPTUJ REGULAMIN, ABY ZAGRAĆ');
     assert.equal(g.c.menuFocusIndex, g.c.MENU_FOCUS_RULES);
     g.c.rulesCheckbox.checked = true;
-    g.c.attemptStartGame();
+    await g.c.attemptStartGame();
     assert.equal(g.get('gameState'), 'PLAYING');
     assert.equal(g.get('currentPlayerPhone'), '600 123 456');
 });
@@ -126,10 +126,10 @@ test('START is refused without a 9-digit phone number', () => {
     assert.equal(g.toasts.at(-1), 'PODAJ NUMER TELEFONU (9 CYFR)');
 });
 
-test('the next player starts with an empty form and an unticked box', () => {
+test('the next player starts with an empty form and an unticked box', async () => {
     const g = createGameSandbox();
     fillForm(g);
-    g.c.attemptStartGame();
+    await g.c.attemptStartGame();
     assert.equal(g.get('gameState'), 'PLAYING');
     g.c.endGame();
     g.c.returnToMainMenu();

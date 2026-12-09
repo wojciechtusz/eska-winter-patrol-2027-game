@@ -70,8 +70,12 @@ function createPageSandbox({
         clearInterval: () => {},
         open: (...args) => { opened.push(args); return null; },
         fetch: async (url, opts = {}) => {
-            fetches.push({ url, method: opts.method || 'GET' });
-            return { ok: true, json: async () => (opts.method === 'POST' ? { status: 'ok' } : []) };
+            const body = opts.body ? JSON.parse(opts.body) : null;
+            fetches.push({ url, method: opts.method || 'GET', body });
+            // jak arkusz ze skryptem z limitem prób: start → próba nr 1 z 5
+            const reply = opts.method !== 'POST' ? []
+                : body && body.action === 'start' ? { status: 'ok', used: 1, limit: 5 } : { status: 'ok' };
+            return { ok: true, json: async () => reply };
         },
     };
     if (blockedStorage) {

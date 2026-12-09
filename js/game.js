@@ -47,6 +47,9 @@ let screenShake = 0;
 let invulnTimer = 0;
 let goTimerInterval = null;
 let emptyNameAttempts = 0;
+let currentTry = null;      // { tryId, used, limit } — próba bieżącego zjazdu (js/scores.js, beginTry)
+let startPending = false;   // czekamy na arkusz w sprawie limitu prób
+let startButtonLabel = '';
 
 // Poziomy i pilnowanie, żeby nie dało się jechać bez wysiłku (zasady: js/rules.js)
 let playTime = 0;        // sekundy bieżącego zjazdu
@@ -173,7 +176,19 @@ function handlePlayerCrash() {
     }
 }
 
-function attemptStartGame() {
+// Czeka na odpowiedź arkusza o próbę — przycisk START jest wtedy wyłączony.
+function setStartWaiting(waiting) {
+    startPending = waiting;
+    const btn = document.getElementById('btnStartGame');
+    if (!btn) return;
+    if (waiting) startButtonLabel = btn.textContent;
+    btn.textContent = waiting ? '⏳ SPRAWDZAM PRÓBY...' : startButtonLabel;
+    btn.disabled = waiting;
+}
+
+// Zwraca obietnicę (zjazd rusza po odpowiedzi arkusza w sprawie limitu prób).
+async function attemptStartGame() {
+    if (startPending) return;
     let rawName = nameInput.value.trim().toUpperCase();
     const rawPhone = phoneInput.value.trim();
 
@@ -217,11 +232,30 @@ function attemptStartGame() {
     nameInput.style.borderColor = '';
     nameInput.style.boxShadow = '';
 
-    currentPlayerName = rawName.slice(0, 12);
-    currentPlayerPhone = formatPhone(phoneNumberDigits(rawPhone));
+    const name = rawName.slice(0, 12);
+    const phone = formatPhone(phoneNumberDigits(rawPhone));
 
-    audio.init();
+    audio.init(); // jeszcze w kliknięciu gracza — inaczej przeglądarka zablokuje dźwięk
+    setStartWaiting(true);
+    let attempt;
+    try {
+        attempt = await beginTry(phone);
+    } finally {
+        setStartWaiting(false);
+    }
+    if (gameState !== 'MENU') return;
+
+    if (!attempt.ok) {
+        audio.playCrash();
+        showToast(`TEN NUMER WYKORZYSTAŁ JUŻ ${attempt.limit} Z ${attempt.limit} PRÓB`);
+        return;
+    }
+
+    currentPlayerName = name;
+    currentPlayerPhone = phone;
+    currentTry = attempt;
     audio.playUiSelect();
+    showToast(`PRÓBA ${attempt.used} Z ${attempt.limit}`);
     startGame();
 }
 
@@ -279,11 +313,17 @@ function endGame() {
 
     // Zapis wyniku: kopia lokalna + wysyłka do Google Sheets (z ponawianiem).
     // TOP 5 pokazuje tylko imię i wynik — bez numeru telefonu.
-    const { isNewRecord } = recordGameResult(currentPlayerName, currentPlayerPhone, score, maxCombo);
+    const tryId = currentTry ? currentTry.tryId : '';
+    const { isNewRecord } = recordGameResult(currentPlayerName, currentPlayerPhone, score, maxCombo, tryId);
 
     document.getElementById('goPlayerName').textContent = currentPlayerName;
     document.getElementById('goFinalScore').textContent = Math.floor(score).toLocaleString('pl-PL');
     document.getElementById('goMaxCombo').textContent = `x${maxCombo}`;
+    const triesRow = document.getElementById('goTriesRow');
+    if (triesRow) triesRow.classList.toggle('hidden', !currentTry);
+    if (currentTry) {
+        document.getElementById('goTries').textContent = `${currentTry.used} Z ${currentTry.limit}`;
+    }
 
     const banner = document.getElementById('newRecordBanner');
     if (isNewRecord) {
@@ -319,6 +359,7 @@ function returnToMainMenu() {
     rulesCheckbox.checked = false;
     currentPlayerName = '';
     currentPlayerPhone = '';
+    currentTry = null;
     emptyNameAttempts = 0;
     setActiveInputField('name');
 

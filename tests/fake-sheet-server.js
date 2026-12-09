@@ -5,7 +5,7 @@
 //
 //   POST /exec  → doPost (zapis wyniku)
 //   GET  /exec  → doGet  (TOP 5)
-//   GET  /rows  → wszystkie wiersze zakładki Wyniki (podgląd)
+//   GET  /rows  → wszystkie wiersze zakładki Wyniki (podgląd); /rows?tab=Próby — próby
 //
 // Różnica wobec Google: prawdziwy arkusz odpowiada przekierowaniem
 // na googleusercontent.com; tutaj odpowiedź przychodzi od razu.
@@ -24,7 +24,7 @@ function reply(res, status, body) {
 }
 
 http.createServer((req, res) => {
-    const { pathname } = new URL(req.url, 'http://localhost');
+    const { pathname, searchParams } = new URL(req.url, 'http://localhost');
     if (pathname === '/exec' && req.method === 'POST') {
         let body = '';
         req.setEncoding('utf8');
@@ -36,7 +36,7 @@ http.createServer((req, res) => {
     } else if (pathname === '/exec' && req.method === 'GET') {
         reply(res, 200, sheet.context.doGet({}).getContent());
     } else if (pathname === '/rows' && req.method === 'GET') {
-        reply(res, 200, JSON.stringify(sheet.rows() || []));
+        reply(res, 200, JSON.stringify(sheet.rows(searchParams.get('tab') || 'Wyniki') || []));
     } else {
         reply(res, 404, JSON.stringify({ status: 'not found' }));
     }

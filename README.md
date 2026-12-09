@@ -116,8 +116,9 @@ w razie potrzeby wyłącz to w menu **Edycja → Podstawienia → Inteligentne c
       ✅ Po kilku sekundach pod przyciskiem START: zielona kropka i `SHEETS: POŁĄCZONO ✓`.
 - [ ] Wpisz imię **TEST**, numer komórkowy, np. **600 100 200**, zaznacz **AKCEPTUJĘ REGULAMIN** i zagraj do końca (aż stracisz 3 życia).
 - [ ] Otwórz arkusz Google.
-      ✅ Na dole jest zakładka **Wyniki**, a w niej wiersz: data i czas, TEST, telefon, wynik, maks. kombo, ID.
-- [ ] Usuń wiersze testowe (prawy przycisk na numerze wiersza → **Usuń wiersz**) — będzie tam też próbny zjazd z kroku 2.
+      ✅ Na dole są zakładki **Wyniki** (wiersz: data i czas, TEST, telefon, wynik, maks. kombo, ID, puste **Sprawdzenie**)
+      i **Próby** (wiersz: data i czas, telefon, nr próby, ID próby).
+- [ ] Usuń wiersze testowe w obu zakładkach (prawy przycisk na numerze wiersza → **Usuń wiersz**) — będzie tam też próbny zjazd z kroku 2.
       **Nie usuwaj pierwszego wiersza z nagłówkami.**
 
 🎉 **Przygotowanie skończone.** Od teraz każdy zakończony zjazd trafia do arkusza automatycznie.
@@ -131,9 +132,9 @@ w razie potrzeby wyłącz to w menu **Edycja → Podstawienia → Inteligentne c
 - [ ] Laptop ma internet (Wi-Fi albo telefon jako hotspot).
 - [ ] Gra otwarta w Chrome, obraz na telewizorze, włączony **PEŁNY EKRAN**.
 - [ ] Status pod przyciskiem START: `SHEETS: POŁĄCZONO ✓`.
-- [ ] *(Opcjonalnie)* Nowa, pusta tabela TOP 5: w arkuszu kliknij prawym przyciskiem zakładkę **Wyniki** →
-      **Zmień nazwę** → np. `Wyniki – impreza 1`. Po następnym zjeździe skrypt sam założy nową zakładkę „Wyniki”.
-      Stare wyniki zostają w arkuszu pod nową nazwą.
+- [ ] *(Przed startem konkursu obowiązkowo, potem opcjonalnie)* Nowa, pusta tabela TOP 5 i nowe próby: w arkuszu kliknij
+      prawym przyciskiem zakładkę **Wyniki** → **Zmień nazwę** → np. `Wyniki – testy`; tak samo **Próby** → `Próby – testy`.
+      Przy następnym zjeździe skrypt sam założy nowe, puste zakładki. Stare dane zostają w arkuszu pod nowymi nazwami.
 
 **W trakcie imprezy**
 
@@ -146,7 +147,12 @@ w razie potrzeby wyłącz to w menu **Edycja → Podstawienia → Inteligentne c
 - **Kopia zapasowa:** naciśnij w grze `Ctrl + Shift + E` (na Macu też `⌘ Cmd + Shift + E`) —
   w folderze Pobrane pojawi się plik `eska_winter_patrol_wyniki_DATA.csv`.
   Skrót jest celowo ukryty: w pliku są numery telefonów, więc nie zdradzaj go graczom.
-- W zakładce **Wyniki** nie wstawiaj, nie przesuwaj i nie usuwaj kolumn A–F.
+- **Limit prób: 5 na numer telefonu.** Na starcie gra pokazuje `PRÓBA 2 Z 5`, a szósty start z tym numerem kończy się
+  napisem `TEN NUMER WYKORZYSTAŁ JUŻ 5 Z 5 PRÓB`. Próby liczy arkusz (zakładka **Próby**, wiersz = próba).
+  Dodatkowe próby dla gracza: usuń jego wiersze w zakładce **Próby**. Bez internetu gra liczy próby na urządzeniu;
+  wynik ponad limit dostaje w kolumnie **Sprawdzenie** napis `PONAD LIMIT` i nie wchodzi do TOP 5.
+- **Ukrycie wyniku w TOP 5:** wpisz cokolwiek (np. `UKRYTY`) w kolumnie **Sprawdzenie** przy tym wyniku.
+- W zakładkach **Wyniki** (A–G) i **Próby** (A–E) nie wstawiaj, nie przesuwaj i nie usuwaj kolumn.
   Usuwanie pojedynczych wierszy jest w porządku. Własne obliczenia rób w osobnej zakładce.
 
 **Po imprezie — usuń dane graczy z laptopa**
@@ -245,6 +251,8 @@ Kod do wstawienia gry w ramce, przycisk **KOPIUJ KOD** i podgląd są w `osadz.h
 | Pusty ekran, brak klawiatury ekranowej | Skopiuj **cały** folder (z `css` i `js`) i nie otwieraj gry z wnętrza `.zip`. Na telefonie i tablecie bez pada klawiatury ekranowej nie ma celowo: wpisuje się klawiaturą telefonu, a w trakcie zjazdu są przyciski ◀ ▶ ▼ SKOK (znikają po podłączeniu pada). |
 | Pad nie reaguje | Naciśnij dowolny przycisk na padzie przy otwartej grze. Nie pomaga? Podłącz ponownie i odśwież (`F5` / `⌘ Cmd + R`). |
 | `PODAJ NUMER TELEFONU` albo `PODAJ NUMER TELEFONU (9 CYFR)` | Numer jest obowiązkowy i musi mieć 9 cyfr, np. **600 100 200** (można dopisać +48). Gra nie sprawdza, czy numer jest prawdziwy — kto poda zły, z tym nikt się nie skontaktuje. |
+| `TEN NUMER WYKORZYSTAŁ JUŻ 5 Z 5 PRÓB` | Numer zagrał już 5 razy (regulamin). Dodatkowe próby: usuń wiersze tego numeru w zakładce **Próby**. |
+| Po każdym starcie w **Wyniki** pojawia się `GRACZ` z wynikiem 0, nie ma zakładki **Próby** | W arkuszu działa stary skrypt — wklej nowy kod `Code.gs` i zrób **Nowa wersja** wdrożenia (patrz „Dla programistów”). Wiersze `GRACZ` z zerem usuń. |
 | `ZAAKCEPTUJ REGULAMIN, ABY ZAGRAĆ` | Gracz zaznacza pole **AKCEPTUJĘ REGULAMIN** (kliknięciem lub dotykiem). Na padzie: strzałką w górę nad klawiaturę do pola i `A`. Obok jest **📄 PRZECZYTAJ** — otwiera regulamin w okienku. Pole czyści się po każdym zjeździe. |
 
 Więcej przypadków jest w `INSTRUKCJA.html` (sekcja „Coś nie działa?”).
@@ -275,12 +283,20 @@ dlatego skrypty to zwykłe `<script src>` (nie moduły ES), ładowane w tej kole
 | `js/main.js` | pętla gry i start |
 | `css/style.css` | wygląd |
 | `css/fonts.css`, `fonts/` | czcionki wbudowane w grę (Press Start 2P, VT323, Inter; licencja OFL w `fonts/OFL-*.txt`) — gra wygląda tak samo bez internetu |
-| `apps-script/Code.gs` | skrypt w arkuszu: `doPost` zapisuje wynik (bez duplikatów po ID), `doGet` zwraca TOP 5 bez telefonów |
+| `apps-script/Code.gs` | skrypt w arkuszu: `doPost {action:'start'}` liczy próby numeru (zakładka „Próby”, limit `LIMIT_PROB` = 5), `doPost` z wynikiem zapisuje go (bez duplikatów po ID, z kolumną „Sprawdzenie”), `doGet` zwraca TOP 5 bez telefonów i bez wyników z czymś w „Sprawdzenie” |
 
 Zapis wyników: `recordGameResult()` dopisuje wynik do kopii (`retro_snowboard_players_registry_pl`)
 i kolejki (`retro_snowboard_outbox_pl`) w `localStorage`. `flushOutbox()` wysyła kolejkę
 (`POST` z `text/plain`, bez preflight CORS) i usuwa wpis dopiero po odpowiedzi `{"status":"ok"}`.
 Ponawianie: przy końcu gry, przy starcie, po zdarzeniu `online` i co 60 s.
+
+Limit prób: przed zjazdem `beginTry()` wysyła `{"action":"start", phone, tryId}`; arkusz odpowiada
+`{"status":"ok","used":N,"limit":5}` albo `{"status":"limit",…}`. Bez odpowiedzi (8 s) gra liczy próby lokalnie
+(`retro_snowboard_tries_pl`). Wynik niesie `tryId`; wynik bez próby zapisanej przy starcie (zjazd bez internetu, stara
+wersja gry, wynik wysłany z pominięciem gry) zapisuje próbę przy wyniku, a ponad limit dostaje `PONAD LIMIT`.
+Wynik bez 9-cyfrowego numeru dostaje `BEZ NUMERU`. Odpowiedź `{"status":"ok"}` bez `used` oznacza stary skrypt —
+gra przestaje wtedy pytać o próby do końca sesji. **Kolejność wdrożenia: najpierw `Code.gs`, potem gra**
+(nowy skrypt działa ze starą grą; nowa gra przy starym skrypcie dopisuje przy starcie pusty wiersz `GRACZ`).
 
 Po zmianie `apps-script/Code.gs` wklej nowy kod do edytora Apps Script i zaktualizuj istniejące wdrożenie
 (**Wdróż → Zarządzaj wdrożeniami → Edytuj → Wersja: Nowa wersja**), a nie „Nowe wdrożenie” — adres `/exec` zostaje ten sam.

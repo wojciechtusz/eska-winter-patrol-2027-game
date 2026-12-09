@@ -103,9 +103,13 @@ function playerKey(name, phone) {
     return cleanName(name) + '|' + phoneDigits(phone);
 }
 
+function newId() {
+    return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+}
+
 function createResult(name, phone, score, maxCombo, now = new Date()) {
     return {
-        id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10),
+        id: newId(),
         timestamp: now.toISOString(),
         name: cleanName(name) || 'GRACZ',
         phone: formatPhone(phoneNumberDigits(phone)),
@@ -252,10 +256,106 @@ async function flushOutbox() {
     if (sentIds.size > 0) await refreshLeaderboard();
 }
 
+// ---------- Limit prób (regulamin, rozdział C, pkt 2) ----------
+//
+// Przed każdym zjazdem gra pyta arkusz, czy numer ma jeszcze próbę. Arkusz liczy
+// próby w zakładce „Próby” i to jego odpowiedź się liczy. Bez połączenia z arkuszem
+// gra liczy próby na tym urządzeniu; wynik takiego zjazdu arkusz policzy, gdy dotrze
+// (ponad limit dostanie „PONAD LIMIT” i nie wejdzie do TOP 5).
+
+const TRIES_KEY = 'retro_snowboard_tries_pl'; // { '600123456': ile prób }
+const TRY_LIMIT = 5;
+const TRY_TIMEOUT_MS = 8000;
+
+let sheetCountsTries = true; // false, gdy arkusz ma starszy skrypt, który nie liczy prób
+let unsavedTries = null;     // gdy przeglądarka nie pozwala zapisać
+
+// Prośba do arkusza o próbę: {state: 'ok' | 'limit', used, limit},
+// {state: 'old-script'} albo {state: 'offline'} (brak odpowiedzi, błąd, za długo).
+async function requestTry(url, phone, tryId, timeoutMs = TRY_TIMEOUT_MS) {
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'start', phone, tryId }),
+            signal: controller ? controller.signal : undefined,
+        });
+        const data = await response.json();
+        const used = Math.floor(Number(data && data.used));
+        const limit = Math.floor(Number(data && data.limit));
+        const counted = Number.isFinite(used) && used >= 0 && Number.isFinite(limit) && limit >= 1;
+        if (data && (data.status === 'ok' || data.status === 'limit') && counted) {
+            return { state: data.status, used, limit };
+        }
+        if (data && data.status === 'ok') return { state: 'old-script' };
+        return { state: 'offline' };
+    } catch (e) {
+        return { state: 'offline' };
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
+}
+
+function loadTries() {
+    if (unsavedTries) return { ...unsavedTries };
+    try {
+        const value = JSON.parse(localStorage.getItem(TRIES_KEY) || '{}');
+        return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+    } catch (e) {
+        return {};
+    }
+}
+
+function localTriesUsed(digits) {
+    return Math.max(0, Math.floor(Number(loadTries()[digits]) || 0));
+}
+
+function setLocalTriesUsed(digits, used) {
+    const tries = loadTries();
+    tries[digits] = used;
+    try {
+        localStorage.setItem(TRIES_KEY, JSON.stringify(tries));
+        unsavedTries = null;
+    } catch (e) {
+        unsavedTries = tries;
+    }
+}
+
+// Czy ten numer może zacząć zjazd. {ok: true, tryId, used, limit} — to próba nr used;
+// {ok: false, used, limit} — numer wykorzystał już wszystkie próby.
+async function beginTry(phone) {
+    const digits = phoneNumberDigits(phone);
+    const tryId = newId();
+    const cfg = currentSheetsConfig();
+    if (cfg.state === 'ok' && sheetCountsTries) {
+        const reply = await requestTry(cfg.url, formatPhone(digits), tryId);
+        if (reply.state === 'ok' || reply.state === 'limit') {
+            sheetsReachable = true;
+            updateSheetsStatus();
+            setLocalTriesUsed(digits, reply.used); // arkusz wie lepiej (np. po zwolnieniu prób)
+            if (reply.state === 'limit') return { ok: false, used: reply.used, limit: reply.limit };
+            return { ok: true, tryId, used: reply.used, limit: reply.limit };
+        }
+        if (reply.state === 'old-script') {
+            sheetCountsTries = false;
+        } else {
+            sheetsReachable = false;
+            updateSheetsStatus();
+        }
+    }
+    const used = localTriesUsed(digits);
+    if (used >= TRY_LIMIT) return { ok: false, used, limit: TRY_LIMIT };
+    setLocalTriesUsed(digits, used + 1);
+    return { ok: true, tryId, used: used + 1, limit: TRY_LIMIT };
+}
+
 // ---------- Koniec gry ----------
 
-function recordGameResult(name, phone, score, maxCombo) {
+function recordGameResult(name, phone, score, maxCombo, tryId) {
     const result = createResult(name, phone, score, maxCombo);
+    if (tryId) result.tryId = tryId;
     saveList(BACKUP_KEY, loadList(BACKUP_KEY).concat(result));
     saveList(OUTBOX_KEY, loadList(OUTBOX_KEY).concat(result));
 

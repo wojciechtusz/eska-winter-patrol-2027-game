@@ -142,6 +142,7 @@
     <tr>
         <td><b>Quiz DOLNY ŚLĄSK</b></td>
         <td><span class="chip ok">GOTOWE</span><br>
+            30 pytań od Huberta (stan na 9 grudnia), w każdej rundzie losowanych jest 10.
             Osobna zabawa: nie jest częścią konkursu i nie zapisuje wyników. Potrzebuje internetu.</td>
     </tr>
     <tr>
@@ -149,7 +150,13 @@
         <td><span class="chip wait">W PRZYGOTOWANIU</span><br>Etap 2.</td>
     </tr>
     <tr>
-        <td><b>Limit prób, sprawdzanie wyników, panel administratora</b></td>
+        <td><b>Limit 5 prób na numer telefonu</b></td>
+        <td><span class="chip ok">GOTOWE</span><br>
+            Próby liczy arkusz, w zakładce „Próby” — wspólnie dla strony, tabletu i laptopa.
+            Szczegóły: <a href="#proby">Limit prób</a>.</td>
+    </tr>
+    <tr>
+        <td><b>Sprawdzanie wyników, panel administratora</b></td>
         <td><span class="chip wait">PÓŹNIEJ</span><br>Etap 3.</td>
     </tr>
     <tr>
@@ -217,6 +224,21 @@
 <div class="warn">Skrypt zapisuje wyniki z konta Google Wojciecha. Zostaw Wojciechowi w arkuszu dostęp
     „Edytor” — bez niego zapis wyników przestanie działać.</div>
 
+<h2 id="proby">Limit prób</h2>
+<ul class="facts">
+    <li>Każdy numer telefonu ma <b>5 prób</b>; próba liczy się w chwili startu zjazdu (regulamin, rozdział C).
+        Na starcie gra pokazuje <b>PRÓBA 2 Z 5</b>, a szósty start z tym samym numerem kończy się napisem
+        <b>TEN NUMER WYKORZYSTAŁ JUŻ 5 Z 5 PRÓB</b>.</li>
+    <li>W arkuszu jest zakładka <b>Próby</b> — każdy wiersz to jedna próba. <b>Dodatkowe próby</b> dla gracza:
+        usuń wiersze z jego numerem.</li>
+    <li>W zakładce <b>Wyniki</b> jest kolumna <b>Sprawdzenie</b>. Wynik z czymkolwiek w tej kolumnie nie liczy się do TOP 5 —
+        tak ukryjesz np. wulgarne imię (wpisz <b>UKRYTY</b>). Arkusz sam wpisuje tam <b>PONAD LIMIT</b>, gdy zjazd
+        rozegrany bez internetu okazał się szóstą próbą numeru.</li>
+    <li><b>Przed startem konkursu (11.01.2027)</b> zmień nazwy zakładek <b>Wyniki</b> i <b>Próby</b>, np. na „Wyniki – testy”
+        i „Próby – testy”. Arkusz założy nowe, puste — zjazdy testowe nie zabiorą nikomu prób
+        (<a href="INSTRUKCJA.html#krok6">instrukcja, krok 6</a>).</li>
+</ul>
+
 <h2 id="regulamin">Do potwierdzenia z organizatorem</h2>
 <p>
     W <a href="regulamin.html">regulaminie</a> te miejsca są zaznaczone na żółto.
@@ -247,6 +269,7 @@
     <li>Regulamin dotyczy tylko gry. Quiz nie jest częścią konkursu i nie odsyła do regulaminu.</li>
     <li>Konkurs nie ma ograniczenia wieku.</li>
     <li>Gracz podaje imię i numer komórki. W tabeli TOP 5 jeden numer zajmuje najwyżej jedno miejsce — z najlepszym wynikiem.</li>
+    <li>Jeden numer telefonu ma 5 prób. Limit liczy arkusz.</li>
 </ul>
 
 <h2 id="dalej">Co dalej</h2>
@@ -257,8 +280,8 @@
         W przygotowaniu.
     </li>
     <li>
-        <b>Etap 3 — limit prób, sprawdzanie wyników, panel administratora.</b>
-        Limit prób na jeden numer telefonu, wyłapywanie nierealnych wyników i panel do zarządzania grą.
+        <b>Etap 3 — sprawdzanie wyników, panel administratora.</b>
+        Wyłapywanie nierealnych wyników i panel do zarządzania grą (limit prób już działa).
     </li>
     <li>
         <b>Etap 4 — quiz w konkursie.</b>
@@ -267,14 +290,14 @@
 </ol>
 <div class="tip">
     Adres strony i kod do osadzenia na stronie ESKI przekażemy dopiero po etapie 3 — wcześniej konkurs
-    w internecie działałby bez limitu prób i bez sprawdzania wyników. Do tego czasu gra może działać
+    w internecie działałby bez sprawdzania wyników. Do tego czasu gra może działać
     na stoisku, gdzie obsługa widzi, kto gra. Terminy nie są jeszcze ustalone.
 </div>
 
 <h2 id="pytania">Pytania</h2>
 <p>Pytania, poprawki i decyzje — do Wojciecha.</p>
 
-<p class="foot">Stan na 8 grudnia 2026 · paczka z GitHuba, gałąź <code>main</code>.</p>
+<p class="foot">Stan na 9 grudnia 2026 · paczka z GitHuba, gałąź <code>main</code>.</p>
 
 </main>
 </body>
