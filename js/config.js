@@ -10,5 +10,5 @@
 // =====================================================================
 
 window.GAME_CONFIG = {
-    sheetsUrl: "https://script.google.com/macros/s/AKfycbwtXl-VdxAIXmrzNjbpRekbHiZF1MyatE2rDcEfi7Bxo7fGXn4dTnlHilGXztg4J_3DqA/exec"
+    sheetsUrl: "https://script.google.com/macros/s/AKfycbyKMoZgz8db8UBjCgR95tB73bzExKCv73P_7omNCW2eTsyue2OL60Comdh1Lg_kuULlFA/exec"
 };
